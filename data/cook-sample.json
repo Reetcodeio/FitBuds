@@ -1,0 +1,20 @@
+{
+  "_note": "Fixed sample timeline for demos and tests. It is not produced by AI and does not look at any video.",
+  "dish_name": "Dal tadka (sample)",
+  "cooked_weight_g": 1100,
+  "servings": 4,
+  "events": [
+    {"t": 12, "ingredient": "toor_raw", "name": "toor dal", "amount": 1, "unit": "cup", "grams": 200, "evidence": "spoken", "confidence": 0.9},
+    {"t": 30, "ingredient": "water", "name": "water", "amount": 3, "unit": "cup", "grams": 710, "evidence": "spoken", "confidence": 0.8},
+    {"t": 41, "ingredient": "turmeric", "name": "haldi", "amount": 0.5, "unit": "tsp", "grams": 1.5, "evidence": "spoken", "confidence": 0.8},
+    {"t": 44, "ingredient": "salt", "name": "namak", "amount": 1, "unit": "tsp", "grams": 6, "evidence": "spoken", "confidence": 0.8},
+    {"t": 610, "ingredient": "ghee", "name": "ghee", "amount": 2, "unit": "tbsp", "grams": 26, "evidence": "spoken", "confidence": 0.85},
+    {"t": 622, "ingredient": "cumin", "name": "jeera", "amount": 1, "unit": "tsp", "grams": 2, "evidence": "visual", "confidence": 0.6},
+    {"t": 630, "ingredient": "garlic", "name": "lahsun", "amount": 4, "unit": "piece", "grams": 12, "evidence": "visual", "confidence": 0.6},
+    {"t": 655, "ingredient": "onion", "name": "pyaz", "amount": 1, "unit": "piece", "grams": 110, "evidence": "visual", "confidence": 0.55},
+    {"t": 720, "ingredient": "tomato", "name": "tamatar", "amount": 1, "unit": "piece", "grams": 120, "evidence": "visual", "confidence": 0.55},
+    {"t": 735, "ingredient": "green_chili", "name": "hari mirch", "amount": 2, "unit": "piece", "grams": 8, "evidence": "visual", "confidence": 0.5},
+    {"t": 750, "ingredient": "chili_powder", "name": "lal mirch", "amount": 0.5, "unit": "tsp", "grams": 1.4, "evidence": "spoken", "confidence": 0.7},
+    {"t": 800, "ingredient": "coriander_leaves", "name": "dhania", "amount": null, "unit": null, "grams": 5, "evidence": "visual", "confidence": 0.5}
+  ]
+}

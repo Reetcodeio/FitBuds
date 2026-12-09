@@ -1,0 +1,14 @@
+{
+  "indexed": 3355087,
+  "sources": {
+    "Google Research \u00b7 Nutrition5k (CC BY 4.0)": 5002,
+    "Open Food Facts contributors \u00b7 ODbL": 2962536,
+    "USDA FoodData Central": 387549
+  },
+  "read": 5381444,
+  "skipped": 1736820,
+  "duplicates": 289537,
+  "built": "2026-12-02T07:53:05.404243+00:00",
+  "csv_rows": 3355087,
+  "sr_reference_rows": 7793
+}

@@ -1,0 +1,2359 @@
+{
+ "source": "USDA FoodData Central SR Legacy 2018-04, food_portion.csv",
+ "archive_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+ "note": "Derived units use 1 cup = 16 tbsp = 48 tsp.",
+ "portions": {
+  "atta": {
+   "units": {
+    "cup": 120.0,
+    "tbsp": 7.5,
+    "tsp": 2.5
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 120.0
+    }
+   ]
+  },
+  "rice": {
+   "units": {
+    "cup": 158.0,
+    "tbsp": 9.88,
+    "tsp": 3.29
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 158.0
+    }
+   ]
+  },
+  "riceflour": {
+   "units": {
+    "cup": 158.0,
+    "tbsp": 9.88,
+    "tsp": 3.29
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 158.0
+    }
+   ]
+  },
+  "toor": {
+   "units": {
+    "cup": 168.0,
+    "tbsp": 10.5,
+    "tsp": 3.5
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 168.0
+    }
+   ]
+  },
+  "lentil": {
+   "units": {
+    "cup": 198.0,
+    "tbsp": 12.3,
+    "tsp": 4.12
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 198.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 12.3
+    }
+   ]
+  },
+  "urad": {
+   "units": {
+    "cup": 180.0,
+    "tbsp": 11.25,
+    "tsp": 3.75
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 180.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "oz dry, yield after cooking",
+     "grams": 69.0
+    }
+   ]
+  },
+  "rajma": {
+   "units": {
+    "cup": 177.0,
+    "tbsp": 11.0,
+    "tsp": 3.69
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 177.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 11.0
+    }
+   ]
+  },
+  "chana": {
+   "units": {
+    "cup": 164.0,
+    "tbsp": 10.25,
+    "tsp": 3.42
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 164.0
+    }
+   ]
+  },
+  "besan": {
+   "units": {
+    "cup": 92.0,
+    "tbsp": 5.75,
+    "tsp": 1.92
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 92.0
+    }
+   ]
+  },
+  "oil": {
+   "units": {
+    "tbsp": 14.0,
+    "cup": 218.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 14.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 218.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "tomato": {
+   "units": {
+    "cup": 180.0,
+    "piece": 123.0,
+    "tbsp": 11.25,
+    "tsp": 3.75
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup cherry tomatoes",
+     "grams": 149.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, chopped or sliced",
+     "grams": 180.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "Italian tomato",
+     "grams": 62.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cherry",
+     "grams": 17.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large whole (3\" dia)",
+     "grams": 182.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium whole (2-3/5\" dia)",
+     "grams": 123.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, medium (1/4\" thick)",
+     "grams": 20.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "plum tomato",
+     "grams": 62.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small whole (2-2/5\" dia)",
+     "grams": 91.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, thick/large (1/2\" thick)",
+     "grams": 27.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "wedge (1/4 of medium tomato)",
+     "grams": 31.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, thin/small",
+     "grams": 15.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "NLEA serving",
+     "grams": 148.0
+    }
+   ]
+  },
+  "onion": {
+   "units": {
+    "cup": 160.0,
+    "tbsp": 10.0,
+    "piece": 110.0,
+    "tsp": 3.33
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, chopped",
+     "grams": 160.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, sliced",
+     "grams": 115.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp chopped",
+     "grams": 10.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large",
+     "grams": 150.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, large (1/4\" thick)",
+     "grams": 38.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium (2-1/2\" dia)",
+     "grams": 110.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, medium (1/8\" thick)",
+     "grams": 14.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small",
+     "grams": 70.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice, thin",
+     "grams": 9.0
+    },
+    {
+     "amount": 10.0,
+     "modifier": "rings",
+     "grams": 60.0
+    }
+   ]
+  },
+  "spinach": {
+   "units": {
+    "cup": 30.0,
+    "tbsp": 1.88,
+    "tsp": 0.62
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 30.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "bunch",
+     "grams": 340.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "leaf",
+     "grams": 10.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "package (10 oz)",
+     "grams": 284.0
+    }
+   ]
+  },
+  "potato": {
+   "units": {
+    "cup": 150.0,
+    "tbsp": 9.38,
+    "tsp": 3.12
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.5,
+     "modifier": "cup, diced",
+     "grams": 75.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "Potato large (3\" to 4-1/4\" dia)",
+     "grams": 369.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "grams": 213.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "Potato small (1-3/4\" to 2-1/2\" dia)",
+     "grams": 170.0
+    }
+   ]
+  },
+  "gobi": {
+   "units": {
+    "cup": 107.0,
+    "tbsp": 6.69,
+    "tsp": 2.23
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup chopped (1/2\" pieces)",
+     "grams": 107.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "floweret",
+     "grams": 13.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head large (6-7\" dia.)",
+     "grams": 840.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head medium (5-6\" dia.)",
+     "grams": 588.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head small (4\" dia.)",
+     "grams": 265.0
+    }
+   ]
+  },
+  "okra": {
+   "units": {
+    "cup": 100.0,
+    "tbsp": 6.25,
+    "tsp": 2.08
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 100.0
+    },
+    {
+     "amount": 8.0,
+     "modifier": "pods (3\" long)",
+     "grams": 95.0
+    }
+   ]
+  },
+  "eggplant": {
+   "units": {
+    "cup": 82.0,
+    "tbsp": 5.12,
+    "tsp": 1.71
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, cubes",
+     "grams": 82.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "eggplant, peeled (yield from 1-1/4 lb)",
+     "grams": 458.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "eggplant, unpeeled (approx 1-1/4 lb)",
+     "grams": 548.0
+    }
+   ]
+  },
+  "peas": {
+   "units": {
+    "cup": 145.0,
+    "tbsp": 9.06,
+    "tsp": 3.02
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 145.0
+    }
+   ]
+  },
+  "carrot": {
+   "units": {
+    "cup": 128.0,
+    "piece": 61.0,
+    "tbsp": 8.0,
+    "tsp": 2.67
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup chopped",
+     "grams": 128.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup grated",
+     "grams": 110.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup strips or slices",
+     "grams": 122.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large (7-1/4\" to 8-/1/2\" long)",
+     "grams": 72.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium",
+     "grams": 61.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small (5-1/2\" long)",
+     "grams": 50.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice",
+     "grams": 3.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "strip large (3\" long)",
+     "grams": 7.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "strip medium",
+     "grams": 4.0
+    }
+   ]
+  },
+  "curd": {
+   "units": {
+    "cup": 245.0,
+    "tbsp": 15.31,
+    "tsp": 5.1
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "container (6 oz)",
+     "grams": 170.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "container (8 oz)",
+     "grams": 227.0
+    },
+    {
+     "amount": 0.5,
+     "modifier": "container (4 oz)",
+     "grams": 113.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup (8 fl oz)",
+     "grams": 245.0
+    }
+   ]
+  },
+  "milk": {
+   "units": {
+    "cup": 244.0,
+    "tbsp": 15.0,
+    "tsp": 5.08
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 244.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "fl oz",
+     "grams": 30.5
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 15.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "quart",
+     "grams": 976.0
+    }
+   ]
+  },
+  "paneer_proxy": {
+   "units": {
+    "cup": 122.0,
+    "tbsp": 7.62,
+    "tsp": 2.54
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, crumbled",
+     "grams": 122.0
+    }
+   ]
+  },
+  "egg": {
+   "units": {
+    "piece": 44.0,
+    "cup": 243.0,
+    "tbsp": 15.19,
+    "tsp": 5.06
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "large",
+     "grams": 50.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "extra large",
+     "grams": 56.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "jumbo",
+     "grams": 63.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup (4.86 large eggs)",
+     "grams": 243.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium",
+     "grams": 44.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small",
+     "grams": 38.0
+    }
+   ]
+  },
+  "chicken": {
+   "units": {
+    "piece": 272.0
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 4.0,
+     "modifier": "oz",
+     "grams": 113.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "piece",
+     "grams": 272.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "package",
+     "grams": 926.0
+    }
+   ]
+  },
+  "fish": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "fillet",
+     "grams": 116.0
+    }
+   ]
+  },
+  "sugar": {
+   "units": {
+    "tsp": 4.2,
+    "cup": 200.0,
+    "tbsp": 12.5
+   },
+   "derived": [
+    "tbsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "serving packet",
+     "grams": 2.8
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.2
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 200.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "serving 1 cube",
+     "grams": 2.3
+    }
+   ]
+  },
+  "tea": {
+   "units": {
+    "cup": 237.0,
+    "tbsp": 14.81,
+    "tsp": 4.94
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "fl oz",
+     "grams": 29.6
+    },
+    {
+     "amount": 6.0,
+     "modifier": "fl oz",
+     "grams": 178.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup (8 fl oz)",
+     "grams": 237.0
+    }
+   ]
+  },
+  "suji": {
+   "units": {
+    "cup": 167.0,
+    "tbsp": 10.44,
+    "tsp": 3.48
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 167.0
+    }
+   ]
+  },
+  "cucumber": {
+   "units": {
+    "cup": 104.0,
+    "tbsp": 6.5,
+    "tsp": 2.17
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.5,
+     "modifier": "cup slices",
+     "grams": 52.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cucumber (8-1/4\")",
+     "grams": 301.0
+    }
+   ]
+  },
+  "salt": {
+   "units": {
+    "tsp": 6.0,
+    "tbsp": 18.0,
+    "cup": 292.0
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 6.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 18.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 292.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "dash",
+     "grams": 0.4
+    }
+   ]
+  },
+  "cumin": {
+   "units": {
+    "tsp": 2.1,
+    "tbsp": 6.0
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp, whole",
+     "grams": 2.1
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp, whole",
+     "grams": 6.0
+    }
+   ]
+  },
+  "turmeric": {
+   "units": {
+    "tsp": 3.0,
+    "tbsp": 9.4
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 3.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 9.4
+    }
+   ]
+  },
+  "garlic": {
+   "units": {
+    "cup": 136.0,
+    "tsp": 2.8,
+    "piece": 3.0,
+    "tbsp": 8.5
+   },
+   "derived": [
+    "tbsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 136.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.8
+    },
+    {
+     "amount": 1.0,
+     "modifier": "clove",
+     "grams": 3.0
+    },
+    {
+     "amount": 3.0,
+     "modifier": "cloves",
+     "grams": 9.0
+    }
+   ]
+  },
+  "ginger": {
+   "units": {
+    "tsp": 2.0,
+    "cup": 96.0,
+    "tbsp": 6.0
+   },
+   "derived": [
+    "tbsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.0
+    },
+    {
+     "amount": 0.25,
+     "modifier": "cup slices (1\" dia)",
+     "grams": 24.0
+    },
+    {
+     "amount": 5.0,
+     "modifier": "slices (1\" dia)",
+     "grams": 11.0
+    }
+   ]
+  },
+  "butter": {
+   "units": {
+    "tbsp": 14.2,
+    "cup": 227.0,
+    "tsp": 4.73
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "pat (1\" sq, 1/3\" high)",
+     "grams": 5.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 14.2
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 227.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "stick",
+     "grams": 113.0
+    }
+   ]
+  },
+  "cabbage": {
+   "units": {
+    "cup": 89.0,
+    "tbsp": 5.56,
+    "tsp": 1.85
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, chopped",
+     "grams": 89.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, shredded",
+     "grams": 70.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head, large (about 7\" dia)",
+     "grams": 1248.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "leaf, large",
+     "grams": 33.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head, medium (about 5-3/4\" dia)",
+     "grams": 908.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "leaf, medium",
+     "grams": 23.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "head, small (about 4-1/2\" dia)",
+     "grams": 714.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "leaf",
+     "grams": 15.0
+    }
+   ]
+  },
+  "karela": {
+   "units": {
+    "cup": 93.0,
+    "tbsp": 5.81,
+    "tsp": 1.94
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup (1/2\" pieces)",
+     "grams": 93.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "balsam-pear",
+     "grams": 124.0
+    }
+   ]
+  },
+  "lauki": {
+   "units": {
+    "cup": 116.0,
+    "tbsp": 7.25,
+    "tsp": 2.42
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.5,
+     "modifier": "cup (1\" pieces)",
+     "grams": 58.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "gourd",
+     "grams": 771.0
+    }
+   ]
+  },
+  "milkpowder": {
+   "units": {
+    "cup": 120.0,
+    "tbsp": 4.6,
+    "tsp": 2.5
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.25,
+     "modifier": "cup",
+     "grams": 30.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 120.0
+    },
+    {
+     "amount": 5.0,
+     "modifier": "tbsp",
+     "grams": 23.0
+    }
+   ]
+  },
+  "lemon": {
+   "units": {
+    "cup": 244.0,
+    "tbsp": 15.25,
+    "tsp": 5.08
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 244.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "fl oz",
+     "grams": 30.5
+    },
+    {
+     "amount": 1.0,
+     "modifier": "lemon yields",
+     "grams": 48.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "wedge yields",
+     "grams": 5.9
+    }
+   ]
+  },
+  "pumpkin": {
+   "units": {
+    "cup": 116.0,
+    "tbsp": 7.25,
+    "tsp": 2.42
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup (1\" cubes)",
+     "grams": 116.0
+    }
+   ]
+  },
+  "corn": {
+   "units": {
+    "cup": 145.0,
+    "tbsp": 9.06,
+    "tsp": 3.02
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 145.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "ear, large (7-3/4\" to 9\" long) yields",
+     "grams": 143.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "ear, medium (6-3/4\" to 7-1/2\" long) yields",
+     "grams": 102.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "ear, small (5-1/2\" to 6-1/2\" long)",
+     "grams": 73.0
+    }
+   ]
+  },
+  "pepper": {
+   "units": {
+    "cup": 149.0,
+    "tbsp": 9.3,
+    "piece": 119.0,
+    "tsp": 3.1
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, chopped",
+     "grams": 149.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, sliced",
+     "grams": 92.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 9.3
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+     "grams": 164.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium (approx 2-3/4\" long, 2-1/2\" dia)",
+     "grams": 119.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "ring (3\" dia, 1/4\" thick)",
+     "grams": 10.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small",
+     "grams": 74.0
+    },
+    {
+     "amount": 10.0,
+     "modifier": "strips",
+     "grams": 27.0
+    }
+   ]
+  },
+  "ghee": {
+   "units": {
+    "tbsp": 12.8,
+    "cup": 205.0,
+    "tsp": 4.27
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 12.8
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 205.0
+    }
+   ]
+  },
+  "mustard_oil": {
+   "units": {
+    "tbsp": 14.0,
+    "cup": 218.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 14.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 218.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "sunflower_oil": {
+   "units": {
+    "tbsp": 13.6,
+    "cup": 218.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 13.6
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 218.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "olive_oil": {
+   "units": {
+    "cup": 216.0,
+    "tsp": 4.5,
+    "tbsp": 13.5
+   },
+   "derived": [
+    "tbsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tablespoon",
+     "grams": 13.5
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 216.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "coconut_oil": {
+   "units": {
+    "tbsp": 13.6,
+    "cup": 218.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 13.6
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 218.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "soybean_oil": {
+   "units": {
+    "tbsp": 13.6,
+    "cup": 218.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 13.6
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 218.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "peanut_oil": {
+   "units": {
+    "tbsp": 13.5,
+    "cup": 216.0,
+    "tsp": 4.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 13.5
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 216.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 4.5
+    }
+   ]
+  },
+  "rice_raw": {
+   "units": {
+    "cup": 185.0,
+    "tbsp": 11.56,
+    "tsp": 3.85
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 185.0
+    }
+   ]
+  },
+  "toor_raw": {
+   "units": {
+    "cup": 205.0,
+    "tbsp": 12.81,
+    "tsp": 4.27
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 205.0
+    }
+   ]
+  },
+  "lentil_raw": {
+   "units": {
+    "cup": 192.0,
+    "tbsp": 12.0,
+    "tsp": 4.0
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 192.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tablespoon",
+     "grams": 12.0
+    }
+   ]
+  },
+  "moong_raw": {
+   "units": {
+    "cup": 207.0,
+    "tbsp": 13.0,
+    "tsp": 4.31
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 207.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 13.0
+    }
+   ]
+  },
+  "urad_raw": {
+   "units": {
+    "cup": 207.0,
+    "tbsp": 12.94,
+    "tsp": 4.31
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 207.0
+    }
+   ]
+  },
+  "chana_raw": {
+   "units": {
+    "cup": 200.0,
+    "tbsp": 12.5,
+    "tsp": 4.17
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 200.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 12.5
+    }
+   ]
+  },
+  "rajma_raw": {
+   "units": {
+    "cup": 184.0,
+    "tbsp": 12.2,
+    "tsp": 3.83
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 184.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 12.2
+    }
+   ]
+  },
+  "green_chili": {
+   "units": {
+    "piece": 45.0,
+    "cup": 150.0,
+    "tbsp": 9.38,
+    "tsp": 3.12
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "pepper",
+     "grams": 45.0
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup, chopped or diced",
+     "grams": 75.0
+    }
+   ]
+  },
+  "coriander_leaves": {
+   "units": {
+    "cup": 16.0,
+    "tbsp": 1.0,
+    "tsp": 0.33
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.25,
+     "modifier": "cup",
+     "grams": 4.0
+    },
+    {
+     "amount": 9.0,
+     "modifier": "sprigs",
+     "grams": 20.0
+    }
+   ]
+  },
+  "mustard_seed": {
+   "units": {
+    "tsp": 2.0,
+    "tbsp": 6.3
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 6.3
+    }
+   ]
+  },
+  "chili_powder": {
+   "units": {
+    "tsp": 2.7,
+    "tbsp": 8.0
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.7
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 8.0
+    }
+   ]
+  },
+  "coriander_seed": {
+   "units": {
+    "tsp": 1.8,
+    "tbsp": 5.0
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 1.8
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 5.0
+    }
+   ]
+  },
+  "cream": {
+   "units": {
+    "cup": 120.0,
+    "tbsp": 15.0,
+    "tsp": 2.5
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, whipped",
+     "grams": 120.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, fluid (yields 2 cups whipped)",
+     "grams": 238.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 15.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "fl oz",
+     "grams": 29.8
+    }
+   ]
+  },
+  "lamb": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 4.0,
+     "modifier": "oz",
+     "grams": 113.0
+    }
+   ]
+  },
+  "chicken_thigh": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 4.0,
+     "modifier": "oz",
+     "grams": 113.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "thigh without skin",
+     "grams": 149.0
+    }
+   ]
+  },
+  "chicken_mince": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 4.0,
+     "modifier": "oz crumbled",
+     "grams": 113.0
+    }
+   ]
+  },
+  "cashew": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "almond": {
+   "units": {
+    "cup": 143.0,
+    "tbsp": 8.94,
+    "tsp": 2.98
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, whole",
+     "grams": 143.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, sliced",
+     "grams": 92.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, slivered",
+     "grams": 108.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, ground",
+     "grams": 95.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "oz (23 whole kernels)",
+     "grams": 28.35
+    },
+    {
+     "amount": 1.0,
+     "modifier": "almond",
+     "grams": 1.2
+    }
+   ]
+  },
+  "peanut": {
+   "units": {
+    "cup": 146.0,
+    "tbsp": 9.12,
+    "tsp": 3.04
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "oz",
+     "grams": 28.35
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 146.0
+    }
+   ]
+  },
+  "coconut_dry": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "oz",
+     "grams": 28.35
+    }
+   ]
+  },
+  "honey": {
+   "units": {
+    "cup": 339.0,
+    "tbsp": 21.0,
+    "tsp": 7.06
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 339.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 21.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "packet (0.5 oz)",
+     "grams": 14.0
+    }
+   ]
+  },
+  "oats": {
+   "units": {
+    "cup": 81.0,
+    "tbsp": 5.06,
+    "tsp": 1.69
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 81.0
+    },
+    {
+     "amount": 0.33,
+     "modifier": "cup",
+     "grams": 27.0
+    }
+   ]
+  },
+  "banana": {
+   "units": {
+    "cup": 225.0,
+    "piece": 118.0,
+    "tbsp": 14.06,
+    "tsp": 4.69
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, mashed",
+     "grams": 225.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, sliced",
+     "grams": 150.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "extra small (less than 6\" long)",
+     "grams": 81.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small (6\" to 6-7/8\" long)",
+     "grams": 101.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium (7\" to 7-7/8\" long)",
+     "grams": 118.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large (8\" to 8-7/8\" long)",
+     "grams": 136.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "extra large (9\" or longer)",
+     "grams": 152.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "NLEA serving",
+     "grams": 126.0
+    }
+   ]
+  },
+  "tofu": {
+   "units": {
+    "cup": 252.0,
+    "tbsp": 15.75,
+    "tsp": 5.25
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 0.5,
+     "modifier": "cup",
+     "grams": 126.0
+    },
+    {
+     "amount": 0.25,
+     "modifier": "block",
+     "grams": 81.0
+    }
+   ]
+  },
+  "soy_flour": {
+   "units": {
+    "cup": 105.0,
+    "tbsp": 6.6,
+    "tsp": 2.19
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 105.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 6.6
+    }
+   ]
+  },
+  "red_pepper": {
+   "units": {
+    "cup": 149.0,
+    "piece": 119.0,
+    "tbsp": 9.31,
+    "tsp": 3.1
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, chopped",
+     "grams": 149.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, sliced",
+     "grams": 92.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tablespoon",
+     "grams": 9.3
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+     "grams": 164.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium (approx 2-3/4\" long, 2-1/2 dia.)",
+     "grams": 119.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small",
+     "grams": 74.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "ring (3\" dia., 1/4\" thick)",
+     "grams": 10.0
+    }
+   ]
+  },
+  "mushroom": {
+   "units": {
+    "cup": 70.0,
+    "piece": 18.0,
+    "tbsp": 4.38,
+    "tsp": 1.46
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, pieces or slices",
+     "grams": 70.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup, whole",
+     "grams": 96.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "large",
+     "grams": 23.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "medium",
+     "grams": 18.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "slice",
+     "grams": 6.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "small",
+     "grams": 10.0
+    },
+    {
+     "amount": 0.5,
+     "modifier": "cup pieces",
+     "grams": 35.0
+    }
+   ]
+  },
+  "beans_green": {
+   "units": {
+    "cup": 100.0,
+    "tbsp": 6.25,
+    "tsp": 2.08
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup 1/2\" pieces",
+     "grams": 100.0
+    },
+    {
+     "amount": 10.0,
+     "modifier": "beans (4\" long)",
+     "grams": 55.0
+    }
+   ]
+  },
+  "tamarind": {
+   "units": {
+    "cup": 120.0,
+    "tbsp": 7.5,
+    "tsp": 2.5
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup, pulp",
+     "grams": 120.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "fruit (3\" x 1\")",
+     "grams": 2.0
+    }
+   ]
+  },
+  "egg_white": {
+   "units": {
+    "piece": 33.0,
+    "cup": 243.0,
+    "tbsp": 15.19,
+    "tsp": 5.06
+   },
+   "derived": [
+    "tbsp",
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "large",
+     "grams": 33.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 243.0
+    }
+   ]
+  },
+  "salmon": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 3.0,
+     "modifier": "oz",
+     "grams": 85.0
+    },
+    {
+     "amount": 0.5,
+     "modifier": "fillet",
+     "grams": 198.0
+    }
+   ]
+  },
+  "shrimp": {
+   "units": {},
+   "derived": [],
+   "usda": [
+    {
+     "amount": 3.0,
+     "modifier": "oz",
+     "grams": 85.0
+    }
+   ]
+  },
+  "black_pepper": {
+   "units": {
+    "tsp": 2.3,
+    "tbsp": 6.9
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp, ground",
+     "grams": 2.3
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp, ground",
+     "grams": 6.9
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tsp, whole",
+     "grams": 2.9
+    },
+    {
+     "amount": 1.0,
+     "modifier": "dash",
+     "grams": 0.1
+    }
+   ]
+  },
+  "cardamom": {
+   "units": {
+    "tsp": 2.0,
+    "tbsp": 5.8
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp, ground",
+     "grams": 2.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp, ground",
+     "grams": 5.8
+    }
+   ]
+  },
+  "cinnamon": {
+   "units": {
+    "tsp": 2.6,
+    "tbsp": 7.8
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.6
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 7.8
+    }
+   ]
+  },
+  "cloves": {
+   "units": {
+    "tsp": 2.1,
+    "tbsp": 6.5
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.1
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 6.5
+    }
+   ]
+  },
+  "fenugreek": {
+   "units": {
+    "tsp": 3.7,
+    "tbsp": 11.1
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 3.7
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 11.1
+    }
+   ]
+  },
+  "bay_leaf": {
+   "units": {
+    "tsp": 0.6,
+    "tbsp": 1.8
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp, crumbled",
+     "grams": 0.6
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp, crumbled",
+     "grams": 1.8
+    }
+   ]
+  },
+  "paprika": {
+   "units": {
+    "tsp": 2.3,
+    "tbsp": 6.8
+   },
+   "derived": [],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "tsp",
+     "grams": 2.3
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 6.8
+    }
+   ]
+  },
+  "sesame": {
+   "units": {
+    "cup": 144.0,
+    "tbsp": 9.0,
+    "tsp": 3.0
+   },
+   "derived": [
+    "tsp"
+   ],
+   "usda": [
+    {
+     "amount": 1.0,
+     "modifier": "cup",
+     "grams": 144.0
+    },
+    {
+     "amount": 1.0,
+     "modifier": "tbsp",
+     "grams": 9.0
+    }
+   ]
+  }
+ }
+}

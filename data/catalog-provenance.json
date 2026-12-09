@@ -1,0 +1,22 @@
+{
+  "usda-branded-public.zip": {
+    "bytes": 195941393,
+    "sha256": "149e0bce3477e90953d90b65b1af69b16407bfadc86926a9f4e16ba7dc227f4e"
+  },
+  "world-products.tsv.gz": {
+    "bytes": 1547247023,
+    "sha256": "7d4ce61258feb904f8da9810350586fcc4c3b58297800e26d6f9f2219cb01f39"
+  },
+  "catalog-starter.sqlite3": {
+    "bytes": 926756864,
+    "sha256": "a4c9e28b900ae84ac542e70437ef8360996641fa9461f08ccc90a8839fe60704"
+  },
+  "vision.onnx": {
+    "bytes": 89117001,
+    "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"
+  },
+  "labels.npy": {
+    "bytes": 282752,
+    "sha256": "0876a4c35a448a9a1c351d0b0b98f8ca1b880c61596554682cd77caa8f6db4a2"
+  }
+}

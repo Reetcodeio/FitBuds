@@ -1,0 +1,918 @@
+{
+ "target_images": [
+  80000,
+  100000
+ ],
+ "rights_allowed": [
+  "commercial"
+ ],
+ "selected_images": 60201,
+ "meets_minimum": false,
+ "weighed_images": 4591,
+ "images_with_boxes_or_masks": 48921,
+ "per_source": {
+  "openimages": 55610,
+  "nutrition5k": 4591
+ },
+ "classes": 179,
+ "classes_at_or_above_minimum": 77,
+ "min_per_class": 150,
+ "per_class_cap": 3000,
+ "per_class": {
+  "roti": 38,
+  "paratha": 2,
+  "puri": 1,
+  "naan": 3,
+  "plain-rice": 784,
+  "jeera-rice": 7,
+  "khichdi": 0,
+  "biryani": 1,
+  "yellow-dal": 3,
+  "dal-makhani": 0,
+  "rajma": 0,
+  "chole": 1,
+  "kadhi": 0,
+  "sambar": 1,
+  "aloo-gobi": 0,
+  "bhindi": 0,
+  "aloo-sabzi": 0,
+  "mixed-veg": 0,
+  "baingan-bharta": 0,
+  "saag": 0,
+  "palak-paneer": 0,
+  "matar-paneer": 0,
+  "paneer-bhurji": 0,
+  "egg-curry": 0,
+  "fish-curry": 0,
+  "chicken-curry": 0,
+  "butter-chicken": 0,
+  "tandoori-chicken": 0,
+  "poha": 0,
+  "upma": 0,
+  "idli": 1,
+  "dosa": 4,
+  "uttapam": 0,
+  "vada": 0,
+  "besan-chilla": 0,
+  "raita": 0,
+  "salad": 3006,
+  "pakora": 0,
+  "samosa": 6,
+  "pav-bhaji": 0,
+  "momos": 36,
+  "kheer": 3,
+  "halwa": 0,
+  "gulab-jamun": 0,
+  "jalebi": 0,
+  "ladoo": 6,
+  "chai": 0,
+  "lassi": 9,
+  "chicken-breast": 81,
+  "chicken-pieces": 2250,
+  "egg": 1655,
+  "boiled-egg": 6,
+  "omelette": 93,
+  "fried-egg": 4,
+  "scrambled-eggs": 294,
+  "paneer": 19,
+  "tofu": 139,
+  "fish": 3000,
+  "salmon": 136,
+  "shrimp": 1012,
+  "mutton": 0,
+  "beef-steak": 324,
+  "pork": 576,
+  "sausage": 807,
+  "protein-shake": 0,
+  "protein-bar": 0,
+  "greek-yogurt": 60,
+  "sprouts": 207,
+  "soya-chunks": 0,
+  "brown-rice": 232,
+  "fried-rice": 28,
+  "oatmeal": 73,
+  "muesli": 54,
+  "bread": 3004,
+  "pasta": 1351,
+  "noodles": 460,
+  "quinoa": 137,
+  "potato": 856,
+  "sweet-potato": 255,
+  "corn": 424,
+  "sandwich": 1440,
+  "wrap": 261,
+  "pancake": 547,
+  "apple": 1696,
+  "banana": 1026,
+  "orange": 132,
+  "mango": 198,
+  "grapes": 1226,
+  "watermelon": 685,
+  "papaya": 53,
+  "pineapple": 694,
+  "pomegranate": 308,
+  "guava": 12,
+  "strawberry": 1765,
+  "berries": 580,
+  "kiwi": 110,
+  "pear": 428,
+  "peach": 353,
+  "lemon": 783,
+  "avocado": 134,
+  "dates": 19,
+  "coconut": 489,
+  "melon": 425,
+  "cherry": 66,
+  "tomato": 2750,
+  "onion": 1132,
+  "cucumber": 1182,
+  "carrot": 1383,
+  "cauliflower": 413,
+  "cabbage": 597,
+  "broccoli": 1194,
+  "spinach": 1948,
+  "okra": 13,
+  "eggplant": 154,
+  "peas": 100,
+  "green-beans": 212,
+  "capsicum": 909,
+  "mushroom": 2458,
+  "lettuce": 228,
+  "beetroot": 69,
+  "bottle-gourd": 4,
+  "bitter-gourd": 4,
+  "pumpkin": 1924,
+  "radish": 352,
+  "zucchini": 563,
+  "garlic": 1096,
+  "ginger": 108,
+  "green-chili": 374,
+  "coriander-leaves": 340,
+  "lentils": 24,
+  "chickpeas": 58,
+  "kidney-beans": 5,
+  "peanuts": 59,
+  "peanut-butter": 4,
+  "almonds": 201,
+  "cashews": 9,
+  "walnuts": 127,
+  "seeds": 74,
+  "sesame": 19,
+  "milk": 335,
+  "cheese": 1332,
+  "butter": 100,
+  "ghee": 6,
+  "cooking-oil": 1750,
+  "cream": 255,
+  "ice-cream": 2075,
+  "turmeric": 6,
+  "cumin": 1,
+  "chili-powder": 10,
+  "cardamom": 2,
+  "cinnamon": 4,
+  "cloves": 3,
+  "black-pepper": 15,
+  "mustard-seeds": 0,
+  "salt": 1430,
+  "sugar": 87,
+  "honey": 47,
+  "flour": 96,
+  "masala": 1,
+  "coffee": 27,
+  "tea": 1438,
+  "juice": 2618,
+  "smoothie": 1,
+  "soft-drink": 157,
+  "beer": 3149,
+  "wine": 3002,
+  "coconut-water": 1,
+  "water": 420,
+  "pizza": 2010,
+  "burger": 1532,
+  "french-fries": 1471,
+  "chips": 166,
+  "biscuits": 1819,
+  "chocolate": 592,
+  "cake": 3000,
+  "doughnut": 624,
+  "popcorn": 291,
+  "soup": 417,
+  "packaged-food": 0
+ },
+ "short_classes": [
+  {
+   "id": "ghee",
+   "name": "Ghee",
+   "category": "Dairy and fats",
+   "have": 6,
+   "available": 6
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "category": "Dairy and fats",
+   "have": 100,
+   "available": 100
+  },
+  {
+   "id": "smoothie",
+   "name": "Smoothie",
+   "category": "Drinks",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "coconut-water",
+   "name": "Coconut water",
+   "category": "Drinks",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee",
+   "category": "Drinks",
+   "have": 27,
+   "available": 27
+  },
+  {
+   "id": "guava",
+   "name": "Guava",
+   "category": "Fruits",
+   "have": 12,
+   "available": 12
+  },
+  {
+   "id": "dates",
+   "name": "Dates",
+   "category": "Fruits",
+   "have": 19,
+   "available": 19
+  },
+  {
+   "id": "papaya",
+   "name": "Papaya",
+   "category": "Fruits",
+   "have": 53,
+   "available": 53
+  },
+  {
+   "id": "cherry",
+   "name": "Cherry",
+   "category": "Fruits",
+   "have": 66,
+   "available": 66
+  },
+  {
+   "id": "kiwi",
+   "name": "Kiwi",
+   "category": "Fruits",
+   "have": 110,
+   "available": 110
+  },
+  {
+   "id": "orange",
+   "name": "Orange",
+   "category": "Fruits",
+   "have": 132,
+   "available": 132
+  },
+  {
+   "id": "avocado",
+   "name": "Avocado",
+   "category": "Fruits",
+   "have": 134,
+   "available": 134
+  },
+  {
+   "id": "fried-rice",
+   "name": "Fried rice",
+   "category": "Grains and carbs",
+   "have": 28,
+   "available": 28
+  },
+  {
+   "id": "muesli",
+   "name": "Muesli / cereal",
+   "category": "Grains and carbs",
+   "have": 54,
+   "available": 54
+  },
+  {
+   "id": "oatmeal",
+   "name": "Oats / oatmeal",
+   "category": "Grains and carbs",
+   "have": 73,
+   "available": 73
+  },
+  {
+   "id": "quinoa",
+   "name": "Quinoa",
+   "category": "Grains and carbs",
+   "have": 137,
+   "available": 137
+  },
+  {
+   "id": "khichdi",
+   "name": "Khichdi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "dal-makhani",
+   "name": "Dal makhani",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "rajma",
+   "name": "Rajma",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "kadhi",
+   "name": "Kadhi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "aloo-gobi",
+   "name": "Aloo gobi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "bhindi",
+   "name": "Bhindi sabzi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "aloo-sabzi",
+   "name": "Aloo sabzi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "mixed-veg",
+   "name": "Mixed vegetable sabzi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "baingan-bharta",
+   "name": "Baingan bharta",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "saag",
+   "name": "Saag",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "palak-paneer",
+   "name": "Palak paneer",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "matar-paneer",
+   "name": "Matar paneer",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "paneer-bhurji",
+   "name": "Paneer bhurji",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "egg-curry",
+   "name": "Egg curry",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "fish-curry",
+   "name": "Fish curry",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "chicken-curry",
+   "name": "Chicken curry",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "butter-chicken",
+   "name": "Butter chicken / tikka masala",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "tandoori-chicken",
+   "name": "Tandoori chicken / tikka",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "poha",
+   "name": "Poha",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "upma",
+   "name": "Upma",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "uttapam",
+   "name": "Uttapam",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "vada",
+   "name": "Vada",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "besan-chilla",
+   "name": "Besan chilla",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "raita",
+   "name": "Raita",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "pakora",
+   "name": "Pakora",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "pav-bhaji",
+   "name": "Pav bhaji",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "halwa",
+   "name": "Halwa",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "gulab-jamun",
+   "name": "Gulab jamun",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "jalebi",
+   "name": "Jalebi",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "chai",
+   "name": "Chai",
+   "category": "Indian dishes",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "puri",
+   "name": "Puri",
+   "category": "Indian dishes",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "biryani",
+   "name": "Biryani",
+   "category": "Indian dishes",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "chole",
+   "name": "Chole",
+   "category": "Indian dishes",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "sambar",
+   "name": "Sambar",
+   "category": "Indian dishes",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "idli",
+   "name": "Idli",
+   "category": "Indian dishes",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "paratha",
+   "name": "Paratha",
+   "category": "Indian dishes",
+   "have": 2,
+   "available": 2
+  },
+  {
+   "id": "naan",
+   "name": "Naan",
+   "category": "Indian dishes",
+   "have": 3,
+   "available": 3
+  },
+  {
+   "id": "yellow-dal",
+   "name": "Dal",
+   "category": "Indian dishes",
+   "have": 3,
+   "available": 3
+  },
+  {
+   "id": "kheer",
+   "name": "Kheer",
+   "category": "Indian dishes",
+   "have": 3,
+   "available": 3
+  },
+  {
+   "id": "dosa",
+   "name": "Dosa",
+   "category": "Indian dishes",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "samosa",
+   "name": "Samosa",
+   "category": "Indian dishes",
+   "have": 6,
+   "available": 6
+  },
+  {
+   "id": "ladoo",
+   "name": "Ladoo",
+   "category": "Indian dishes",
+   "have": 6,
+   "available": 6
+  },
+  {
+   "id": "jeera-rice",
+   "name": "Jeera rice / pulao",
+   "category": "Indian dishes",
+   "have": 7,
+   "available": 7
+  },
+  {
+   "id": "lassi",
+   "name": "Lassi / buttermilk",
+   "category": "Indian dishes",
+   "have": 9,
+   "available": 9
+  },
+  {
+   "id": "momos",
+   "name": "Momos / dumplings",
+   "category": "Indian dishes",
+   "have": 36,
+   "available": 36
+  },
+  {
+   "id": "roti",
+   "name": "Roti / chapati",
+   "category": "Indian dishes",
+   "have": 38,
+   "available": 38
+  },
+  {
+   "id": "peanut-butter",
+   "name": "Peanut butter",
+   "category": "Legumes, nuts and seeds",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "kidney-beans",
+   "name": "Kidney beans",
+   "category": "Legumes, nuts and seeds",
+   "have": 5,
+   "available": 5
+  },
+  {
+   "id": "cashews",
+   "name": "Cashews",
+   "category": "Legumes, nuts and seeds",
+   "have": 9,
+   "available": 9
+  },
+  {
+   "id": "sesame",
+   "name": "Sesame",
+   "category": "Legumes, nuts and seeds",
+   "have": 19,
+   "available": 19
+  },
+  {
+   "id": "lentils",
+   "name": "Lentils (raw)",
+   "category": "Legumes, nuts and seeds",
+   "have": 24,
+   "available": 24
+  },
+  {
+   "id": "chickpeas",
+   "name": "Chickpeas (raw or boiled)",
+   "category": "Legumes, nuts and seeds",
+   "have": 58,
+   "available": 58
+  },
+  {
+   "id": "peanuts",
+   "name": "Peanuts",
+   "category": "Legumes, nuts and seeds",
+   "have": 59,
+   "available": 59
+  },
+  {
+   "id": "seeds",
+   "name": "Chia / flax / pumpkin seeds",
+   "category": "Legumes, nuts and seeds",
+   "have": 74,
+   "available": 74
+  },
+  {
+   "id": "walnuts",
+   "name": "Walnuts",
+   "category": "Legumes, nuts and seeds",
+   "have": 127,
+   "available": 127
+  },
+  {
+   "id": "mutton",
+   "name": "Mutton / lamb",
+   "category": "Protein foods",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "protein-shake",
+   "name": "Protein shake",
+   "category": "Protein foods",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "protein-bar",
+   "name": "Protein / granola bar",
+   "category": "Protein foods",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "soya-chunks",
+   "name": "Soya chunks",
+   "category": "Protein foods",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "fried-egg",
+   "name": "Fried egg",
+   "category": "Protein foods",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "boiled-egg",
+   "name": "Boiled egg",
+   "category": "Protein foods",
+   "have": 6,
+   "available": 6
+  },
+  {
+   "id": "paneer",
+   "name": "Paneer cubes",
+   "category": "Protein foods",
+   "have": 19,
+   "available": 19
+  },
+  {
+   "id": "greek-yogurt",
+   "name": "Yogurt / curd",
+   "category": "Protein foods",
+   "have": 60,
+   "available": 60
+  },
+  {
+   "id": "chicken-breast",
+   "name": "Chicken breast",
+   "category": "Protein foods",
+   "have": 81,
+   "available": 81
+  },
+  {
+   "id": "omelette",
+   "name": "Omelette",
+   "category": "Protein foods",
+   "have": 93,
+   "available": 93
+  },
+  {
+   "id": "salmon",
+   "name": "Salmon",
+   "category": "Protein foods",
+   "have": 136,
+   "available": 136
+  },
+  {
+   "id": "tofu",
+   "name": "Tofu",
+   "category": "Protein foods",
+   "have": 139,
+   "available": 139
+  },
+  {
+   "id": "packaged-food",
+   "name": "Packaged product",
+   "category": "Snacks, sweets and fast food",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "mustard-seeds",
+   "name": "Mustard seeds",
+   "category": "Spices and staples",
+   "have": 0,
+   "available": 0
+  },
+  {
+   "id": "cumin",
+   "name": "Cumin",
+   "category": "Spices and staples",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "masala",
+   "name": "Mixed masala",
+   "category": "Spices and staples",
+   "have": 1,
+   "available": 1
+  },
+  {
+   "id": "cardamom",
+   "name": "Cardamom",
+   "category": "Spices and staples",
+   "have": 2,
+   "available": 2
+  },
+  {
+   "id": "cloves",
+   "name": "Cloves",
+   "category": "Spices and staples",
+   "have": 3,
+   "available": 3
+  },
+  {
+   "id": "cinnamon",
+   "name": "Cinnamon",
+   "category": "Spices and staples",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "turmeric",
+   "name": "Turmeric",
+   "category": "Spices and staples",
+   "have": 6,
+   "available": 6
+  },
+  {
+   "id": "chili-powder",
+   "name": "Red chili powder",
+   "category": "Spices and staples",
+   "have": 10,
+   "available": 10
+  },
+  {
+   "id": "black-pepper",
+   "name": "Black pepper",
+   "category": "Spices and staples",
+   "have": 15,
+   "available": 15
+  },
+  {
+   "id": "honey",
+   "name": "Honey",
+   "category": "Spices and staples",
+   "have": 47,
+   "available": 47
+  },
+  {
+   "id": "sugar",
+   "name": "Sugar",
+   "category": "Spices and staples",
+   "have": 87,
+   "available": 87
+  },
+  {
+   "id": "flour",
+   "name": "Flour / atta",
+   "category": "Spices and staples",
+   "have": 96,
+   "available": 96
+  },
+  {
+   "id": "bottle-gourd",
+   "name": "Bottle gourd",
+   "category": "Vegetables",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "bitter-gourd",
+   "name": "Bitter gourd",
+   "category": "Vegetables",
+   "have": 4,
+   "available": 4
+  },
+  {
+   "id": "okra",
+   "name": "Okra",
+   "category": "Vegetables",
+   "have": 13,
+   "available": 13
+  },
+  {
+   "id": "beetroot",
+   "name": "Beetroot",
+   "category": "Vegetables",
+   "have": 69,
+   "available": 69
+  },
+  {
+   "id": "peas",
+   "name": "Peas",
+   "category": "Vegetables",
+   "have": 100,
+   "available": 100
+  },
+  {
+   "id": "ginger",
+   "name": "Ginger",
+   "category": "Vegetables",
+   "have": 108,
+   "available": 108
+  }
+ ]
+}

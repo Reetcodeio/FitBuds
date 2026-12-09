@@ -1,0 +1,48 @@
+id	group	name	hindi	aliases	unit	portion	yield_g	minutes	ingredients
+roti	Breads	Roti	रोटी	chapati|चपाती|chapatti|phulka|फुल्का	roti	40	200	20	atta:140
+paratha	Breads	Plain paratha	पराठा	parantha|stuffed paratha	piece	80	320	25	atta:210 oil:20 salt:1
+puri	Breads	Puri	पूरी	poori	piece	30	150	25	atta:100 oil:18 salt:1
+plain-rice	Rice	Plain rice	चावल	chawal|bhaat|steamed rice	katori	150	300	20	rice:300
+jeera-rice	Rice	Jeera rice	जीरा चावल	pulao|jeera chawal	katori	150	305	20	rice:300 oil:4 cumin:1
+khichdi	Rice	Khichdi	खिचड़ी	khichri|khichadi	katori	150	450	30	rice:200 toor:100 oil:4 cumin:1
+biryani	Rice	Vegetable biryani	वेज बिरयानी	biriyani|biryani	katori	150	450	45	rice:300 peas:50 carrot:40 onion:50 curd:30 oil:10 cumin:2
+yellow-dal	Dal and legumes	Dal tadka	दाल तड़का	yellow dal|daal|dhal|dal fry|arhar|dal tadka	katori	150	450	25	toor:245 tomato:70 onion:30 oil:8 cumin:2 salt:1
+dal-makhani	Dal and legumes	Dal makhani	दाल मखनी	daal makhni	katori	150	405	45	urad:230 rajma:40 tomato:90 butter:12 onion:35
+rajma	Dal and legumes	Rajma	राजमा	rajmah|kidney bean curry	katori	150	400	35	rajma:250 tomato:90 onion:55 oil:8 cumin:2
+chole	Dal and legumes	Chole	छोले	chhole|chana masala	katori	150	400	30	chana:250 tomato:100 onion:45 oil:8 cumin:2
+kadhi	Dal and legumes	Kadhi	कढ़ी	kadi|curd curry	katori	150	400	25	curd:180 besan:28 oil:6 cumin:2
+sambar	Dal and legumes	Sambar	सांभर	sambhar|sambaar	katori	150	460	35	toor:165 tomato:80 pumpkin:75 carrot:40 oil:6 cumin:2
+aloo-gobi	Sabzi	Aloo gobi	आलू गोभी	alu gobi|gobhi	katori	150	350	30	potato:190 gobi:220 tomato:50 oil:10 cumin:2
+bhindi	Sabzi	Bhindi	भिंडी	bhendi|okra	katori	150	275	20	okra:310 onion:40 oil:10 cumin:2
+aloo-sabzi	Sabzi	Aloo sabzi	आलू की सब्ज़ी	aloo ki sabji|alu sabzi	katori	150	350	25	potato:260 tomato:80 oil:8 cumin:2
+mixed-veg	Sabzi	Mixed veg	मिक्स सब्ज़ी	mix veg|mixed sabji	katori	150	320	25	carrot:100 peas:75 gobi:110 pepper:60 oil:8
+baingan-bharta	Sabzi	Baingan bharta	बैंगन भर्ता	baigan|brinjal bharta	katori	150	330	40	eggplant:420 tomato:85 onion:65 oil:10
+saag	Sabzi	Saag	साग	sag|greens	katori	150	300	30	spinach:420 onion:60 tomato:45 oil:8
+palak-paneer	Paneer	Palak paneer	पालक पनीर	palak panir	katori	150	400	35	spinach:320 paneer_proxy:145 onion:75 oil:9
+matar-paneer	Paneer	Matar paneer	मटर पनीर	mutter paneer	katori	150	400	30	peas:100 paneer_proxy:150 tomato:140 onion:45 oil:9
+paneer-bhurji	Paneer	Paneer bhurji	पनीर भुर्जी	panir bhurji	katori	150	280	20	paneer_proxy:160 onion:60 tomato:90 oil:6
+egg-curry	Egg and fish	Egg curry	अंडा करी	anda curry	katori	150	350	30	egg:150 tomato:130 onion:50 oil:9
+fish-curry	Egg and fish	Fish curry	मछली करी	machhli|machli curry	katori	150	360	30	fish:200 tomato:110 onion:60 oil:8
+poha	Breakfast	Poha	पोहा	pohe|flattened rice	katori	150	320	15	rice:240 potato:60 onion:35 oil:8
+upma	Breakfast	Upma	उपमा	upama	katori	150	350	20	suji:95 carrot:40 peas:35 oil:7
+idli	Breakfast	Idli	इडली	idly	piece	45	270	25	riceflour:67 urad:70
+dosa	Breakfast	Dosa	डोसा	dosai	piece	90	270	25	riceflour:90 urad:65 oil:8
+besan-chilla	Breakfast	Besan chilla	बेसन चीला	cheela|chila	piece	75	300	20	besan:110 tomato:55 onion:35 oil:8
+raita	Sides	Raita	रायता	dahi|raitha|curd	katori	150	300	8	curd:240 cucumber:58 cumin:2
+salad	Sides	Kachumber salad	कचूमर सलाद	salad|kacumber	katori	120	300	8	cucumber:130 tomato:108 onion:55 lemon:7
+pakora	Snacks and drinks	Pakora	पकौड़ा	pakoda|bhajiya	piece	35	210	25	besan:90 onion:130 oil:24
+chai	Snacks and drinks	Chai	चाय	chaai|tea|masala chai	cup	150	150	8	tea:70 milk:75 sugar:5
+kheer	Sweets	Kheer	खीर	payasam	katori	120	360	35	milk:300 rice:70 sugar:22
+halwa	Sweets	Suji halwa	सूजी हलवा	halva|sheera	katori	100	300	25	suji:80 butter:25 sugar:55
+gulab-jamun	Sweets	Gulab jamun	गुलाब जामुन	gulaab jamun	piece	40	240	40	milkpowder:65 atta:18 milk:40 oil:18 sugar:65
+samosa	Snacks and drinks	Samosa	समोसा	samosay	piece	90	360	45	atta:105 potato:200 peas:45 oil:28
+chicken-curry	Egg and fish	Chicken curry	चिकन करी	murgh curry	katori	150	400	35	chicken:215 tomato:130 onion:85 oil:12
+omelette	Egg and fish	Omelette	ऑमलेट	omelet|anda omelette	piece	90	180	10	egg:150 onion:25 tomato:20 oil:5
+fried-rice	Rice	Fried rice	फ्राइड राइस	fry rice	katori	150	390	20	rice:280 carrot:45 peas:45 onion:25 oil:10
+momos	Snacks and drinks	Vegetable momos	वेज मोमोज़	dumplings|momo	piece	35	280	40	atta:92 cabbage:135 carrot:40 oil:4
+butter-chicken	Eating out	Butter chicken	बटर चिकन	tikka masala|murgh makhani	katori	150	410	45	chicken:210 tomato:145 curd:60 butter:20
+naan	Eating out	Naan	नान	nan	piece	85	340	40	atta:210 curd:55 butter:12
+pav-bhaji	Eating out	Pav bhaji	पाव भाजी	pao bhaji|pav bhajee	plate	250	500	40	atta:105 potato:115 tomato:115 peas:45 gobi:60 butter:16
+lauki	Sabzi	Lauki	लौकी	loki|dudhi|bottle gourd	katori	150	300	25	lauki:350 tomato:40 oil:7 cumin:2
+tinda	Sabzi	Tinda	टिंडा	tinday|apple gourd	katori	150	300	25	lauki:340 tomato:55 oil:7 cumin:2
+karela	Sabzi	Karela	करेला	karelay|bitter gourd	katori	150	250	30	karela:285 onion:65 oil:8

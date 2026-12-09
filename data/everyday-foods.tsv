@@ -1,0 +1,101 @@
+id	group	name	hindi	aliases	fdc_id	unit	portion	diet	jain	allergens	ingredient	note
+banana-fruit	Fruits	Banana	केला	kela	173944	piece	usda:medium	vegetarian	yes			
+apple	Fruits	Apple	सेब	seb	171688	piece	usda:medium	vegetarian	yes		apple	
+orange	Fruits	Orange	संतरा	santra|narangi	169097	piece	usda:fruit (2-5/8	vegetarian	yes			
+mango	Fruits	Mango	आम	aam	169910	piece	usda:fruit without refuse	vegetarian	yes			
+papaya	Fruits	Papaya	पपीता	papita	169926	cup	usda:pieces	vegetarian	yes		papaya	
+guava	Fruits	Guava	अमरूद	amrood|amrud	173044	piece	usda:fruit, without refuse	vegetarian	yes			
+pomegranate	Fruits	Pomegranate	अनार	anar	169134	piece	usda:pomegranate	vegetarian	yes		pomegranate	
+watermelon	Fruits	Watermelon	तरबूज़	tarbooz|tarbuj	167765	cup	usda:cup, diced	vegetarian	yes			
+grapes	Fruits	Grapes	अंगूर	angoor	174683	cup	usda:1 cup	vegetarian	yes			
+pineapple	Fruits	Pineapple	अनानास	ananas	169124	cup	usda:chunks	vegetarian	yes			
+chikoo	Fruits	Chikoo (sapodilla)	चीकू	chiku|sapota|sapodilla	167759	piece	usda:1 sapodilla	vegetarian	yes			
+jamun	Fruits	Jamun	जामुन	java plum|kala jamun fruit	168150	cup	usda:1 cup	vegetarian	yes			
+litchi	Fruits	Litchi	लीची	lychee	169086	piece	usda:fruit without refuse	vegetarian	yes			
+muskmelon	Fruits	Muskmelon (kharbuja)	खरबूजा	kharbooja|cantaloupe	169092	cup	usda:cubes	vegetarian	yes			USDA cantaloupe is used for kharbuja.
+pear	Fruits	Pear	नाशपाती	nashpati	167776	piece	usda:medium	vegetarian	yes			
+kiwi	Fruits	Kiwi	कीवी	kiwifruit	168153	piece	usda:fruit (2	vegetarian	yes			
+strawberries	Fruits	Strawberries	स्ट्रॉबेरी	strawberry	167762	cup	usda:cup, whole	vegetarian	yes			
+plum	Fruits	Plum	आलूबुखारा	aloo bukhara	169949	piece	usda:fruit (2-1/8	vegetarian	yes			
+peach	Fruits	Peach	आड़ू	aadu	169928	piece	usda:medium	vegetarian	yes			
+coconut-fresh	Fruits	Fresh coconut	नारियल	nariyal|coconut pieces	170169	piece	usda:piece (2	vegetarian	yes			
+dates	Fruits	Dates (khajoor)	खजूर	khajur	171726	piece	usda:date, pitted	vegetarian	yes			
+raisins	Fruits	Raisins (kishmish)	किशमिश	kishmish	168165	serving	g:30	vegetarian	yes			30 g is a small handful.
+figs-dried	Fruits	Dried figs (anjeer)	अंजीर	anjeer|anjir	174665	piece	usda:1 fig	vegetarian	yes			
+almonds	Nuts and seeds	Almonds	बादाम	badam	170567	handful	usda:1 oz	vegetarian	yes	tree nut		A handful is USDA's 1 oz.
+cashews	Nuts and seeds	Cashews	काजू	kaju	170162	handful	usda:1 oz	vegetarian	yes	tree nut		A handful is USDA's 1 oz.
+walnuts	Nuts and seeds	Walnuts	अखरोट	akhrot	170187	handful	usda:1 oz	vegetarian	yes	tree nut		A handful is USDA's 1 oz.
+pistachios	Nuts and seeds	Pistachios	पिस्ता	pista	170184	handful	usda:1 oz	vegetarian	yes	tree nut		A handful is USDA's 1 oz.
+roasted-peanuts	Nuts and seeds	Roasted peanuts	भुनी मूंगफली	mungfali|moongphali|groundnuts	173806	handful	usda:1 oz	vegetarian	yes	peanut		A handful is USDA's 1 oz.
+makhana	Nuts and seeds	Makhana (fox nut)	मखाना	phool makhana|lotus seeds	170149	cup	usda:1 cup	vegetarian	yes		makhana	USDA has no makhana. Dried lotus seed is the closest match.
+chia-seeds	Nuts and seeds	Chia seeds	चिया बीज	chia	170554	serving	usda:1 oz	vegetarian	yes			A serving is USDA's 1 oz.
+flaxseed	Nuts and seeds	Flaxseed (alsi)	अलसी	alsi|flax seeds	169414	tbsp	usda:tbsp, whole	vegetarian	yes			
+pumpkin-seeds	Nuts and seeds	Pumpkin seeds	कद्दू के बीज	kaddu ke beej	170556	handful	usda:1 oz	vegetarian	yes			A handful is USDA's 1 oz.
+sunflower-seeds	Nuts and seeds	Sunflower seeds	सूरजमुखी के बीज		170562	serving	g:28.35	vegetarian	yes			A serving is 1 oz (28 g).
+sesame-seeds	Nuts and seeds	Sesame seeds (til)	तिल	til	170150	tbsp	usda:1 tbsp	vegetarian	yes	sesame		
+peanut-butter	Nuts and seeds	Peanut butter	पीनट बटर		172470	tbsp	usda:2 tbsp÷2	vegetarian	yes	peanut		One tablespoon is half of USDA's 2 tbsp.
+oats-dry	Grains and millets	Oats (dry)	ओट्स	rolled oats	169705	serving	g:40	vegetarian	yes			40 g dry oats makes one bowl.
+quinoa-cooked	Grains and millets	Quinoa (cooked)	क्विनोआ		168917	cup	usda:1 cup	vegetarian	yes			
+brown-rice	Grains and millets	Brown rice (cooked)	ब्राउन राइस	brown chawal	169704	cup	usda:1 cup	vegetarian	yes			
+dalia-cooked	Grains and millets	Dalia (cooked)	दलिया	daliya|broken wheat|bulgur	170287	cup	usda:1 cup	vegetarian	yes	wheat		
+millet-cooked	Grains and millets	Millet (cooked)	बाजरा	bajra|millet	168871	cup	usda:1 cup	vegetarian	yes			USDA generic millet. Pearl millet (bajra) differs a little.
+moong-sprouts	Grains and millets	Moong sprouts	अंकुरित मूंग	sprouts|ankurit moong	169957	cup	usda:1 cup	vegetarian	no		moong_sprouts	Marked not Jain because many Jains avoid sprouts.
+boiled-chana	Grains and millets	Boiled kabuli chana	उबले छोले	boiled chickpeas|kabuli chana	173801	cup	usda:cup drained	vegetarian	yes			
+sweet-corn	Vegetables	Sweet corn (bhutta)	भुट्टा	bhutta|corn on the cob	169999	piece	usda:ear medium	vegetarian	yes			
+sweet-potato	Vegetables	Sweet potato (boiled)	शकरकंद	shakarkandi	168484	piece	usda:1 medium	vegetarian	no			
+beetroot	Vegetables	Beetroot	चुकंदर	chukandar|beet	169145	piece	usda:beet (2	vegetarian	no			
+carrot-raw	Vegetables	Carrot	गाजर	gajar	170393	piece	usda:medium	vegetarian	no			
+boiled-egg	Dairy and eggs	Boiled egg	उबला अंडा	anda|egg	173424	piece	usda:1 large	eggetarian	no	egg		
+greek-yogurt	Dairy and eggs	Greek yogurt	ग्रीक योगर्ट	hung curd	170894	serving	usda:container	vegetarian	yes	milk		
+low-fat-curd	Dairy and eggs	Low-fat curd	लो फैट दही	low fat dahi|yogurt	170886	cup	usda:1 cup	vegetarian	yes	milk		
+tofu-firm	Dairy and eggs	Tofu	टोफू	soya paneer	172448	serving	usda:0.5 cup	vegetarian	yes	soy		
+soy-milk	Dairy and eggs	Soy milk	सोया दूध	soya milk	172446	glass	ml:250	vegetarian	yes	soy		
+almond-milk	Dairy and eggs	Almond milk (unsweetened)	बादाम दूध		174832	glass	ml:250	vegetarian	yes	tree nut		
+whey-protein	Dairy and eggs	Whey protein isolate	व्हे प्रोटीन	protein powder|protein shake	173177	scoop	usda:3 scoop÷3	vegetarian	yes	milk		One scoop is a third of USDA's 3 scoops. Brands differ: scan your tub's barcode.
+red-bull	Energy and sports drinks	Red Bull	रेड बुल	redbull	173210	can	usda:can 8.4 fl oz	vegetarian	yes			
+red-bull-sugarfree	Energy and sports drinks	Red Bull Sugarfree	रेड बुल शुगरफ्री	red bull sugar free	171870	can	usda:serving 8.3 fl oz can	vegetarian	yes			
+monster	Energy and sports drinks	Monster Energy	मॉन्स्टर	monster energy drink	171935	glass	usda:serving=	vegetarian	yes			USDA's serving is 240 g. A whole can is more; switch to grams for a can.
+monster-low-carb	Energy and sports drinks	Monster Energy low carb	मॉन्स्टर लो कार्ब		173162	glass	ml:250	vegetarian	yes			A whole can is more than one glass; switch to grams for a can.
+rockstar	Energy and sports drinks	Rockstar energy drink	रॉकस्टार		171937	glass	ml:250	vegetarian	yes			A whole can is more than one glass; switch to grams for a can.
+rockstar-sugarfree	Energy and sports drinks	Rockstar sugar free	रॉकस्टार शुगर फ्री		171938	glass	ml:250	vegetarian	yes			
+gatorade	Energy and sports drinks	Gatorade (ready to drink)	गेटोरेड	sports drink	173660	glass	ml:250	vegetarian	yes			
+powerade	Energy and sports drinks	Powerade (lemon-lime)	पावरेड	sports drink	175108	glass	ml:250	vegetarian	yes			
+powerade-zero	Energy and sports drinks	Powerade Zero	पावरेड ज़ीरो		171923	glass	ml:250	vegetarian	yes			
+cola	Soft drinks and juices	Cola	कोला	cold drink|soda	174852	glass	ml:250	vegetarian	yes			Generic cola. Scan the barcode for your exact drink.
+diet-cola	Soft drinks and juices	Diet cola	डाइट कोला	zero sugar cola	174850	glass	ml:250	vegetarian	yes			Generic diet cola. Scan the barcode for your exact drink.
+sprite	Soft drinks and juices	Sprite	स्प्राइट		173206	glass	ml:250	vegetarian	yes			
+lemon-soda	Soft drinks and juices	Lemon-lime soda	लेमन सोडा	lemon soda	173205	glass	ml:250	vegetarian	yes			Generic lemon-lime soda. Scan the barcode for your exact drink.
+orange-soda	Soft drinks and juices	Orange soda	ऑरेंज सोडा		174854	glass	ml:250	vegetarian	yes			Generic orange soda. Scan the barcode for your exact drink.
+ginger-ale	Soft drinks and juices	Ginger ale	जिंजर एल		174846	glass	ml:250	vegetarian	yes			
+tonic-water	Soft drinks and juices	Tonic water	टॉनिक वॉटर		171869	glass	ml:250	vegetarian	yes			
+coconut-water	Soft drinks and juices	Coconut water (tender coconut)	नारियल पानी	nariyal pani|daab|tender coconut	170174	coconut	usda:coconut yields	vegetarian	yes			
+coconut-water-packed	Soft drinks and juices	Coconut water (packaged)	पैक्ड नारियल पानी		174831	glass	ml:250	vegetarian	yes			Unsweetened. Scan the barcode for your exact pack.
+orange-juice	Soft drinks and juices	Orange juice (fresh)	संतरे का जूस	santre ka juice	169098	glass	ml:250	vegetarian	yes			
+apple-juice	Soft drinks and juices	Apple juice	सेब का जूस		173933	glass	ml:250	vegetarian	yes			Unsweetened, bottled.
+pomegranate-juice	Soft drinks and juices	Pomegranate juice	अनार का जूस	anar juice	167787	glass	ml:250	vegetarian	yes			Bottled.
+mango-nectar	Soft drinks and juices	Mango nectar	मैंगो नेक्टर	mango juice	167785	glass	ml:250	vegetarian	yes			Canned nectar. Scan the barcode for a branded mango drink.
+pineapple-juice	Soft drinks and juices	Pineapple juice	अनानास का जूस		169947	glass	ml:250	vegetarian	yes			
+grape-juice	Soft drinks and juices	Grape juice	अंगूर का जूस		173042	glass	ml:250	vegetarian	yes			
+lemonade	Soft drinks and juices	Lemonade	लेमोनेड		173217	glass	ml:250	vegetarian	yes			
+tomato-juice	Soft drinks and juices	Tomato juice	टमाटर का जूस		170545	glass	ml:250	vegetarian	no			
+carrot-juice	Soft drinks and juices	Carrot juice	गाजर का जूस		170491	glass	ml:250	vegetarian	no			
+green-tea	Tea and coffee	Green tea	ग्रीन टी		171917	cup	ml:150	vegetarian	yes			
+black-tea	Tea and coffee	Black tea (no milk)	काली चाय	lemon tea base	173227	cup	ml:150	vegetarian	yes			
+black-coffee	Tea and coffee	Black coffee	ब्लैक कॉफ़ी		171890	cup	ml:150	vegetarian	yes		coffee	
+potato-chips	Packaged snacks	Potato chips	आलू चिप्स	wafers|chips	169677	serving	usda:1 oz	vegetarian	no			Generic salted chips. Scan the barcode for your exact pack.
+popcorn-plain	Packaged snacks	Popcorn (air-popped)	पॉपकॉर्न		167959	cup	usda:1 cup	vegetarian	yes			
+popcorn-butter	Packaged snacks	Popcorn (microwave, butter)	बटर पॉपकॉर्न		174785	bag	usda:1 bag	vegetarian	yes	milk		
+salted-crackers	Packaged snacks	Salted crackers	नमकीन क्रैकर्स	crackers	174982	serving	usda:5 crackers=	vegetarian	no	wheat		
+butter-cookies	Packaged snacks	Butter cookies	बटर बिस्किट	butter biscuit|cookies	174950	piece	usda:1 cookie	vegetarian	no	wheat,milk		Recipes vary and some contain egg or soy. Scan the barcode for your exact biscuits.
+choco-chip-cookies	Packaged snacks	Chocolate chip cookies	चॉकलेट चिप कुकीज़		172716	piece	usda:1 cookie=	vegetarian	no	wheat,milk		Some brands contain egg or soy. Check the label.
+instant-noodles	Packaged snacks	Instant noodles (dry block)	इंस्टेंट नूडल्स	noodles|ramen	171177	pack	usda:without flavor packet	vegetarian	no	wheat		The noodle block only. Flavour packets vary and some contain egg or meat. Scan the barcode for your exact pack.
+french-fries	Packaged snacks	French fries	फ्रेंच फ्राइज़	fries|finger chips	170698	serving	usda:serving medium	vegetarian	no			
+milk-chocolate	Packaged snacks	Milk chocolate	मिल्क चॉकलेट	chocolate	167587	bar	usda:1.55 oz	vegetarian	no	milk		
+vanilla-ice-cream	Packaged snacks	Vanilla ice cream	वनीला आइसक्रीम	ice cream	167575	scoop	usda:1/2 cup	vegetarian	no	milk		A scoop is half a cup.
+white-bread	Packaged snacks	White bread	सफ़ेद ब्रेड	bread	174924	slice	usda:1 slice	vegetarian	no	wheat		
+brown-bread	Packaged snacks	Whole-wheat bread	ब्राउन ब्रेड	brown bread|atta bread	172688	slice	usda:1 slice	vegetarian	no	wheat		
+pizza	Packaged snacks	Cheese pizza	पिज़्ज़ा	pizza slice	170317	slice	usda:9 servings	vegetarian	no	wheat,milk		
+burger	Packaged snacks	Burger (plain, fast food)	बर्गर	hamburger	170693	piece	usda:1 sandwich	non-vegetarian	no	wheat		Buns and sauces vary. Check allergens where you buy it.
+donut	Packaged snacks	Glazed donut	डोनट	doughnut	174992	piece	usda:doughnut, medium	eggetarian	no	wheat,milk,egg		
+cake-slice	Packaged snacks	Cake (plain)	केक	pound cake	174940	slice	usda:1/10 of	eggetarian	no	wheat,milk,egg		
+trail-mix	Packaged snacks	Trail mix	ट्रेल मिक्स	dry fruit mix	170654	handful	usda:1 oz	vegetarian	yes	peanut,tree nut		

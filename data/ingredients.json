@@ -1,0 +1,1802 @@
+{
+  "archive_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "ingredients": {
+    "lemon": {
+      "name": "Lemon juice, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "167747",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 22.0,
+        "protein": 0.35,
+        "carbs": 6.9,
+        "fat": 0.24,
+        "fiber": 0.3,
+        "sugar": 2.52,
+        "sodium": 1.0
+      }
+    },
+    "tamarind": {
+      "name": "Tamarinds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "167763",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 239.0,
+        "protein": 2.8,
+        "carbs": 62.5,
+        "fat": 0.6,
+        "fiber": 5.1,
+        "sugar": 38.8,
+        "sodium": 28.0
+      }
+    },
+    "karela": {
+      "name": "Balsam-pear (bitter gourd), pods, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "168393",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 17.0,
+        "protein": 1.0,
+        "carbs": 3.7,
+        "fat": 0.17,
+        "fiber": 2.8,
+        "sugar": null,
+        "sodium": 5.0
+      }
+    },
+    "cucumber": {
+      "name": "Cucumber, with peel, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "168409",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 15.0,
+        "protein": 0.65,
+        "carbs": 3.63,
+        "fat": 0.11,
+        "fiber": 0.5,
+        "sugar": 1.67,
+        "sodium": 2.0
+      }
+    },
+    "pumpkin": {
+      "name": "Pumpkin, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "168448",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 26.0,
+        "protein": 1.0,
+        "carbs": 6.5,
+        "fat": 0.1,
+        "fiber": 0.5,
+        "sugar": 2.76,
+        "sodium": 1.0
+      }
+    },
+    "spinach": {
+      "name": "Spinach, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "168462",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 23.0,
+        "protein": 2.86,
+        "carbs": 3.63,
+        "fat": 0.39,
+        "fiber": 2.2,
+        "sugar": 0.42,
+        "sodium": 79.0
+      }
+    },
+    "rice_raw": {
+      "name": "Rice, white, long-grain, regular, raw, enriched",
+      "source": "USDA FoodData Central",
+      "source_id": "168877",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 365.0,
+        "protein": 7.13,
+        "carbs": 79.95,
+        "fat": 0.66,
+        "fiber": 1.3,
+        "sugar": 0.12,
+        "sodium": 5.0
+      }
+    },
+    "rice": {
+      "name": "Rice, white, long-grain, regular, enriched, cooked",
+      "source": "USDA FoodData Central",
+      "source_id": "168878",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 130.0,
+        "protein": 2.69,
+        "carbs": 28.17,
+        "fat": 0.28,
+        "fiber": 0.4,
+        "sugar": 0.05,
+        "sodium": 1.0
+      }
+    },
+    "atta": {
+      "name": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+      "source": "USDA FoodData Central",
+      "source_id": "168893",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 340.0,
+        "protein": 13.21,
+        "carbs": 71.97,
+        "fat": 2.5,
+        "fiber": 10.7,
+        "sugar": 0.41,
+        "sodium": 2.0
+      }
+    },
+    "suji": {
+      "name": "Semolina, unenriched",
+      "source": "USDA FoodData Central",
+      "source_id": "168933",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 360.0,
+        "protein": 12.68,
+        "carbs": 72.83,
+        "fat": 1.05,
+        "fiber": 3.9,
+        "sugar": null,
+        "sodium": 1.0
+      }
+    },
+    "eggplant": {
+      "name": "Eggplant, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169228",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 25.0,
+        "protein": 0.98,
+        "carbs": 5.88,
+        "fat": 0.18,
+        "fiber": 3.0,
+        "sugar": 3.53,
+        "sodium": 2.0
+      }
+    },
+    "garlic": {
+      "name": "Garlic, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169230",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 149.0,
+        "protein": 6.36,
+        "carbs": 33.06,
+        "fat": 0.5,
+        "fiber": 2.1,
+        "sugar": 1.0,
+        "sodium": 17.0
+      }
+    },
+    "ginger": {
+      "name": "Ginger root, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169231",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 80.0,
+        "protein": 1.82,
+        "carbs": 17.77,
+        "fat": 0.75,
+        "fiber": 2.0,
+        "sugar": 1.7,
+        "sodium": 13.0
+      }
+    },
+    "lauki": {
+      "name": "Gourd, white-flowered (calabash), raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169232",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 14.0,
+        "protein": 0.62,
+        "carbs": 3.39,
+        "fat": 0.02,
+        "fiber": 0.5,
+        "sugar": null,
+        "sodium": 2.0
+      }
+    },
+    "mushroom": {
+      "name": "Mushrooms, white, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169251",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 22.0,
+        "protein": 3.09,
+        "carbs": 3.26,
+        "fat": 0.34,
+        "fiber": 1.0,
+        "sugar": 1.98,
+        "sodium": 5.0
+      }
+    },
+    "okra": {
+      "name": "Okra, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169260",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 33.0,
+        "protein": 1.93,
+        "carbs": 7.45,
+        "fat": 0.19,
+        "fiber": 3.2,
+        "sugar": 1.48,
+        "sodium": 7.0
+      }
+    },
+    "honey": {
+      "name": "Honey",
+      "source": "USDA FoodData Central",
+      "source_id": "169640",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 304.0,
+        "protein": 0.3,
+        "carbs": 82.4,
+        "fat": 0.0,
+        "fiber": 0.2,
+        "sugar": 82.12,
+        "sodium": 4.0
+      }
+    },
+    "sugar": {
+      "name": "Sugars, granulated",
+      "source": "USDA FoodData Central",
+      "source_id": "169655",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 387.0,
+        "protein": 0.0,
+        "carbs": 99.98,
+        "fat": 0.0,
+        "fiber": 0.0,
+        "sugar": 99.8,
+        "sodium": 1.0
+      }
+    },
+    "riceflour": {
+      "name": "Rice flour, white, unenriched",
+      "source": "USDA FoodData Central",
+      "source_id": "169714",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 366.0,
+        "protein": 5.95,
+        "carbs": 80.13,
+        "fat": 1.42,
+        "fiber": 2.4,
+        "sugar": 0.12,
+        "sodium": 0.0
+      }
+    },
+    "beans_green": {
+      "name": "Beans, snap, green, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169961",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 31.0,
+        "protein": 1.83,
+        "carbs": 6.97,
+        "fat": 0.22,
+        "fiber": 2.7,
+        "sugar": 3.26,
+        "sodium": 6.0
+      }
+    },
+    "cabbage": {
+      "name": "Cabbage, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169975",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 25.0,
+        "protein": 1.28,
+        "carbs": 5.8,
+        "fat": 0.1,
+        "fiber": 2.5,
+        "sugar": 3.2,
+        "sodium": 18.0
+      }
+    },
+    "gobi": {
+      "name": "Cauliflower, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169986",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 25.0,
+        "protein": 1.92,
+        "carbs": 4.97,
+        "fat": 0.28,
+        "fiber": 2.0,
+        "sugar": 1.91,
+        "sodium": 30.0
+      }
+    },
+    "coriander_leaves": {
+      "name": "Coriander (cilantro) leaves, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169997",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 23.0,
+        "protein": 2.13,
+        "carbs": 3.67,
+        "fat": 0.52,
+        "fiber": 2.8,
+        "sugar": 0.87,
+        "sodium": 46.0
+      }
+    },
+    "corn": {
+      "name": "Corn, sweet, yellow, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169998",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 86.0,
+        "protein": 3.27,
+        "carbs": 18.7,
+        "fat": 1.35,
+        "fiber": 2.0,
+        "sugar": 6.26,
+        "sodium": 15.0
+      }
+    },
+    "onion": {
+      "name": "Onions, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170000",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 40.0,
+        "protein": 1.1,
+        "carbs": 9.34,
+        "fat": 0.1,
+        "fiber": 1.7,
+        "sugar": 4.24,
+        "sodium": 4.0
+      }
+    },
+    "potato": {
+      "name": "Potatoes, flesh and skin, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170026",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 77.0,
+        "protein": 2.05,
+        "carbs": 17.49,
+        "fat": 0.09,
+        "fiber": 2.1,
+        "sugar": 0.82,
+        "sodium": 6.0
+      }
+    },
+    "red_pepper": {
+      "name": "Peppers, sweet, red, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170108",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 26.0,
+        "protein": 0.99,
+        "carbs": 6.03,
+        "fat": 0.3,
+        "fiber": 2.1,
+        "sugar": 4.2,
+        "sodium": 4.0
+      }
+    },
+    "sesame": {
+      "name": "Seeds, sesame seeds, whole, dried",
+      "source": "USDA FoodData Central",
+      "source_id": "170150",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 573.0,
+        "protein": 17.73,
+        "carbs": 23.45,
+        "fat": 49.67,
+        "fiber": 11.8,
+        "sugar": 0.3,
+        "sodium": 11.0
+      }
+    },
+    "cashew": {
+      "name": "Nuts, cashew nuts, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170162",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 553.0,
+        "protein": 18.22,
+        "carbs": 30.19,
+        "fat": 43.85,
+        "fiber": 3.3,
+        "sugar": 5.91,
+        "sodium": 12.0
+      }
+    },
+    "coconut_dry": {
+      "name": "Nuts, coconut meat, dried (desiccated), not sweetened",
+      "source": "USDA FoodData Central",
+      "source_id": "170170",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 660.0,
+        "protein": 6.88,
+        "carbs": 23.65,
+        "fat": 64.53,
+        "fiber": 16.3,
+        "sugar": 7.35,
+        "sodium": 37.0
+      }
+    },
+    "carrot": {
+      "name": "Carrots, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170393",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 41.0,
+        "protein": 0.93,
+        "carbs": 9.58,
+        "fat": 0.24,
+        "fiber": 2.8,
+        "sugar": 4.74,
+        "sodium": 69.0
+      }
+    },
+    "peas": {
+      "name": "Peas, green, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170419",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 81.0,
+        "protein": 5.42,
+        "carbs": 14.45,
+        "fat": 0.4,
+        "fiber": 5.7,
+        "sugar": 5.67,
+        "sodium": 5.0
+      }
+    },
+    "pepper": {
+      "name": "Peppers, sweet, green, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170427",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 20.0,
+        "protein": 0.86,
+        "carbs": 4.64,
+        "fat": 0.17,
+        "fiber": 1.7,
+        "sugar": 2.4,
+        "sodium": 3.0
+      }
+    },
+    "tomato": {
+      "name": "Tomatoes, red, ripe, raw, year round average",
+      "source": "USDA FoodData Central",
+      "source_id": "170457",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 18.0,
+        "protein": 0.88,
+        "carbs": 3.89,
+        "fat": 0.2,
+        "fiber": 1.2,
+        "sugar": 2.63,
+        "sodium": 5.0
+      }
+    },
+    "green_chili": {
+      "name": "Peppers, hot chili, green, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170497",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 40.0,
+        "protein": 2.0,
+        "carbs": 9.46,
+        "fat": 0.2,
+        "fiber": 1.5,
+        "sugar": 5.1,
+        "sodium": 7.0
+      }
+    },
+    "almond": {
+      "name": "Nuts, almonds",
+      "source": "USDA FoodData Central",
+      "source_id": "170567",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 579.0,
+        "protein": 21.15,
+        "carbs": 21.55,
+        "fat": 49.93,
+        "fiber": 12.5,
+        "sugar": 4.35,
+        "sodium": 1.0
+      }
+    },
+    "cream": {
+      "name": "Cream, fluid, heavy whipping",
+      "source": "USDA FoodData Central",
+      "source_id": "170859",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 340.0,
+        "protein": 2.84,
+        "carbs": 2.84,
+        "fat": 36.08,
+        "fiber": 0.0,
+        "sugar": 2.92,
+        "sodium": 27.0
+      }
+    },
+    "milkpowder": {
+      "name": "Milk, dry, nonfat, regular, without added vitamin A and vitamin D",
+      "source": "USDA FoodData Central",
+      "source_id": "170877",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 362.0,
+        "protein": 36.16,
+        "carbs": 51.98,
+        "fat": 0.77,
+        "fiber": 0.0,
+        "sugar": 51.98,
+        "sodium": 535.0
+      }
+    },
+    "bay_leaf": {
+      "name": "Spices, bay leaf",
+      "source": "USDA FoodData Central",
+      "source_id": "170917",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 313.0,
+        "protein": 7.61,
+        "carbs": 74.97,
+        "fat": 8.36,
+        "fiber": 26.3,
+        "sugar": null,
+        "sodium": 23.0
+      }
+    },
+    "cardamom": {
+      "name": "Spices, cardamom",
+      "source": "USDA FoodData Central",
+      "source_id": "170919",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 311.0,
+        "protein": 10.76,
+        "carbs": 68.47,
+        "fat": 6.7,
+        "fiber": 28.0,
+        "sugar": null,
+        "sodium": 18.0
+      }
+    },
+    "coriander_seed": {
+      "name": "Spices, coriander seed",
+      "source": "USDA FoodData Central",
+      "source_id": "170922",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 298.0,
+        "protein": 12.37,
+        "carbs": 54.99,
+        "fat": 17.77,
+        "fiber": 41.9,
+        "sugar": null,
+        "sodium": 35.0
+      }
+    },
+    "cumin": {
+      "name": "Spices, cumin seed",
+      "source": "USDA FoodData Central",
+      "source_id": "170923",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 375.0,
+        "protein": 17.81,
+        "carbs": 44.24,
+        "fat": 22.27,
+        "fiber": 10.5,
+        "sugar": 2.25,
+        "sodium": 168.0
+      }
+    },
+    "mustard_seed": {
+      "name": "Spices, mustard seed, ground",
+      "source": "USDA FoodData Central",
+      "source_id": "170929",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 508.0,
+        "protein": 26.08,
+        "carbs": 28.09,
+        "fat": 36.24,
+        "fiber": 12.2,
+        "sugar": 6.79,
+        "sodium": 13.0
+      }
+    },
+    "black_pepper": {
+      "name": "Spices, pepper, black",
+      "source": "USDA FoodData Central",
+      "source_id": "170931",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 251.0,
+        "protein": 10.39,
+        "carbs": 63.95,
+        "fat": 3.26,
+        "fiber": 25.3,
+        "sugar": 0.64,
+        "sodium": 20.0
+      }
+    },
+    "sunflower_oil": {
+      "name": "Oil, sunflower, linoleic (less than 60%)",
+      "source": "USDA FoodData Central",
+      "source_id": "171017",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 0.0
+      }
+    },
+    "chicken": {
+      "name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "171077",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 120.0,
+        "protein": 22.5,
+        "carbs": 0.0,
+        "fat": 2.62,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 45.0
+      }
+    },
+    "chicken_mince": {
+      "name": "Chicken, ground, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "171116",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 143.0,
+        "protein": 17.44,
+        "carbs": 0.04,
+        "fat": 8.1,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 60.0
+      }
+    },
+    "milk": {
+      "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "source": "USDA FoodData Central",
+      "source_id": "171265",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 61.0,
+        "protein": 3.15,
+        "carbs": 4.8,
+        "fat": 3.25,
+        "fiber": 0.0,
+        "sugar": 5.05,
+        "sodium": 43.0
+      }
+    },
+    "curd": {
+      "name": "Yogurt, plain, whole milk",
+      "source": "USDA FoodData Central",
+      "source_id": "171284",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 61.0,
+        "protein": 3.47,
+        "carbs": 4.66,
+        "fat": 3.25,
+        "fiber": 0.0,
+        "sugar": 4.66,
+        "sodium": 46.0
+      }
+    },
+    "egg": {
+      "name": "Egg, whole, raw, fresh",
+      "source": "USDA FoodData Central",
+      "source_id": "171287",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 143.0,
+        "protein": 12.56,
+        "carbs": 0.72,
+        "fat": 9.51,
+        "fiber": 0.0,
+        "sugar": 0.37,
+        "sodium": 142.0
+      }
+    },
+    "chili_powder": {
+      "name": "Spices, chili powder",
+      "source": "USDA FoodData Central",
+      "source_id": "171319",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 282.0,
+        "protein": 13.46,
+        "carbs": 49.7,
+        "fat": 14.28,
+        "fiber": 34.8,
+        "sugar": 7.19,
+        "sodium": 2867.0
+      }
+    },
+    "cinnamon": {
+      "name": "Spices, cinnamon, ground",
+      "source": "USDA FoodData Central",
+      "source_id": "171320",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 247.0,
+        "protein": 3.99,
+        "carbs": 80.59,
+        "fat": 1.24,
+        "fiber": 53.1,
+        "sugar": 2.17,
+        "sodium": 10.0
+      }
+    },
+    "cloves": {
+      "name": "Spices, cloves, ground",
+      "source": "USDA FoodData Central",
+      "source_id": "171321",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 274.0,
+        "protein": 5.97,
+        "carbs": 65.53,
+        "fat": 13.0,
+        "fiber": 33.9,
+        "sugar": 2.38,
+        "sodium": 277.0
+      }
+    },
+    "fenugreek": {
+      "name": "Spices, fenugreek seed",
+      "source": "USDA FoodData Central",
+      "source_id": "171324",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 323.0,
+        "protein": 23.0,
+        "carbs": 58.35,
+        "fat": 6.41,
+        "fiber": 24.6,
+        "sugar": null,
+        "sodium": 67.0
+      }
+    },
+    "paprika": {
+      "name": "Spices, paprika",
+      "source": "USDA FoodData Central",
+      "source_id": "171329",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 282.0,
+        "protein": 14.14,
+        "carbs": 53.99,
+        "fat": 12.89,
+        "fiber": 34.9,
+        "sugar": 10.34,
+        "sodium": 68.0
+      }
+    },
+    "peanut_oil": {
+      "name": "Oil, peanut, salad or cooking",
+      "source": "USDA FoodData Central",
+      "source_id": "171410",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 0.0
+      }
+    },
+    "soybean_oil": {
+      "name": "Oil, soybean, salad or cooking",
+      "source": "USDA FoodData Central",
+      "source_id": "171411",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 0.0
+      }
+    },
+    "coconut_oil": {
+      "name": "Oil, coconut",
+      "source": "USDA FoodData Central",
+      "source_id": "171412",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 892.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 99.06,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 0.0
+      }
+    },
+    "olive_oil": {
+      "name": "Oil, olive, salad or cooking",
+      "source": "USDA FoodData Central",
+      "source_id": "171413",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 2.0
+      }
+    },
+    "egg_white": {
+      "name": "Egg, white, raw, fresh",
+      "source": "USDA FoodData Central",
+      "source_id": "172183",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 52.0,
+        "protein": 10.9,
+        "carbs": 0.73,
+        "fat": 0.17,
+        "fiber": 0.0,
+        "sugar": 0.71,
+        "sodium": 166.0
+      }
+    },
+    "paneer_proxy": {
+      "name": "Cheese, fresh, queso fresco",
+      "source": "USDA FoodData Central",
+      "source_id": "172223",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 299.0,
+        "protein": 18.09,
+        "carbs": 2.98,
+        "fat": 23.82,
+        "fiber": 0.0,
+        "sugar": 2.32,
+        "sodium": 751.0
+      }
+    },
+    "turmeric": {
+      "name": "Spices, turmeric, ground",
+      "source": "USDA FoodData Central",
+      "source_id": "172231",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 312.0,
+        "protein": 9.68,
+        "carbs": 67.14,
+        "fat": 3.25,
+        "fiber": 22.7,
+        "sugar": 3.21,
+        "sodium": 27.0
+      }
+    },
+    "oil": {
+      "name": "Oil, canola",
+      "source": "USDA FoodData Central",
+      "source_id": "172336",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 0.0
+      }
+    },
+    "mustard_oil": {
+      "name": "Oil, mustard",
+      "source": "USDA FoodData Central",
+      "source_id": "172337",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0,
+        "sugar": null,
+        "sodium": 0.0
+      }
+    },
+    "lentil_raw": {
+      "name": "Lentils, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "172420",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 352.0,
+        "protein": 24.63,
+        "carbs": 63.35,
+        "fat": 1.06,
+        "fiber": 10.7,
+        "sugar": 2.03,
+        "sodium": 6.0
+      }
+    },
+    "lentil": {
+      "name": "Lentils, mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "172421",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 116.0,
+        "protein": 9.02,
+        "carbs": 20.13,
+        "fat": 0.38,
+        "fiber": 7.9,
+        "sugar": 1.8,
+        "sodium": 2.0
+      }
+    },
+    "urad": {
+      "name": "Mungo beans, mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "172427",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 105.0,
+        "protein": 7.54,
+        "carbs": 18.34,
+        "fat": 0.55,
+        "fiber": 6.4,
+        "sugar": 2.01,
+        "sodium": 7.0
+      }
+    },
+    "peanut": {
+      "name": "Peanuts, all types, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "172430",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 567.0,
+        "protein": 25.8,
+        "carbs": 16.13,
+        "fat": 49.24,
+        "fiber": 8.5,
+        "sugar": 4.72,
+        "sodium": 18.0
+      }
+    },
+    "toor_raw": {
+      "name": "Pigeon peas (red gram), mature seeds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "172436",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 343.0,
+        "protein": 21.7,
+        "carbs": 62.78,
+        "fat": 1.49,
+        "fiber": 15.0,
+        "sugar": null,
+        "sodium": 17.0
+      }
+    },
+    "toor": {
+      "name": "Pigeon peas (red gram), mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "172437",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 121.0,
+        "protein": 6.76,
+        "carbs": 23.25,
+        "fat": 0.38,
+        "fiber": 6.7,
+        "sugar": null,
+        "sodium": 5.0
+      }
+    },
+    "tofu": {
+      "name": "Tofu, raw, firm, prepared with calcium sulfate",
+      "source": "USDA FoodData Central",
+      "source_id": "172475",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 144.0,
+        "protein": 17.27,
+        "carbs": 2.78,
+        "fat": 8.72,
+        "fiber": 2.3,
+        "sugar": null,
+        "sodium": 14.0
+      }
+    },
+    "tea": {
+      "name": "Beverages, tea, black, brewed, prepared with tap water",
+      "source": "USDA FoodData Central",
+      "source_id": "173227",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 1.0,
+        "protein": 0.0,
+        "carbs": 0.3,
+        "fat": 0.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 3.0
+      }
+    },
+    "ghee": {
+      "name": "Butter oil, anhydrous",
+      "source": "USDA FoodData Central",
+      "source_id": "173412",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 876.0,
+        "protein": 0.28,
+        "carbs": 0.0,
+        "fat": 99.48,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 2.0
+      }
+    },
+    "butter": {
+      "name": "Butter, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "173430",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 717.0,
+        "protein": 0.85,
+        "carbs": 0.06,
+        "fat": 81.11,
+        "fiber": 0.0,
+        "sugar": 0.06,
+        "sodium": 11.0
+      }
+    },
+    "salt": {
+      "name": "Salt, table",
+      "source": "USDA FoodData Central",
+      "source_id": "173468",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 0.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 0.0,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 38758.0
+      }
+    },
+    "chicken_thigh": {
+      "name": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "173627",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 121.0,
+        "protein": 19.66,
+        "carbs": 0.0,
+        "fat": 4.12,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 95.0
+      }
+    },
+    "rajma_raw": {
+      "name": "Beans, kidney, red, mature seeds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "173744",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 337.0,
+        "protein": 22.53,
+        "carbs": 61.29,
+        "fat": 1.06,
+        "fiber": 15.2,
+        "sugar": 2.1,
+        "sodium": 12.0
+      }
+    },
+    "chana_raw": {
+      "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "173756",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 378.0,
+        "protein": 20.47,
+        "carbs": 62.95,
+        "fat": 6.04,
+        "fiber": 12.2,
+        "sugar": 10.7,
+        "sodium": 24.0
+      }
+    },
+    "chana": {
+      "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "173757",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 164.0,
+        "protein": 8.86,
+        "carbs": 27.42,
+        "fat": 2.59,
+        "fiber": 7.6,
+        "sugar": 4.8,
+        "sodium": 7.0
+      }
+    },
+    "oats": {
+      "name": "Cereals, oats, regular and quick, not fortified, dry",
+      "source": "USDA FoodData Central",
+      "source_id": "173904",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 379.0,
+        "protein": 13.15,
+        "carbs": 67.7,
+        "fat": 6.52,
+        "fiber": 10.1,
+        "sugar": 0.99,
+        "sodium": 6.0
+      }
+    },
+    "banana": {
+      "name": "Bananas, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "173944",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 89.0,
+        "protein": 1.09,
+        "carbs": 22.84,
+        "fat": 0.33,
+        "fiber": 2.6,
+        "sugar": 12.23,
+        "sodium": 1.0
+      }
+    },
+    "moong_raw": {
+      "name": "Mung beans, mature seeds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "174256",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 347.0,
+        "protein": 23.86,
+        "carbs": 62.62,
+        "fat": 1.15,
+        "fiber": 16.3,
+        "sugar": 6.6,
+        "sodium": 15.0
+      }
+    },
+    "urad_raw": {
+      "name": "Mungo beans, mature seeds, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "174259",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 341.0,
+        "protein": 25.21,
+        "carbs": 58.99,
+        "fat": 1.64,
+        "fiber": 18.3,
+        "sugar": null,
+        "sodium": 38.0
+      }
+    },
+    "soy_flour": {
+      "name": "Soy flour, defatted",
+      "source": "USDA FoodData Central",
+      "source_id": "174275",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 327.0,
+        "protein": 51.46,
+        "carbs": 33.92,
+        "fat": 1.22,
+        "fiber": 17.5,
+        "sugar": 16.42,
+        "sodium": 20.0
+      }
+    },
+    "besan": {
+      "name": "Chickpea flour (besan)",
+      "source": "USDA FoodData Central",
+      "source_id": "174288",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 387.0,
+        "protein": 22.39,
+        "carbs": 57.82,
+        "fat": 6.69,
+        "fiber": 10.8,
+        "sugar": 10.85,
+        "sodium": 64.0
+      }
+    },
+    "lamb": {
+      "name": "Lamb, ground, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "174370",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 282.0,
+        "protein": 16.56,
+        "carbs": 0.0,
+        "fat": 23.41,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 59.0
+      }
+    },
+    "salmon": {
+      "name": "Fish, salmon, Atlantic, farmed, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "175167",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 208.0,
+        "protein": 20.42,
+        "carbs": 0.0,
+        "fat": 13.42,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 59.0
+      }
+    },
+    "fish": {
+      "name": "Fish, tilapia, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "175176",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 96.0,
+        "protein": 20.08,
+        "carbs": 0.0,
+        "fat": 1.7,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 52.0
+      }
+    },
+    "shrimp": {
+      "name": "Crustaceans, shrimp, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "175179",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 85.0,
+        "protein": 20.1,
+        "carbs": 0.0,
+        "fat": 0.51,
+        "fiber": null,
+        "sugar": null,
+        "sodium": 119.0
+      }
+    },
+    "rajma": {
+      "name": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "175194",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 127.0,
+        "protein": 8.67,
+        "carbs": 22.8,
+        "fat": 0.5,
+        "fiber": 7.4,
+        "sugar": 0.32,
+        "sodium": 2.0
+      }
+    },
+    "apple": {
+      "name": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "source": "USDA FoodData Central",
+      "source_id": "171688",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 52.0,
+        "protein": 0.26,
+        "carbs": 13.81,
+        "fat": 0.17,
+        "fiber": 2.4,
+        "sugar": 10.39,
+        "sodium": 1.0
+      }
+    },
+    "papaya": {
+      "name": "Papayas, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169926",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 43.0,
+        "protein": 0.47,
+        "carbs": 10.82,
+        "fat": 0.26,
+        "fiber": 1.7,
+        "sugar": 7.82,
+        "sodium": 8.0
+      }
+    },
+    "pomegranate": {
+      "name": "Pomegranates, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169134",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 83.0,
+        "protein": 1.67,
+        "carbs": 18.7,
+        "fat": 1.17,
+        "fiber": 4.0,
+        "sugar": 13.67,
+        "sodium": 3.0
+      }
+    },
+    "makhana": {
+      "name": "Seeds, lotus seeds, dried",
+      "source": "USDA FoodData Central",
+      "source_id": "170149",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 332.0,
+        "protein": 15.41,
+        "carbs": 64.47,
+        "fat": 1.97,
+        "fiber": null,
+        "sugar": null,
+        "sodium": 5.0
+      }
+    },
+    "moong_sprouts": {
+      "name": "Mung beans, mature seeds, sprouted, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "169957",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 30.0,
+        "protein": 3.04,
+        "carbs": 5.94,
+        "fat": 0.18,
+        "fiber": 1.8,
+        "sugar": 4.13,
+        "sodium": 6.0
+      }
+    },
+    "coffee": {
+      "name": "Beverages, coffee, brewed, prepared with tap water",
+      "source": "USDA FoodData Central",
+      "source_id": "171890",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 1.0,
+        "protein": 0.12,
+        "carbs": 0.0,
+        "fat": 0.02,
+        "fiber": 0.0,
+        "sugar": 0.0,
+        "sodium": 2.0
+      }
+    },
+    "maida": {
+      "name": "Wheat flour, white, all-purpose, enriched, bleached",
+      "source": "USDA FoodData Central",
+      "source_id": "168894",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 364.0,
+        "protein": 10.33,
+        "carbs": 76.31,
+        "fat": 0.98,
+        "fiber": 2.7,
+        "sugar": 0.27,
+        "sodium": 2.0
+      },
+      "note": "All-purpose white flour."
+    },
+    "jowar_flour": {
+      "name": "Sorghum flour, whole-grain",
+      "source": "USDA FoodData Central",
+      "source_id": "168943",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 359.0,
+        "protein": 8.43,
+        "carbs": 76.64,
+        "fat": 3.34,
+        "fiber": 6.6,
+        "sugar": 1.94,
+        "sodium": 3.0
+      }
+    },
+    "bajra_flour": {
+      "name": "Millet flour",
+      "source": "USDA FoodData Central",
+      "source_id": "172023",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 382.0,
+        "protein": 10.75,
+        "carbs": 75.12,
+        "fat": 4.25,
+        "fiber": 3.5,
+        "sugar": 1.66,
+        "sodium": 4.0
+      },
+      "note": "USDA generic millet flour stands in for pearl millet (bajra)."
+    },
+    "quinoa_raw": {
+      "name": "Quinoa, uncooked",
+      "source": "USDA FoodData Central",
+      "source_id": "168874",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 368.0,
+        "protein": 14.12,
+        "carbs": 64.16,
+        "fat": 6.07,
+        "fiber": 7.0,
+        "sugar": null,
+        "sodium": 5.0
+      }
+    },
+    "dalia_raw": {
+      "name": "Bulgur, dry",
+      "source": "USDA FoodData Central",
+      "source_id": "170688",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 342.0,
+        "protein": 12.29,
+        "carbs": 75.87,
+        "fat": 1.33,
+        "fiber": 12.5,
+        "sugar": 0.41,
+        "sodium": 17.0
+      },
+      "note": "Bulgur is used for dalia (broken wheat)."
+    },
+    "murmura": {
+      "name": "Cereals ready-to-eat, rice, puffed, fortified",
+      "source": "USDA FoodData Central",
+      "source_id": "173912",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 402.0,
+        "protein": 6.3,
+        "carbs": 89.8,
+        "fat": 0.5,
+        "fiber": 1.7,
+        "sugar": null,
+        "sodium": 3.0
+      },
+      "note": "Puffed rice (murmura)."
+    },
+    "pav": {
+      "name": "Rolls, dinner, plain, commercially prepared (includes brown-and-serve)",
+      "source": "USDA FoodData Central",
+      "source_id": "172793",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 310.0,
+        "protein": 10.86,
+        "carbs": 52.04,
+        "fat": 6.47,
+        "fiber": 2.0,
+        "sugar": 5.55,
+        "sodium": 467.0
+      },
+      "note": "Plain dinner rolls stand in for pav."
+    },
+    "avocado": {
+      "name": "Avocados, raw, all commercial varieties",
+      "source": "USDA FoodData Central",
+      "source_id": "171705",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 160.0,
+        "protein": 2.0,
+        "carbs": 8.53,
+        "fat": 14.66,
+        "fiber": 6.7,
+        "sugar": 0.66,
+        "sodium": 7.0
+      }
+    },
+    "strawberries": {
+      "name": "Strawberries, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "167762",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 32.0,
+        "protein": 0.67,
+        "carbs": 7.68,
+        "fat": 0.3,
+        "fiber": 2.0,
+        "sugar": 4.89,
+        "sodium": 1.0
+      }
+    },
+    "parsley": {
+      "name": "Parsley, fresh",
+      "source": "USDA FoodData Central",
+      "source_id": "170416",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 36.0,
+        "protein": 2.97,
+        "carbs": 6.33,
+        "fat": 0.79,
+        "fiber": 3.3,
+        "sugar": 0.85,
+        "sodium": 56.0
+      }
+    },
+    "black_beans": {
+      "name": "Beans, black, mature seeds, cooked, boiled, without salt",
+      "source": "USDA FoodData Central",
+      "source_id": "173735",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 132.0,
+        "protein": 8.86,
+        "carbs": 23.71,
+        "fat": 0.54,
+        "fiber": 8.7,
+        "sugar": 0.32,
+        "sodium": 1.0
+      }
+    },
+    "collards": {
+      "name": "Collards, raw",
+      "source": "USDA FoodData Central",
+      "source_id": "170406",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 32.0,
+        "protein": 3.02,
+        "carbs": 5.42,
+        "fat": 0.61,
+        "fiber": 4.0,
+        "sugar": 0.46,
+        "sodium": 17.0
+      }
+    },
+    "sushi_rice": {
+      "name": "Rice, white, short-grain, cooked, unenriched",
+      "source": "USDA FoodData Central",
+      "source_id": "168932",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 130.0,
+        "protein": 2.36,
+        "carbs": 28.73,
+        "fat": 0.19,
+        "fiber": null,
+        "sugar": null,
+        "sodium": 0.0
+      }
+    },
+    "rice_noodles": {
+      "name": "Rice noodles, dry",
+      "source": "USDA FoodData Central",
+      "source_id": "169742",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 364.0,
+        "protein": 5.95,
+        "carbs": 80.18,
+        "fat": 0.56,
+        "fiber": 1.6,
+        "sugar": 0.12,
+        "sodium": 182.0
+      }
+    },
+    "vinegar": {
+      "name": "Vinegar, distilled",
+      "source": "USDA FoodData Central",
+      "source_id": "172237",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 18.0,
+        "protein": 0.0,
+        "carbs": 0.04,
+        "fat": 0.0,
+        "fiber": 0.0,
+        "sugar": 0.04,
+        "sodium": 2.0
+      }
+    },
+    "coconut_milk": {
+      "name": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+      "source": "USDA FoodData Central",
+      "source_id": "170173",
+      "version": "SR Legacy 2018-04",
+      "updated_at": "2019-04-01",
+      "per100": {
+        "kcal": 197.0,
+        "protein": 2.02,
+        "carbs": 2.81,
+        "fat": 21.33,
+        "fiber": null,
+        "sugar": null,
+        "sodium": 13.0
+      }
+    }
+  }
+}

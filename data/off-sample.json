@@ -1,0 +1,32 @@
+{
+  "fetched_at": 1795972066.653855,
+  "product": {
+    "id": "off-3017620422003",
+    "kind": "product",
+    "group": "Packaged",
+    "name": "Nutella",
+    "hindi": "",
+    "aliases": [],
+    "source": "Open Food Facts \u00b7 ODbL",
+    "source_id": "3017620422003",
+    "barcode": "3017620422003",
+    "version": "1795447208",
+    "updated_at": "2026-11-23T15:20:08+00:00",
+    "review": "community label",
+    "per100": {
+      "kcal": 539,
+      "protein": 6.3,
+      "carbs": 57.5,
+      "fat": 30.9,
+      "fiber": 0,
+      "sugar": 56.3,
+      "sodium": 42.8
+    },
+    "portion": 100,
+    "unit": "100 g",
+    "oil": false,
+    "allergens": null,
+    "flags": [],
+    "notes": "Open Food Facts \u00b7 ODbL"
+  }
+}

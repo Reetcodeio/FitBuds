@@ -1,0 +1,22 @@
+.venv/
+/mobile/node_modules/
+.expo/
+var/
+__pycache__/
+*.py[cod]
+.env
+.env.local
+*.sqlite*
+dist/
+dist-*/
+artifacts/
+private-data/
+*.pt
+.ruff_cache/
+.smoke/
+
+!data/catalog-starter.sqlite3
+
+# Bundled data above GitHub's regular Git file size limit.
+/data/catalog-starter.sqlite3
+/Food-Exports/expanded-foods-0[1-4].csv

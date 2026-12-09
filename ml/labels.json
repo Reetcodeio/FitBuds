@@ -1,0 +1,272 @@
+[
+  {
+    "index": 0,
+    "label": "roti",
+    "food_id": "roti",
+    "group": "Breads"
+  },
+  {
+    "index": 1,
+    "label": "paratha",
+    "food_id": "paratha",
+    "group": "Breads"
+  },
+  {
+    "index": 2,
+    "label": "puri",
+    "food_id": "puri",
+    "group": "Breads"
+  },
+  {
+    "index": 3,
+    "label": "plain-rice",
+    "food_id": "plain-rice",
+    "group": "Rice"
+  },
+  {
+    "index": 4,
+    "label": "jeera-rice",
+    "food_id": "jeera-rice",
+    "group": "Rice"
+  },
+  {
+    "index": 5,
+    "label": "khichdi",
+    "food_id": "khichdi",
+    "group": "Rice"
+  },
+  {
+    "index": 6,
+    "label": "biryani",
+    "food_id": "biryani",
+    "group": "Rice"
+  },
+  {
+    "index": 7,
+    "label": "yellow-dal",
+    "food_id": "yellow-dal",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 8,
+    "label": "dal-makhani",
+    "food_id": "dal-makhani",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 9,
+    "label": "rajma",
+    "food_id": "rajma",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 10,
+    "label": "chole",
+    "food_id": "chole",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 11,
+    "label": "kadhi",
+    "food_id": "kadhi",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 12,
+    "label": "sambar",
+    "food_id": "sambar",
+    "group": "Dal and legumes"
+  },
+  {
+    "index": 13,
+    "label": "aloo-gobi",
+    "food_id": "aloo-gobi",
+    "group": "Sabzi"
+  },
+  {
+    "index": 14,
+    "label": "bhindi",
+    "food_id": "bhindi",
+    "group": "Sabzi"
+  },
+  {
+    "index": 15,
+    "label": "aloo-sabzi",
+    "food_id": "aloo-sabzi",
+    "group": "Sabzi"
+  },
+  {
+    "index": 16,
+    "label": "mixed-veg",
+    "food_id": "mixed-veg",
+    "group": "Sabzi"
+  },
+  {
+    "index": 17,
+    "label": "baingan-bharta",
+    "food_id": "baingan-bharta",
+    "group": "Sabzi"
+  },
+  {
+    "index": 18,
+    "label": "saag",
+    "food_id": "saag",
+    "group": "Sabzi"
+  },
+  {
+    "index": 19,
+    "label": "palak-paneer",
+    "food_id": "palak-paneer",
+    "group": "Paneer"
+  },
+  {
+    "index": 20,
+    "label": "matar-paneer",
+    "food_id": "matar-paneer",
+    "group": "Paneer"
+  },
+  {
+    "index": 21,
+    "label": "paneer-bhurji",
+    "food_id": "paneer-bhurji",
+    "group": "Paneer"
+  },
+  {
+    "index": 22,
+    "label": "egg-curry",
+    "food_id": "egg-curry",
+    "group": "Egg and fish"
+  },
+  {
+    "index": 23,
+    "label": "fish-curry",
+    "food_id": "fish-curry",
+    "group": "Egg and fish"
+  },
+  {
+    "index": 24,
+    "label": "poha",
+    "food_id": "poha",
+    "group": "Breakfast"
+  },
+  {
+    "index": 25,
+    "label": "upma",
+    "food_id": "upma",
+    "group": "Breakfast"
+  },
+  {
+    "index": 26,
+    "label": "idli",
+    "food_id": "idli",
+    "group": "Breakfast"
+  },
+  {
+    "index": 27,
+    "label": "dosa",
+    "food_id": "dosa",
+    "group": "Breakfast"
+  },
+  {
+    "index": 28,
+    "label": "besan-chilla",
+    "food_id": "besan-chilla",
+    "group": "Breakfast"
+  },
+  {
+    "index": 29,
+    "label": "raita",
+    "food_id": "raita",
+    "group": "Sides"
+  },
+  {
+    "index": 30,
+    "label": "salad",
+    "food_id": "salad",
+    "group": "Sides"
+  },
+  {
+    "index": 31,
+    "label": "pakora",
+    "food_id": "pakora",
+    "group": "Snacks and drinks"
+  },
+  {
+    "index": 32,
+    "label": "chai",
+    "food_id": "chai",
+    "group": "Snacks and drinks"
+  },
+  {
+    "index": 33,
+    "label": "kheer",
+    "food_id": "kheer",
+    "group": "Sweets"
+  },
+  {
+    "index": 34,
+    "label": "halwa",
+    "food_id": "halwa",
+    "group": "Sweets"
+  },
+  {
+    "index": 35,
+    "label": "gulab-jamun",
+    "food_id": "gulab-jamun",
+    "group": "Sweets"
+  },
+  {
+    "index": 36,
+    "label": "samosa",
+    "food_id": "samosa",
+    "group": "Snacks and drinks"
+  },
+  {
+    "index": 37,
+    "label": "chicken-curry",
+    "food_id": "chicken-curry",
+    "group": "Egg and fish"
+  },
+  {
+    "index": 38,
+    "label": "omelette",
+    "food_id": "omelette",
+    "group": "Egg and fish"
+  },
+  {
+    "index": 39,
+    "label": "fried-rice",
+    "food_id": "fried-rice",
+    "group": "Rice"
+  },
+  {
+    "index": 40,
+    "label": "momos",
+    "food_id": "momos",
+    "group": "Snacks and drinks"
+  },
+  {
+    "index": 41,
+    "label": "butter-chicken",
+    "food_id": "butter-chicken",
+    "group": "Eating out"
+  },
+  {
+    "index": 42,
+    "label": "naan",
+    "food_id": "naan",
+    "group": "Eating out"
+  },
+  {
+    "index": 43,
+    "label": "pav-bhaji",
+    "food_id": "pav-bhaji",
+    "group": "Eating out"
+  },
+  {
+    "index": 44,
+    "label": "not-food",
+    "food_id": null,
+    "group": null
+  }
+]

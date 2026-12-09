@@ -1,0 +1,920 @@
+{
+ "source": "Open Images V7 human-verified image-level labels (Confidence = 1)",
+ "license": "Annotations CC BY 4.0 (Google). Images listed as CC BY 2.0; attribution required.",
+ "matched_labels": {
+  "/g/11vjpd_gr": [
+   "bitter-gourd"
+  ],
+  "/m/0118n_9r": [
+   "water"
+  ],
+  "/m/0139zp": [
+   "black-pepper"
+  ],
+  "/m/013q4y": [
+   "burger"
+  ],
+  "/m/014j1m": [
+   "apple"
+  ],
+  "/m/014l8n": [
+   "greek-yogurt"
+  ],
+  "/m/01599": [
+   "beer"
+  ],
+  "/m/015_77": [
+   "walnuts"
+  ],
+  "/m/015w7p": [
+   "cauliflower"
+  ],
+  "/m/015x4r": [
+   "cucumber"
+  ],
+  "/m/015x5n": [
+   "radish"
+  ],
+  "/m/01645p": [
+   "avocado"
+  ],
+  "/m/016bn0": [
+   "omelette"
+  ],
+  "/m/016rbg": [
+   "melon"
+  ],
+  "/m/016rh7": [
+   "spinach"
+  ],
+  "/m/016zpp": [
+   "guava"
+  ],
+  "/m/017kh0": [
+   "lentils"
+  ],
+  "/m/017mln": [
+   "biscuits"
+  ],
+  "/m/017z0v": [
+   "bread"
+  ],
+  "/m/017z4t": [
+   "yellow-dal"
+  ],
+  "/m/018nds": [
+   "radish"
+  ],
+  "/m/018vnz": [
+   "muesli"
+  ],
+  "/m/019pht": [
+   "mustard-seeds"
+  ],
+  "/m/01_7cz": [
+   "dosa"
+  ],
+  "/m/01_r_": [
+   "cheese"
+  ],
+  "/m/01b4k8": [
+   "orange"
+  ],
+  "/m/01b9sh": [
+   "cooking-oil"
+  ],
+  "/m/01b9xk": [
+   "sausage"
+  ],
+  "/m/01bf_1": [
+   "oatmeal"
+  ],
+  "/m/01bjxj": [
+   "mushroom"
+  ],
+  "/m/01bp38": [
+   "masala"
+  ],
+  "/m/01c6xf": [
+   "water"
+  ],
+  "/m/01cbb3": [
+   "beetroot"
+  ],
+  "/m/01dwwc": [
+   "pancake"
+  ],
+  "/m/01dx9s": [
+   "protein-shake"
+  ],
+  "/m/01f3v2": [
+   "ghee"
+  ],
+  "/m/01fd1t": [
+   "paneer"
+  ],
+  "/m/01fd31": [
+   "greek-yogurt"
+  ],
+  "/m/01hrv5": [
+   "popcorn"
+  ],
+  "/m/01j3ck": [
+   "roti"
+  ],
+  "/m/01j3zr": [
+   "wrap"
+  ],
+  "/m/01j7_f": [
+   "lassi"
+  ],
+  "/m/01jy1_": [
+   "orange"
+  ],
+  "/m/01mzvs": [
+   "tea"
+  ],
+  "/m/01nkt": [
+   "cheese"
+  ],
+  "/m/01npvx": [
+   "noodles"
+  ],
+  "/m/01nr56": [
+   "coffee"
+  ],
+  "/m/01pd2g": [
+   "berries"
+  ],
+  "/m/01px4b": [
+   "chicken-pieces"
+  ],
+  "/m/01qfcj": [
+   "peanut-butter"
+  ],
+  "/m/01qs2": [
+   "cumin"
+  ],
+  "/m/01r22b": [
+   "fried-egg"
+  ],
+  "/m/01slj8": [
+   "lassi"
+  ],
+  "/m/01tcjp": [
+   "cake"
+  ],
+  "/m/01tqs1": [
+   "biscuits"
+  ],
+  "/m/01y4xf": [
+   "coriander-leaves"
+  ],
+  "/m/01z1kdw": [
+   "juice"
+  ],
+  "/m/01z1m1x": [
+   "soup"
+  ],
+  "/m/020hqc": [
+   "muesli"
+  ],
+  "/m/020vl": [
+   "chocolate"
+  ],
+  "/m/021mn": [
+   "biscuits"
+  ],
+  "/m/023ls": [
+   "soft-drink"
+  ],
+  "/m/024247": [
+   "water"
+  ],
+  "/m/025dqg": [
+   "idli"
+  ],
+  "/m/025s18p": [
+   "okra"
+  ],
+  "/m/025tm_k": [
+   "noodles"
+  ],
+  "/m/026nvk": [
+   "cooking-oil"
+  ],
+  "/m/027gdv": [
+   "butter-chicken"
+  ],
+  "/m/027ggc": [
+   "naan"
+  ],
+  "/m/027ggs": [
+   "roti"
+  ],
+  "/m/027pcv": [
+   "zucchini"
+  ],
+  "/m/02859d": [
+   "tea"
+  ],
+  "/m/028lgz": [
+   "brown-rice"
+  ],
+  "/m/02cv5l": [
+   "momos"
+  ],
+  "/m/02dmw4": [
+   "scrambled-eggs"
+  ],
+  "/m/02f1qx": [
+   "green-chili"
+  ],
+  "/m/02fvjy": [
+   "potato"
+  ],
+  "/m/02gydl": [
+   "green-beans"
+  ],
+  "/m/02jwtj": [
+   "fried-rice"
+  ],
+  "/m/02mn0l": [
+   "samosa"
+  ],
+  "/m/02nnw0": [
+   "chai"
+  ],
+  "/m/02nyrg": [
+   "masala"
+  ],
+  "/m/02pmq73": [
+   "pumpkin"
+  ],
+  "/m/02qczvn": [
+   "lassi"
+  ],
+  "/m/02r5_b": [
+   "spinach"
+  ],
+  "/m/02s819": [
+   "jeera-rice"
+  ],
+  "/m/02s_nm": [
+   "sambar"
+  ],
+  "/m/02w3c7": [
+   "butter-chicken"
+  ],
+  "/m/02x33x8": [
+   "dal-makhani"
+  ],
+  "/m/02y6n": [
+   "french-fries"
+  ],
+  "/m/02z9dy": [
+   "muesli"
+  ],
+  "/m/030mv8": [
+   "seeds"
+  ],
+  "/m/033cnk": [
+   "egg"
+  ],
+  "/m/033xk7": [
+   "saag"
+  ],
+  "/m/037p63": [
+   "tandoori-chicken"
+  ],
+  "/m/0388q": [
+   "grapes"
+  ],
+  "/m/03_hl0": [
+   "biryani"
+  ],
+  "/m/03d75j": [
+   "chili-powder"
+  ],
+  "/m/03dnxh": [
+   "bread"
+  ],
+  "/m/03gzlp": [
+   "kheer"
+  ],
+  "/m/03lp1_": [
+   "bottle-gourd"
+  ],
+  "/m/03m283": [
+   "pakora"
+  ],
+  "/m/03myzy": [
+   "upma"
+  ],
+  "/m/03p1r4": [
+   "cake"
+  ],
+  "/m/03q2b": [
+   "pork"
+  ],
+  "/m/03qmh": [
+   "honey"
+  ],
+  "/m/03r1s9": [
+   "paneer"
+  ],
+  "/m/03vfk9": [
+   "aloo-gobi"
+  ],
+  "/m/03w204": [
+   "gulab-jamun"
+  ],
+  "/m/0405cd": [
+   "raita"
+  ],
+  "/m/0446b_4": [
+   "kidney-beans"
+  ],
+  "/m/0446by4": [
+   "sprouts"
+  ],
+  "/m/0465mr4": [
+   "ice-cream"
+  ],
+  "/m/047vl80": [
+   "cream"
+  ],
+  "/m/04_q213": [
+   "lemon"
+  ],
+  "/m/04f85": [
+   "kiwi"
+  ],
+  "/m/04f8p": [
+   "kiwi"
+  ],
+  "/m/04fp11": [
+   "boiled-egg"
+  ],
+  "/m/04ggf3y": [
+   "lemon"
+  ],
+  "/m/04nyjg": [
+   "jalebi"
+  ],
+  "/m/04q2scx": [
+   "beetroot"
+  ],
+  "/m/04vyx3": [
+   "momos"
+  ],
+  "/m/04wzh2": [
+   "plain-rice"
+  ],
+  "/m/04zpv": [
+   "milk"
+  ],
+  "/m/052ly": [
+   "pasta"
+  ],
+  "/m/052sf": [
+   "mushroom"
+  ],
+  "/m/053wn": [
+   "corn"
+  ],
+  "/m/054hcy": [
+   "green-beans"
+  ],
+  "/m/055w7": [
+   "cheese"
+  ],
+  "/m/056ywg": [
+   "fish"
+  ],
+  "/m/058hry": [
+   "smoothie"
+  ],
+  "/m/05f725": [
+   "spinach"
+  ],
+  "/m/05ml4": [
+   "cooking-oil"
+  ],
+  "/m/05n47my": [
+   "sugar"
+  ],
+  "/m/05nmk4": [
+   "ladoo"
+  ],
+  "/m/05vtc": [
+   "potato"
+  ],
+  "/m/05z55": [
+   "pasta"
+  ],
+  "/m/05zsy": [
+   "pumpkin"
+  ],
+  "/m/060m6q": [
+   "kheer"
+  ],
+  "/m/061_f": [
+   "pear"
+  ],
+  "/m/0663v": [
+   "pizza"
+  ],
+  "/m/066sg": [
+   "chips"
+  ],
+  "/m/06g7kb": [
+   "mustard-seeds"
+  ],
+  "/m/06pcq": [
+   "sandwich"
+  ],
+  "/m/06qrr": [
+   "soft-drink"
+  ],
+  "/m/06vrz": [
+   "salt"
+  ],
+  "/m/06wyb6": [
+   "seeds"
+  ],
+  "/m/06x4c": [
+   "sugar"
+  ],
+  "/m/06x661": [
+   "puri"
+  ],
+  "/m/06x6d7": [
+   "paratha"
+  ],
+  "/m/071xbs": [
+   "pav-bhaji"
+  ],
+  "/m/074fbz": [
+   "tandoori-chicken"
+  ],
+  "/m/0772h": [
+   "pasta"
+  ],
+  "/m/07clx": [
+   "tea"
+  ],
+  "/m/07cnc": [
+   "turmeric"
+  ],
+  "/m/07fbm7": [
+   "strawberry"
+  ],
+  "/m/07j87": [
+   "tomato"
+  ],
+  "/m/07s28": [
+   "tofu"
+  ],
+  "/m/081qc": [
+   "wine"
+  ],
+  "/m/086fl8": [
+   "coconut-water"
+  ],
+  "/m/087b5r": [
+   "palak-paneer"
+  ],
+  "/m/08b4k2": [
+   "melon"
+  ],
+  "/m/08nj45": [
+   "chole"
+  ],
+  "/m/08p92x": [
+   "cream"
+  ],
+  "/m/09702": [
+   "coffee"
+  ],
+  "/m/0971v": [
+   "beef-steak"
+  ],
+  "/m/09728": [
+   "bread"
+  ],
+  "/m/09759": [
+   "plain-rice"
+  ],
+  "/m/09777": [
+   "salmon"
+  ],
+  "/m/09b5t": [
+   "chicken-pieces"
+  ],
+  "/m/09gms": [
+   "noodles"
+  ],
+  "/m/09psh": [
+   "seeds"
+  ],
+  "/m/09qck": [
+   "banana"
+  ],
+  "/m/09v2ztm": [
+   "wrap"
+  ],
+  "/m/09x374": [
+   "boiled-egg"
+  ],
+  "/m/09xysh": [
+   "uttapam"
+  ],
+  "/m/0bp_wy": [
+   "cooking-oil"
+  ],
+  "/m/0cdk2": [
+   "eggplant"
+  ],
+  "/m/0cdn1": [
+   "burger"
+  ],
+  "/m/0ch_cf": [
+   "fish"
+  ],
+  "/m/0chyh": [
+   "butter"
+  ],
+  "/m/0cmbf0p": [
+   "bread"
+  ],
+  "/m/0ctfk": [
+   "coffee"
+  ],
+  "/m/0cxn2": [
+   "ice-cream"
+  ],
+  "/m/0dbrl": [
+   "garlic"
+  ],
+  "/m/0dj2h6": [
+   "kadhi"
+  ],
+  "/m/0dj6p": [
+   "peach"
+  ],
+  "/m/0dj75": [
+   "onion"
+  ],
+  "/m/0djtd": [
+   "coconut"
+  ],
+  "/m/0dm32": [
+   "sweet-potato"
+  ],
+  "/m/0dwgb": [
+   "juice"
+  ],
+  "/m/0f07x": [
+   "quinoa"
+  ],
+  "/m/0f0ch": [
+   "cinnamon"
+  ],
+  "/m/0f8sw": [
+   "cherry"
+  ],
+  "/m/0f9n3": [
+   "ginger"
+  ],
+  "/m/0fbw6": [
+   "cabbage"
+  ],
+  "/m/0fg0m": [
+   "peanuts"
+  ],
+  "/m/0fg66_": [
+   "vada"
+  ],
+  "/m/0fj52s": [
+   "carrot"
+  ],
+  "/m/0fjfh": [
+   "capsicum"
+  ],
+  "/m/0fkw3": [
+   "flour"
+  ],
+  "/m/0fldg": [
+   "mango"
+  ],
+  "/m/0fp6w": [
+   "pineapple"
+  ],
+  "/m/0fqlj": [
+   "lettuce"
+  ],
+  "/m/0fqtq": [
+   "chickpeas"
+  ],
+  "/m/0frq6": [
+   "pork"
+  ],
+  "/m/0fszt": [
+   "cake"
+  ],
+  "/m/0ftbs": [
+   "berries"
+  ],
+  "/m/0g0y_": [
+   "seeds"
+  ],
+  "/m/0g4fr": [
+   "papaya"
+  ],
+  "/m/0g5s7": [
+   "peas"
+  ],
+  "/m/0g9vs81": [
+   "plain-rice"
+  ],
+  "/m/0gk0z": [
+   "cardamom"
+  ],
+  "/m/0grtl": [
+   "beef-steak"
+  ],
+  "/m/0grw1": [
+   "salad"
+  ],
+  "/m/0h0xm": [
+   "pork"
+  ],
+  "/m/0h259": [
+   "cashews"
+  ],
+  "/m/0h3c45": [
+   "khichdi"
+  ],
+  "/m/0hkxq": [
+   "broccoli"
+  ],
+  "/m/0hnyx": [
+   "cake"
+  ],
+  "/m/0jbr7": [
+   "cloves"
+  ],
+  "/m/0jg57": [
+   "capsicum"
+  ],
+  "/m/0jtt9": [
+   "green-chili"
+  ],
+  "/m/0jwn_": [
+   "pomegranate"
+  ],
+  "/m/0jy4k": [
+   "doughnut"
+  ],
+  "/m/0k0mp": [
+   "oatmeal"
+  ],
+  "/m/0k5sv46": [
+   "chicken-breast"
+  ],
+  "/m/0kdzn": [
+   "sausage"
+  ],
+  "/m/0kpqd": [
+   "watermelon"
+  ],
+  "/m/0kpt_": [
+   "melon"
+  ],
+  "/m/0l4_r": [
+   "sesame"
+  ],
+  "/m/0l515": [
+   "sandwich"
+  ],
+  "/m/0l6sg": [
+   "muesli"
+  ],
+  "/m/0l__2": [
+   "oatmeal"
+  ],
+  "/m/0ll1f78": [
+   "shrimp"
+  ],
+  "/m/0m0gc": [
+   "dates"
+  ],
+  "/m/0m0kxjl": [
+   "shrimp"
+  ],
+  "/m/0m4v": [
+   "almonds"
+  ],
+  "/m/0m8z7": [
+   "corn"
+  ],
+  "/m/0mfnf": [
+   "noodles"
+  ],
+  "/m/0mz_c": [
+   "spinach"
+  ],
+  "/m/0pmlq": [
+   "chocolate"
+  ],
+  "/m/0svg9": [
+   "chili-powder"
+  ]
+ },
+ "unique_images": 71267,
+ "class_image_pairs": 81744,
+ "boxes": 180708,
+ "images_with_boxes": 62677,
+ "per_class": {
+  "roti": 38,
+  "paratha": 2,
+  "puri": 1,
+  "naan": 3,
+  "plain-rice": 413,
+  "jeera-rice": 0,
+  "khichdi": 0,
+  "biryani": 1,
+  "yellow-dal": 3,
+  "dal-makhani": 0,
+  "rajma": 0,
+  "chole": 1,
+  "kadhi": 0,
+  "sambar": 1,
+  "aloo-gobi": 0,
+  "bhindi": 0,
+  "aloo-sabzi": 0,
+  "mixed-veg": 0,
+  "baingan-bharta": 0,
+  "saag": 0,
+  "palak-paneer": 0,
+  "matar-paneer": 0,
+  "paneer-bhurji": 0,
+  "egg-curry": 0,
+  "fish-curry": 0,
+  "chicken-curry": 0,
+  "butter-chicken": 0,
+  "tandoori-chicken": 0,
+  "poha": 0,
+  "upma": 0,
+  "idli": 1,
+  "dosa": 4,
+  "uttapam": 0,
+  "vada": 0,
+  "besan-chilla": 0,
+  "raita": 0,
+  "salad": 3814,
+  "pakora": 0,
+  "samosa": 6,
+  "pav-bhaji": 0,
+  "momos": 36,
+  "kheer": 3,
+  "halwa": 0,
+  "gulab-jamun": 0,
+  "jalebi": 0,
+  "ladoo": 6,
+  "chai": 0,
+  "lassi": 1,
+  "chicken-breast": 1,
+  "chicken-pieces": 1753,
+  "egg": 1421,
+  "boiled-egg": 6,
+  "omelette": 93,
+  "fried-egg": 4,
+  "scrambled-eggs": 2,
+  "paneer": 7,
+  "tofu": 3,
+  "fish": 7456,
+  "salmon": 7,
+  "shrimp": 973,
+  "mutton": 0,
+  "beef-steak": 30,
+  "pork": 32,
+  "sausage": 590,
+  "protein-shake": 0,
+  "protein-bar": 0,
+  "greek-yogurt": 20,
+  "sprouts": 0,
+  "soya-chunks": 0,
+  "brown-rice": 2,
+  "fried-rice": 1,
+  "oatmeal": 5,
+  "muesli": 6,
+  "bread": 3282,
+  "pasta": 1324,
+  "noodles": 406,
+  "quinoa": 0,
+  "potato": 565,
+  "sweet-potato": 33,
+  "corn": 207,
+  "sandwich": 1435,
+  "wrap": 261,
+  "pancake": 547,
+  "apple": 1458,
+  "banana": 976,
+  "orange": 2,
+  "mango": 180,
+  "grapes": 1094,
+  "watermelon": 575,
+  "papaya": 53,
+  "pineapple": 445,
+  "pomegranate": 308,
+  "guava": 12,
+  "strawberry": 1698,
+  "berries": 93,
+  "kiwi": 56,
+  "pear": 357,
+  "peach": 353,
+  "lemon": 0,
+  "avocado": 49,
+  "dates": 19,
+  "coconut": 489,
+  "melon": 144,
+  "cherry": 66,
+  "tomato": 2040,
+  "onion": 385,
+  "cucumber": 774,
+  "carrot": 870,
+  "cauliflower": 82,
+  "cabbage": 520,
+  "broccoli": 668,
+  "spinach": 572,
+  "okra": 13,
+  "eggplant": 59,
+  "peas": 71,
+  "green-beans": 51,
+  "capsicum": 612,
+  "mushroom": 2238,
+  "lettuce": 67,
+  "beetroot": 54,
+  "bottle-gourd": 4,
+  "bitter-gourd": 4,
+  "pumpkin": 1924,
+  "radish": 352,
+  "zucchini": 431,
+  "garlic": 115,
+  "ginger": 29,
+  "green-chili": 374,
+  "coriander-leaves": 160,
+  "lentils": 2,
+  "chickpeas": 14,
+  "kidney-beans": 5,
+  "peanuts": 59,
+  "peanut-butter": 4,
+  "almonds": 25,
+  "cashews": 9,
+  "walnuts": 39,
+  "seeds": 4,
+  "sesame": 19,
+  "milk": 307,
+  "cheese": 1037,
+  "butter": 55,
+  "ghee": 6,
+  "cooking-oil": 94,
+  "cream": 138,
+  "ice-cream": 2073,
+  "turmeric": 6,
+  "cumin": 1,
+  "chili-powder": 10,
+  "cardamom": 2,
+  "cinnamon": 4,
+  "cloves": 3,
+  "black-pepper": 15,
+  "mustard-seeds": 0,
+  "salt": 0,
+  "sugar": 36,
+  "honey": 47,
+  "flour": 88,
+  "masala": 1,
+  "coffee": 27,
+  "tea": 1438,
+  "juice": 2581,
+  "smoothie": 1,
+  "soft-drink": 157,
+  "beer": 5123,
+  "wine": 5575,
+  "coconut-water": 1,
+  "water": 420,
+  "pizza": 1588,
+  "burger": 1532,
+  "french-fries": 1471,
+  "chips": 112,
+  "biscuits": 1815,
+  "chocolate": 592,
+  "cake": 8174,
+  "doughnut": 624,
+  "popcorn": 291,
+  "soup": 417,
+  "packaged-food": 0
+ }
+}

@@ -1,0 +1,1 @@
+export { requireOptionalNativeModule } from "expo";

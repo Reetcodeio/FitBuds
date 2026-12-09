@@ -1,0 +1,23 @@
+appId: dev.aicalorietracker.mobile
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Skip guide"
+    commands:
+      - tapOn: "Skip guide"
+- assertVisible: "Your daily diary"
+- tapOn: "Log steps|Edit steps, .* logged"
+- assertVisible: "Steps today"
+- tapOn: "Log steps|Edit steps, .* logged"
+- tapOn: "Add"
+- tapOn: "Log food"
+- assertVisible: "Search for a food"
+- tapOn: "Scan a barcode"
+- assertVisible: "Type the barcode"
+- tapOn: "Type the barcode"
+- assertVisible: "Barcode digits"
+- tapOn: "Back to Scanner"
+- tapOn: "Close scanner"
+- tapOn: "Today"
+- assertVisible: "Your daily diary"

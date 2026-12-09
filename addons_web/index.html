@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>FitBuds · Diary &amp; add-ons</title>
+    <link rel="stylesheet" href="app.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="wordmark" aria-label="Return to the FitBuds diary"
+        >FitBuds<span>.</span></a
+      ><label class="date">Diary date <input id="day" type="date" /></label>
+    </header>
+    <main>
+      <nav id="tabs" aria-label="Diary and add-ons"></nav>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <div id="view"></div>
+    </main>
+    <footer>
+      <a href="/">Open full diary</a
+      ><a href="https://world.openfoodfacts.org/" rel="external"
+        >Data from Open Food Facts</a
+      ><a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="license"
+        >ODbL 1.0</a
+      >
+    </footer>
+  </body>
+</html>

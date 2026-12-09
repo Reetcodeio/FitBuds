@@ -1,0 +1,85 @@
+{
+ "checked": "2026-11-30",
+ "note": "Rights are a development assessment, not legal advice. Have a lawyer confirm before a paid launch.",
+ "sources": [
+  {
+   "id": "openimages",
+   "name": "Open Images V7 (Google)",
+   "license": "Annotations CC BY 4.0; images listed as CC BY 2.0 (Flickr)",
+   "rights": "commercial",
+   "attribution": "Required per image: author, URL, license. Run openimages_food attribution.",
+   "labels": "human-verified image labels and bounding boxes",
+   "index": "data/datasets/openimages-food-index.csv",
+   "url": "https://storage.googleapis.com/openimages/web/index.html"
+  },
+  {
+   "id": "nutrition5k",
+   "name": "Nutrition5k (Google Research)",
+   "license": "CC BY 4.0",
+   "rights": "commercial",
+   "attribution": "Cite the CVPR 2021 paper and credit Google Research.",
+   "labels": "overhead photo + every ingredient weighed in grams",
+   "index": "data/datasets/nutrition5k-dishes.csv",
+   "url": "https://github.com/google-research-datasets/Nutrition5k"
+  },
+  {
+   "id": "myfoodrepo",
+   "name": "MyFoodRepo-273 (EPFL / AIcrowd Food Recognition Benchmark)",
+   "license": "CC BY 4.0",
+   "rights": "commercial",
+   "attribution": "Credit MyFoodRepo / EPFL Digital Epidemiology Lab.",
+   "labels": "24,119 images, 39,325 segmented items, 273 classes",
+   "index": "data/datasets/myfoodrepo-index.csv (after coco_ingest)",
+   "download": "Official release on AIcrowd (account required). Then run ml.sources.coco_ingest.",
+   "url": "https://www.aicrowd.com/challenges/food-recognition-benchmark-2022"
+  },
+  {
+   "id": "household",
+   "name": "Household photo drive and opted-in app photos (yours)",
+   "license": "Signed contributor agreement / in-app consent",
+   "rights": "commercial",
+   "labels": "Indian home dishes, whole plates, weighed servings, cooking videos",
+   "index": "ml/dataset-manifest.csv"
+  },
+  {
+   "id": "openfoodfacts",
+   "name": "Open Food Facts product photos",
+   "license": "CC BY-SA (photos); ODbL (database)",
+   "rights": "share-alike",
+   "attribution": "Share-alike terms may extend to derived works. Use only after legal review.",
+   "labels": "packaged products by barcode",
+   "url": "https://registry.opendata.aws/openfoodfacts-images/"
+  },
+  {
+   "id": "foodseg103",
+   "name": "FoodSeg103",
+   "license": "Hugging Face card says Apache-2.0, but the photos come from Recipe1M (recipe websites)",
+   "rights": "research-only",
+   "labels": "7,118 images, 103 ingredient classes, pixel masks",
+   "reason": "Underlying photo rights are not cleared by the dataset licence."
+  },
+  {
+   "id": "indianfoodnet",
+   "name": "IndianFoodNet-30",
+   "license": "Paper is CC BY 4.0; dataset terms on Roboflow not verified",
+   "rights": "research-only",
+   "labels": "5,500+ images, 30 Indian dishes, boxes",
+   "reason": "Confirm the dataset licence with the authors before commercial use."
+  },
+  {
+   "id": "food101",
+   "name": "Food-101",
+   "license": "Research use; commercial use must be negotiated with photo owners",
+   "rights": "research-only",
+   "labels": "101 dishes, 101,000 images"
+  },
+  {
+   "id": "khana",
+   "name": "Khana (Indian cuisine)",
+   "license": "No dataset licence stated; images web-scraped from search and delivery menus",
+   "rights": "excluded",
+   "labels": "about 131K images, 80 Indian dishes",
+   "reason": "Scraped from Swiggy/Zomato menus and search results. Do not train on it."
+  }
+ ]
+}

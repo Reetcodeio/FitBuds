@@ -1,0 +1,16 @@
+{
+  "platforms": [
+    "apple",
+    "android"
+  ],
+  "apple": {
+    "modules": [
+      "FitBudsDeviceModule"
+    ]
+  },
+  "android": {
+    "modules": [
+      "dev.fitbuds.device.FitBudsDeviceModule"
+    ]
+  }
+}

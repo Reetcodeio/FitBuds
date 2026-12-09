@@ -1,0 +1,54 @@
+id	group	name	hindi	unit	portion	yield_g	minutes	ingredients	method
+palak-dal	Dal and legumes	Palak dal	पालक दाल	katori	150	410	25	lentil:220 spinach:140 tomato:65 oil:7 cumin:2	Warm the cumin in oil. Wilt the chopped spinach, add tomato and cooked lentils, then simmer with water until spoonable.
+lauki-chana	Dal and legumes	Lauki chana	लौकी चना	katori	150	425	35	lauki:210 chana:185 tomato:65 oil:8	Cube the gourd and cook it covered with tomato. Fold in boiled chickpeas and finish uncovered.
+lemon-dal	Dal and legumes	Lemon dal	नींबू दाल	katori	150	380	20	toor:240 lemon:16 oil:5 cumin:2	Thin cooked pigeon peas with hot water. Stir in toasted cumin and squeeze in the lemon after taking the pan off the heat.
+matar-dal	Dal and legumes	Matar masoor dal	मटर मसूर दाल	katori	150	410	25	lentil:200 peas:100 tomato:65 oil:7	Add peas to softened tomato. Simmer with cooked lentils until the peas are tender.
+rajma-palak	Dal and legumes	Palak rajma	पालक राजमा	katori	150	420	30	rajma:230 spinach:150 tomato:75 oil:7	Chop the spinach finely and wilt in the pan. Fold in fully cooked kidney beans and tomato and simmer.
+chana-saag	Dal and legumes	Chana saag	चना साग	katori	150	415	30	chana:230 spinach:175 onion:50 oil:7	Soften the onion and add spinach in handfuls. Stir through the cooked chickpeas and reduce the liquid.
+pumpkin-dal	Dal and legumes	Kaddu dal	कद्दू दाल	katori	150	440	30	pumpkin:220 toor:180 ginger:5 oil:6	Steam the diced pumpkin until soft. Mash half into the cooked dal and finish with ginger warmed in oil.
+masoor-jeera	Dal and legumes	Jeera masoor	जीरा मसूर	katori	150	380	20	lentil:250 cumin:3 garlic:5 oil:6	Heat the sliced garlic and cumin in oil. Pour over warm cooked lentils and loosen with water.
+gobhi-matar	Sabzi	Gobhi matar	गोभी मटर	katori	150	320	25	gobi:250 peas:105 tomato:45 oil:8	Sauté small cauliflower florets until the edges take colour. Add tomato and peas and steam covered.
+kaddu-jeera	Sabzi	Jeera kaddu	जीरा कद्दू	katori	150	280	20	pumpkin:340 cumin:2 oil:7	Soften small pumpkin cubes with toasted cumin under a lid. Lift the lid and let excess water evaporate.
+patta-gobhi-matar	Sabzi	Patta gobhi matar	पत्ता गोभी मटर	katori	150	310	20	cabbage:285 peas:85 oil:7 cumin:2	Shred the cabbage. Cook the peas first, then toss the cabbage with cumin until just tender.
+shimla-aloo	Sabzi	Shimla mirch aloo	शिमला मिर्च आलू	katori	150	340	30	pepper:160 potato:205 tomato:55 oil:9	Cook small potato cubes until tender. Fold in strips of pepper and tomato and finish over a higher heat.
+bhindi-tamatar	Sabzi	Bhindi tamatar	भिंडी टमाटर	katori	150	305	25	okra:250 tomato:115 oil:9 cumin:2	Pat the okra dry, slice, and sauté uncovered. Add diced tomato near the end to keep the pieces distinct.
+baingan-aloo	Sabzi	Baingan aloo	बैंगन आलू	katori	150	340	30	eggplant:210 potato:155 onion:55 oil:9	Start the potato and onion in oil. Add eggplant cubes and cook covered until both vegetables are tender.
+gajar-matar	Sabzi	Gajar matar	गाजर मटर	katori	150	295	25	carrot:205 peas:115 oil:7 cumin:2	Cut the carrots to the size of the peas. Toast the cumin, add vegetables and steam with a splash of water.
+methi-style-palak	Sabzi	Palak aloo	पालक आलू	katori	150	320	25	spinach:240 potato:175 garlic:5 oil:8	Brown the cooked potato cubes lightly. Add chopped spinach and garlic, then fold until the leaves wilt.
+lauki-tamatar	Sabzi	Lauki tamatar	लौकी टमाटर	katori	150	320	25	lauki:280 tomato:110 oil:6 cumin:2	Simmer diced bottle gourd and tomato with cumin. Reduce the liquid to a light gravy.
+corn-shimla	Sabzi	Corn capsicum sabzi	मकई शिमला मिर्च	katori	150	270	18	corn:170 pepper:145 oil:6 cumin:2	Sauté the corn kernels first, then add the diced pepper and toss until tender.
+matar-paneer-dry	Paneer	Dry matar paneer	सूखा मटर पनीर	katori	150	275	20	paneer_proxy:160 peas:115 tomato:40 oil:7	Steam the peas. Sear small paneer cubes and toss with the peas and diced tomato.
+paneer-kali-mirch	Paneer	Dahi paneer	दही पनीर	katori	150	340	25	paneer_proxy:165 curd:130 onion:65 oil:7	Cook sliced onion until soft. Take the pan off the heat to whisk in curd, then add paneer and warm gently.
+paneer-shimla	Paneer	Shimla mirch paneer	शिमला मिर्च पनीर	katori	150	300	20	paneer_proxy:150 pepper:170 onion:45 oil:8	Char strips of pepper lightly in the pan. Add the onion, then paneer cubes, and warm through.
+paneer-corn	Paneer	Corn paneer bhurji	मकई पनीर भुर्जी	katori	150	285	20	paneer_proxy:155 corn:115 tomato:55 oil:6	Soften the corn and tomato together. Crumble in the paneer and stir briefly to keep it moist.
+palak-chilla	Breakfast	Palak chilla	पालक चीला	piece	75	300	20	besan:105 spinach:85 onion:30 oil:8	Whisk chickpea flour with water, then add chopped spinach and onion. Spread thinly on a lightly oiled pan and cook both sides.
+gajar-chilla	Breakfast	Gajar chilla	गाजर चीला	piece	75	300	20	besan:105 carrot:85 ginger:4 oil:8	Fold finely grated carrot and ginger into a pourable chickpea-flour batter. Griddle small pancakes on both sides.
+lauki-chilla	Breakfast	Lauki chilla	लौकी चीला	piece	85	340	25	besan:105 lauki:165 cumin:2 oil:8	Grate the gourd and combine with chickpea flour and cumin. Adjust the water after the gourd releases liquid, then griddle.
+matar-upma	Breakfast	Matar upma	मटर उपमा	katori	150	350	20	suji:95 peas:85 onion:35 oil:7	Dry-toast the semolina. Simmer peas and onion in water and sprinkle in the semolina while stirring.
+corn-upma	Breakfast	Corn upma	मकई उपमा	katori	150	350	20	suji:95 corn:95 pepper:40 oil:7	Soften corn and pepper in oil. Add hot water and toasted semolina and stir until the grains swell.
+rava-chilla	Breakfast	Rava chilla	रवा चीला	piece	85	320	25	suji:100 curd:85 tomato:55 oil:8	Rest semolina and curd with water until thick. Fold in chopped tomato, spread into small rounds and griddle.
+dahi-chawal	Rice	Dahi chawal	दही चावल	katori	150	365	12	rice:200 curd:145 milk:18 cumin:2	Loosen freshly cooked rice with milk and let it cool briefly. Fold in curd and toasted cumin.
+nimbu-chawal	Rice	Nimbu chawal	नींबू चावल	katori	150	320	15	rice:295 lemon:14 oil:7 turmeric:1	Coat cooked rice in warm turmeric oil. Lift and fold the grains gently, finishing with fresh lemon juice.
+matar-pulao	Rice	Matar pulao	मटर पुलाव	katori	150	365	20	rice:260 peas:90 onion:25 oil:7 cumin:2	Toast cumin with sliced onion. Add peas and cook until tender, then fold through cooked rice.
+palak-khichdi	Rice	Palak khichdi	पालक खिचड़ी	katori	150	445	30	rice:175 lentil:135 spinach:100 oil:5	Cook chopped spinach into a soft base. Simmer the cooked rice and lentils together with water until the grains soften.
+lauki-khichdi	Rice	Lauki khichdi	लौकी खिचड़ी	katori	150	460	30	rice:185 toor:125 lauki:125 oil:5	Steam diced gourd until tender. Stir in cooked rice and dal and simmer to a loose porridge.
+tamatar-bhaat	Rice	Tamatar bhaat	टमाटर भात	katori	150	350	20	rice:260 tomato:130 onion:35 oil:7	Reduce chopped tomato and onion until thick. Fold in cooked rice and heat through.
+gajar-pulao	Rice	Gajar pulao	गाजर पुलाव	katori	150	350	20	rice:245 carrot:115 cumin:2 oil:7	Toast cumin in oil and soften grated carrot. Add cooked rice and toss gently.
+palak-roti	Breads	Palak roti	पालक रोटी	roti	45	225	25	atta:140 spinach:80	Purée wilted spinach and knead it into the flour. Rest the dough, roll into rounds, and cook on a hot tawa.
+gajar-paratha	Breads	Gajar paratha	गाजर पराठा	piece	85	340	30	atta:170 carrot:115 oil:14	Mix grated carrot into the dough. Roll the portions flat and cook with a measured film of oil.
+aloo-paratha	Breads	Aloo paratha	आलू पराठा	piece	105	420	35	atta:165 potato:200 cumin:2 oil:16	Boil and mash potato with cumin. Enclose the filling in soft dough, flatten gently, and griddle.
+gobhi-paratha	Breads	Gobhi paratha	गोभी पराठा	piece	95	380	35	atta:170 gobi:170 ginger:4 oil:15	Grate and squeeze the cauliflower. Mix with ginger, fill the dough, roll and cook on a tawa.
+besan-roti	Breads	Besan roti	बेसन रोटी	roti	50	250	25	atta:90 besan:65 cumin:2	Combine the two flours and cumin with warm water. Roll small rounds and griddle until cooked through.
+kheera-raita	Sides	Kheera raita	खीरा रायता	katori	120	300	8	curd:195 cucumber:105	Grate the cucumber and fold into lightly whisked curd. Chill until serving.
+gajar-raita	Sides	Gajar raita	गाजर रायता	katori	120	300	10	curd:210 carrot:85 cumin:2	Fold finely grated carrot into curd. Crush toasted cumin and scatter it over the bowl.
+lauki-raita	Sides	Lauki raita	लौकी रायता	katori	120	295	20	curd:185 lauki:140 cumin:2	Steam grated bottle gourd until tender and let it cool. Stir into whisked curd with cumin.
+chana-chaat	Snacks and drinks	Chana chaat	चना चाट	katori	150	330	12	chana:195 cucumber:55 tomato:55 onion:20 lemon:8	Toss cooked chickpeas with diced vegetables. Add lemon just before serving.
+corn-chaat	Snacks and drinks	Corn chaat	मकई चाट	katori	140	290	12	corn:190 tomato:45 onion:35 lemon:10 butter:4	Steam the corn, drain, and toss with butter. Add chopped tomato, onion and lemon.
+rajma-chaat	Snacks and drinks	Rajma chaat	राजमा चाट	katori	150	320	15	rajma:195 cucumber:55 tomato:45 onion:20 lemon:8	Cool fully cooked kidney beans. Combine with diced cucumber, tomato and onion, then finish with lemon.
+chaas	Snacks and drinks	Jeera chaas	जीरा छाछ	cup	180	360	5	curd:150 cumin:2 salt:1	Whisk curd with chilled water and a little salt until pourable. Finish with crushed toasted cumin.
+dahi-aloo	Sabzi	Dahi aloo	दही आलू	katori	150	380	30	potato:225 curd:130 cumin:2 oil:7	Simmer boiled potato chunks with cumin. Stir in whisked curd off the heat before warming the dish gently.
+gajar-halwa	Sweets	Gajar halwa	गाजर हलवा	katori	100	295	40	carrot:270 milk:180 sugar:28 butter:12	Simmer grated carrot in milk until most liquid is absorbed. Stir in butter and sugar and reduce until spoonable.
+atta-halwa	Sweets	Atta halwa	आटा हलवा	katori	100	285	25	atta:78 butter:25 sugar:52	Toast the flour slowly in butter. Add hot water carefully and stir until smooth, then melt in the sugar.
+suji-kheer	Sweets	Suji kheer	सूजी खीर	katori	120	360	22	milk:330 suji:27 sugar:18	Toast the semolina lightly. Whisk into warm milk and simmer, stirring, then sweeten.
+anda-bhurji	Egg and fish	Anda bhurji	अंडा भुर्जी	katori	120	260	15	egg:175 tomato:65 onion:55 oil:7	Soften onion and tomato. Add beaten eggs and stir over heat until fully set.
+matar-poha	Breakfast	Matar poha	मटर पोहा	katori	150	320	18	rice:235 peas:75 onion:30 oil:7	Steam the peas and soften the onion. Fold in rinsed flattened rice and warm through. The development calculation uses cooked rice as a proxy.

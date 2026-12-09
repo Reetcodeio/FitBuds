@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "fitbuds1x.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "fitbuds2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "fitbuds3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  }
+}

@@ -1,0 +1,1946 @@
+{
+ "version": "2026-11-30",
+ "classes": [
+  {
+   "id": "roti",
+   "name": "Roti / chapati",
+   "category": "Indian dishes",
+   "aliases": [
+    "chapati",
+    "roti",
+    "phulka"
+   ],
+   "nutrition_key": "roti",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "paratha",
+   "name": "Paratha",
+   "category": "Indian dishes",
+   "aliases": [
+    "paratha"
+   ],
+   "nutrition_key": "paratha",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "puri",
+   "name": "Puri",
+   "category": "Indian dishes",
+   "aliases": [
+    "puri",
+    "poori"
+   ],
+   "nutrition_key": "puri",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "naan",
+   "name": "Naan",
+   "category": "Indian dishes",
+   "aliases": [
+    "naan"
+   ],
+   "nutrition_key": "naan",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "plain-rice",
+   "name": "Plain rice",
+   "category": "Indian dishes",
+   "aliases": [
+    "rice",
+    "steamed rice",
+    "basmati"
+   ],
+   "nutrition_key": "plain-rice",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "jeera-rice",
+   "name": "Jeera rice / pulao",
+   "category": "Indian dishes",
+   "aliases": [
+    "pulao",
+    "jeera rice",
+    "pilaf"
+   ],
+   "nutrition_key": "jeera-rice",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "khichdi",
+   "name": "Khichdi",
+   "category": "Indian dishes",
+   "aliases": [
+    "khichdi"
+   ],
+   "nutrition_key": "khichdi",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "biryani",
+   "name": "Biryani",
+   "category": "Indian dishes",
+   "aliases": [
+    "biryani"
+   ],
+   "nutrition_key": "biryani",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "yellow-dal",
+   "name": "Dal",
+   "category": "Indian dishes",
+   "aliases": [
+    "dal",
+    "dhal",
+    "dal tadka",
+    "lentil soup"
+   ],
+   "nutrition_key": "yellow-dal",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "dal-makhani",
+   "name": "Dal makhani",
+   "category": "Indian dishes",
+   "aliases": [
+    "dal makhani"
+   ],
+   "nutrition_key": "dal-makhani",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "rajma",
+   "name": "Rajma",
+   "category": "Indian dishes",
+   "aliases": [
+    "rajma"
+   ],
+   "nutrition_key": "rajma",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "chole",
+   "name": "Chole",
+   "category": "Indian dishes",
+   "aliases": [
+    "chole",
+    "chana masala"
+   ],
+   "nutrition_key": "chole",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "kadhi",
+   "name": "Kadhi",
+   "category": "Indian dishes",
+   "aliases": [
+    "kadhi"
+   ],
+   "nutrition_key": "kadhi",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "sambar",
+   "name": "Sambar",
+   "category": "Indian dishes",
+   "aliases": [
+    "sambar"
+   ],
+   "nutrition_key": "sambar",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "aloo-gobi",
+   "name": "Aloo gobi",
+   "category": "Indian dishes",
+   "aliases": [
+    "aloo gobi"
+   ],
+   "nutrition_key": "aloo-gobi",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "bhindi",
+   "name": "Bhindi sabzi",
+   "category": "Indian dishes",
+   "aliases": [
+    "bhindi masala",
+    "okra curry"
+   ],
+   "nutrition_key": "bhindi",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "aloo-sabzi",
+   "name": "Aloo sabzi",
+   "category": "Indian dishes",
+   "aliases": [
+    "aloo sabzi",
+    "potato curry"
+   ],
+   "nutrition_key": "aloo-sabzi",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "mixed-veg",
+   "name": "Mixed vegetable sabzi",
+   "category": "Indian dishes",
+   "aliases": [
+    "mixed vegetable curry"
+   ],
+   "nutrition_key": "mixed-veg",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "baingan-bharta",
+   "name": "Baingan bharta",
+   "category": "Indian dishes",
+   "aliases": [
+    "baingan bharta"
+   ],
+   "nutrition_key": "baingan-bharta",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "saag",
+   "name": "Saag",
+   "category": "Indian dishes",
+   "aliases": [
+    "saag",
+    "sarson ka saag"
+   ],
+   "nutrition_key": "saag",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "palak-paneer",
+   "name": "Palak paneer",
+   "category": "Indian dishes",
+   "aliases": [
+    "palak paneer"
+   ],
+   "nutrition_key": "palak-paneer",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "matar-paneer",
+   "name": "Matar paneer",
+   "category": "Indian dishes",
+   "aliases": [
+    "matar paneer"
+   ],
+   "nutrition_key": "matar-paneer",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "paneer-bhurji",
+   "name": "Paneer bhurji",
+   "category": "Indian dishes",
+   "aliases": [
+    "paneer bhurji"
+   ],
+   "nutrition_key": "paneer-bhurji",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "egg-curry",
+   "name": "Egg curry",
+   "category": "Indian dishes",
+   "aliases": [
+    "egg curry"
+   ],
+   "nutrition_key": "egg-curry",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "fish-curry",
+   "name": "Fish curry",
+   "category": "Indian dishes",
+   "aliases": [
+    "fish curry"
+   ],
+   "nutrition_key": "fish-curry",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "chicken-curry",
+   "name": "Chicken curry",
+   "category": "Indian dishes",
+   "aliases": [
+    "chicken curry"
+   ],
+   "nutrition_key": "chicken-curry",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "butter-chicken",
+   "name": "Butter chicken / tikka masala",
+   "category": "Indian dishes",
+   "aliases": [
+    "butter chicken",
+    "chicken tikka masala"
+   ],
+   "nutrition_key": "butter-chicken",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "tandoori-chicken",
+   "name": "Tandoori chicken / tikka",
+   "category": "Indian dishes",
+   "aliases": [
+    "tandoori chicken",
+    "chicken tikka"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "poha",
+   "name": "Poha",
+   "category": "Indian dishes",
+   "aliases": [
+    "poha"
+   ],
+   "nutrition_key": "poha",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "upma",
+   "name": "Upma",
+   "category": "Indian dishes",
+   "aliases": [
+    "upma"
+   ],
+   "nutrition_key": "upma",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "idli",
+   "name": "Idli",
+   "category": "Indian dishes",
+   "aliases": [
+    "idli"
+   ],
+   "nutrition_key": "idli",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "dosa",
+   "name": "Dosa",
+   "category": "Indian dishes",
+   "aliases": [
+    "dosa",
+    "masala dosa"
+   ],
+   "nutrition_key": "dosa",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "uttapam",
+   "name": "Uttapam",
+   "category": "Indian dishes",
+   "aliases": [
+    "uttapam"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "vada",
+   "name": "Vada",
+   "category": "Indian dishes",
+   "aliases": [
+    "vada",
+    "medu vada"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "besan-chilla",
+   "name": "Besan chilla",
+   "category": "Indian dishes",
+   "aliases": [
+    "chilla",
+    "besan chilla"
+   ],
+   "nutrition_key": "besan-chilla",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "raita",
+   "name": "Raita",
+   "category": "Indian dishes",
+   "aliases": [
+    "raita"
+   ],
+   "nutrition_key": "raita",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "salad",
+   "name": "Salad",
+   "category": "Indian dishes",
+   "aliases": [
+    "salad",
+    "green salad"
+   ],
+   "nutrition_key": "salad",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "pakora",
+   "name": "Pakora",
+   "category": "Indian dishes",
+   "aliases": [
+    "pakora",
+    "bhaji"
+   ],
+   "nutrition_key": "pakora",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "samosa",
+   "name": "Samosa",
+   "category": "Indian dishes",
+   "aliases": [
+    "samosa"
+   ],
+   "nutrition_key": "samosa",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "pav-bhaji",
+   "name": "Pav bhaji",
+   "category": "Indian dishes",
+   "aliases": [
+    "pav bhaji"
+   ],
+   "nutrition_key": "pav-bhaji",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "momos",
+   "name": "Momos / dumplings",
+   "category": "Indian dishes",
+   "aliases": [
+    "dumpling",
+    "momo",
+    "gyoza"
+   ],
+   "nutrition_key": "momos",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "kheer",
+   "name": "Kheer",
+   "category": "Indian dishes",
+   "aliases": [
+    "kheer",
+    "rice pudding"
+   ],
+   "nutrition_key": "kheer",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "halwa",
+   "name": "Halwa",
+   "category": "Indian dishes",
+   "aliases": [
+    "halwa"
+   ],
+   "nutrition_key": "halwa",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "gulab-jamun",
+   "name": "Gulab jamun",
+   "category": "Indian dishes",
+   "aliases": [
+    "gulab jamun"
+   ],
+   "nutrition_key": "gulab-jamun",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "jalebi",
+   "name": "Jalebi",
+   "category": "Indian dishes",
+   "aliases": [
+    "jalebi"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "ladoo",
+   "name": "Ladoo",
+   "category": "Indian dishes",
+   "aliases": [
+    "laddu",
+    "ladoo"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "chai",
+   "name": "Chai",
+   "category": "Indian dishes",
+   "aliases": [
+    "chai",
+    "masala chai",
+    "masala tea"
+   ],
+   "nutrition_key": "chai",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "lassi",
+   "name": "Lassi / buttermilk",
+   "category": "Indian dishes",
+   "aliases": [
+    "lassi",
+    "buttermilk",
+    "chaas"
+   ],
+   "nutrition_key": "chaas",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "chicken-breast",
+   "name": "Chicken breast",
+   "category": "Protein foods",
+   "aliases": [
+    "chicken breast",
+    "grilled chicken"
+   ],
+   "nutrition_key": "chicken",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "chicken-pieces",
+   "name": "Chicken (other cuts)",
+   "category": "Protein foods",
+   "aliases": [
+    "chicken",
+    "fried chicken",
+    "roast chicken"
+   ],
+   "nutrition_key": "chicken_thigh",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "egg",
+   "name": "Egg (whole)",
+   "category": "Protein foods",
+   "aliases": [
+    "egg",
+    "eggs"
+   ],
+   "nutrition_key": "egg",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "boiled-egg",
+   "name": "Boiled egg",
+   "category": "Protein foods",
+   "aliases": [
+    "boiled egg",
+    "deviled egg",
+    "hard boiled egg"
+   ],
+   "nutrition_key": "egg",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "omelette",
+   "name": "Omelette",
+   "category": "Protein foods",
+   "aliases": [
+    "omelette"
+   ],
+   "nutrition_key": "omelette",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "fried-egg",
+   "name": "Fried egg",
+   "category": "Protein foods",
+   "aliases": [
+    "fried egg"
+   ],
+   "nutrition_key": "egg",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "scrambled-eggs",
+   "name": "Scrambled eggs / bhurji",
+   "category": "Protein foods",
+   "aliases": [
+    "scrambled eggs",
+    "anda bhurji"
+   ],
+   "nutrition_key": "anda-bhurji",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "paneer",
+   "name": "Paneer cubes",
+   "category": "Protein foods",
+   "aliases": [
+    "paneer",
+    "cottage cheese",
+    "queso fresco"
+   ],
+   "nutrition_key": "paneer_proxy",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "tofu",
+   "name": "Tofu",
+   "category": "Protein foods",
+   "aliases": [
+    "tofu"
+   ],
+   "nutrition_key": "tofu",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "fish",
+   "name": "Fish",
+   "category": "Protein foods",
+   "aliases": [
+    "fish",
+    "fish fillet",
+    "fried fish"
+   ],
+   "nutrition_key": "fish",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "salmon",
+   "name": "Salmon",
+   "category": "Protein foods",
+   "aliases": [
+    "salmon"
+   ],
+   "nutrition_key": "salmon",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "shrimp",
+   "name": "Prawns / shrimp",
+   "category": "Protein foods",
+   "aliases": [
+    "shrimp",
+    "prawn"
+   ],
+   "nutrition_key": "shrimp",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "mutton",
+   "name": "Mutton / lamb",
+   "category": "Protein foods",
+   "aliases": [
+    "lamb",
+    "mutton",
+    "lamb chop"
+   ],
+   "nutrition_key": "lamb",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "beef-steak",
+   "name": "Steak / beef",
+   "category": "Protein foods",
+   "aliases": [
+    "steak",
+    "beef"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pork",
+   "name": "Pork",
+   "category": "Protein foods",
+   "aliases": [
+    "pork",
+    "bacon",
+    "ham"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "sausage",
+   "name": "Sausage",
+   "category": "Protein foods",
+   "aliases": [
+    "sausage",
+    "hot dog"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "protein-shake",
+   "name": "Protein shake",
+   "category": "Protein foods",
+   "aliases": [
+    "protein shake",
+    "whey",
+    "protein powder"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "protein-bar",
+   "name": "Protein / granola bar",
+   "category": "Protein foods",
+   "aliases": [
+    "protein bar",
+    "granola bar"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "greek-yogurt",
+   "name": "Yogurt / curd",
+   "category": "Protein foods",
+   "aliases": [
+    "yogurt",
+    "greek yogurt",
+    "curd",
+    "dahi"
+   ],
+   "nutrition_key": "curd",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "sprouts",
+   "name": "Sprouts",
+   "category": "Protein foods",
+   "aliases": [
+    "sprouts",
+    "bean sprouts"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "soya-chunks",
+   "name": "Soya chunks",
+   "category": "Protein foods",
+   "aliases": [
+    "soya chunks",
+    "textured vegetable protein"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "brown-rice",
+   "name": "Brown rice",
+   "category": "Grains and carbs",
+   "aliases": [
+    "brown rice"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "fried-rice",
+   "name": "Fried rice",
+   "category": "Grains and carbs",
+   "aliases": [
+    "fried rice"
+   ],
+   "nutrition_key": "fried-rice",
+   "nutrition_kind": "dish"
+  },
+  {
+   "id": "oatmeal",
+   "name": "Oats / oatmeal",
+   "category": "Grains and carbs",
+   "aliases": [
+    "oatmeal",
+    "porridge",
+    "oats"
+   ],
+   "nutrition_key": "oats",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "muesli",
+   "name": "Muesli / cereal",
+   "category": "Grains and carbs",
+   "aliases": [
+    "muesli",
+    "breakfast cereal",
+    "granola",
+    "corn flakes"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "bread",
+   "name": "Bread / toast",
+   "category": "Grains and carbs",
+   "aliases": [
+    "bread",
+    "toast",
+    "white bread",
+    "whole wheat bread"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pasta",
+   "name": "Pasta",
+   "category": "Grains and carbs",
+   "aliases": [
+    "pasta",
+    "spaghetti",
+    "macaroni"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "noodles",
+   "name": "Noodles",
+   "category": "Grains and carbs",
+   "aliases": [
+    "noodle",
+    "instant noodles",
+    "ramen",
+    "chow mein"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "quinoa",
+   "name": "Quinoa",
+   "category": "Grains and carbs",
+   "aliases": [
+    "quinoa"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "potato",
+   "name": "Potato",
+   "category": "Grains and carbs",
+   "aliases": [
+    "potato",
+    "boiled potato",
+    "mashed potato"
+   ],
+   "nutrition_key": "potato",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "sweet-potato",
+   "name": "Sweet potato",
+   "category": "Grains and carbs",
+   "aliases": [
+    "sweet potato"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "corn",
+   "name": "Corn",
+   "category": "Grains and carbs",
+   "aliases": [
+    "corn",
+    "sweet corn",
+    "maize"
+   ],
+   "nutrition_key": "corn",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "sandwich",
+   "name": "Sandwich",
+   "category": "Grains and carbs",
+   "aliases": [
+    "sandwich",
+    "submarine sandwich"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "wrap",
+   "name": "Wrap / roll",
+   "category": "Grains and carbs",
+   "aliases": [
+    "wrap",
+    "burrito",
+    "kathi roll",
+    "frankie"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pancake",
+   "name": "Pancake",
+   "category": "Grains and carbs",
+   "aliases": [
+    "pancake"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "apple",
+   "name": "Apple",
+   "category": "Fruits",
+   "aliases": [
+    "apple"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "banana",
+   "name": "Banana",
+   "category": "Fruits",
+   "aliases": [
+    "banana"
+   ],
+   "nutrition_key": "banana",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "orange",
+   "name": "Orange",
+   "category": "Fruits",
+   "aliases": [
+    "orange",
+    "mandarin orange",
+    "tangerine"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "mango",
+   "name": "Mango",
+   "category": "Fruits",
+   "aliases": [
+    "mango"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "grapes",
+   "name": "Grapes",
+   "category": "Fruits",
+   "aliases": [
+    "grape"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "watermelon",
+   "name": "Watermelon",
+   "category": "Fruits",
+   "aliases": [
+    "watermelon"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "papaya",
+   "name": "Papaya",
+   "category": "Fruits",
+   "aliases": [
+    "papaya"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pineapple",
+   "name": "Pineapple",
+   "category": "Fruits",
+   "aliases": [
+    "pineapple"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pomegranate",
+   "name": "Pomegranate",
+   "category": "Fruits",
+   "aliases": [
+    "pomegranate"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "guava",
+   "name": "Guava",
+   "category": "Fruits",
+   "aliases": [
+    "guava"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "strawberry",
+   "name": "Strawberry",
+   "category": "Fruits",
+   "aliases": [
+    "strawberry"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "berries",
+   "name": "Blueberries / berries",
+   "category": "Fruits",
+   "aliases": [
+    "blueberry",
+    "raspberry",
+    "blackberry"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "kiwi",
+   "name": "Kiwi",
+   "category": "Fruits",
+   "aliases": [
+    "kiwifruit",
+    "kiwi"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pear",
+   "name": "Pear",
+   "category": "Fruits",
+   "aliases": [
+    "pear"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "peach",
+   "name": "Peach",
+   "category": "Fruits",
+   "aliases": [
+    "peach"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "lemon",
+   "name": "Lemon / lime",
+   "category": "Fruits",
+   "aliases": [
+    "lemon",
+    "lime",
+    "lemon juice",
+    "lime juice"
+   ],
+   "nutrition_key": "lemon",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "avocado",
+   "name": "Avocado",
+   "category": "Fruits",
+   "aliases": [
+    "avocado"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "dates",
+   "name": "Dates",
+   "category": "Fruits",
+   "aliases": [
+    "date",
+    "date palm"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "coconut",
+   "name": "Coconut",
+   "category": "Fruits",
+   "aliases": [
+    "coconut"
+   ],
+   "nutrition_key": "coconut_dry",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "melon",
+   "name": "Melon",
+   "category": "Fruits",
+   "aliases": [
+    "cantaloupe",
+    "melon",
+    "honeydew"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "cherry",
+   "name": "Cherry",
+   "category": "Fruits",
+   "aliases": [
+    "cherry"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "tomato",
+   "name": "Tomato",
+   "category": "Vegetables",
+   "aliases": [
+    "tomato"
+   ],
+   "nutrition_key": "tomato",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "onion",
+   "name": "Onion",
+   "category": "Vegetables",
+   "aliases": [
+    "onion"
+   ],
+   "nutrition_key": "onion",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "category": "Vegetables",
+   "aliases": [
+    "cucumber"
+   ],
+   "nutrition_key": "cucumber",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "carrot",
+   "name": "Carrot",
+   "category": "Vegetables",
+   "aliases": [
+    "carrot"
+   ],
+   "nutrition_key": "carrot",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cauliflower",
+   "name": "Cauliflower",
+   "category": "Vegetables",
+   "aliases": [
+    "cauliflower"
+   ],
+   "nutrition_key": "gobi",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cabbage",
+   "name": "Cabbage",
+   "category": "Vegetables",
+   "aliases": [
+    "cabbage"
+   ],
+   "nutrition_key": "cabbage",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "broccoli",
+   "name": "Broccoli",
+   "category": "Vegetables",
+   "aliases": [
+    "broccoli"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "spinach",
+   "name": "Spinach / leafy greens",
+   "category": "Vegetables",
+   "aliases": [
+    "spinach",
+    "leaf vegetable",
+    "kale",
+    "mixed greens",
+    "greens",
+    "arugula"
+   ],
+   "nutrition_key": "spinach",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "okra",
+   "name": "Okra",
+   "category": "Vegetables",
+   "aliases": [
+    "okra"
+   ],
+   "nutrition_key": "okra",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "eggplant",
+   "name": "Eggplant",
+   "category": "Vegetables",
+   "aliases": [
+    "eggplant"
+   ],
+   "nutrition_key": "eggplant",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "peas",
+   "name": "Peas",
+   "category": "Vegetables",
+   "aliases": [
+    "pea",
+    "green peas"
+   ],
+   "nutrition_key": "peas",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "green-beans",
+   "name": "Green beans",
+   "category": "Vegetables",
+   "aliases": [
+    "green bean",
+    "common bean",
+    "string bean"
+   ],
+   "nutrition_key": "beans_green",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "capsicum",
+   "name": "Capsicum / bell pepper",
+   "category": "Vegetables",
+   "aliases": [
+    "bell pepper",
+    "capsicum"
+   ],
+   "nutrition_key": "pepper",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "mushroom",
+   "name": "Mushroom",
+   "category": "Vegetables",
+   "aliases": [
+    "mushroom",
+    "edible mushroom"
+   ],
+   "nutrition_key": "mushroom",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "lettuce",
+   "name": "Lettuce",
+   "category": "Vegetables",
+   "aliases": [
+    "lettuce"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "beetroot",
+   "name": "Beetroot",
+   "category": "Vegetables",
+   "aliases": [
+    "beetroot",
+    "beet"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "bottle-gourd",
+   "name": "Bottle gourd",
+   "category": "Vegetables",
+   "aliases": [
+    "bottle gourd",
+    "calabash"
+   ],
+   "nutrition_key": "lauki",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "bitter-gourd",
+   "name": "Bitter gourd",
+   "category": "Vegetables",
+   "aliases": [
+    "bitter melon",
+    "bitter gourd"
+   ],
+   "nutrition_key": "karela",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "pumpkin",
+   "name": "Pumpkin",
+   "category": "Vegetables",
+   "aliases": [
+    "pumpkin",
+    "winter squash"
+   ],
+   "nutrition_key": "pumpkin",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "radish",
+   "name": "Radish",
+   "category": "Vegetables",
+   "aliases": [
+    "radish",
+    "daikon"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "zucchini",
+   "name": "Zucchini",
+   "category": "Vegetables",
+   "aliases": [
+    "zucchini"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "garlic",
+   "name": "Garlic",
+   "category": "Vegetables",
+   "aliases": [
+    "garlic"
+   ],
+   "nutrition_key": "garlic",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "ginger",
+   "name": "Ginger",
+   "category": "Vegetables",
+   "aliases": [
+    "ginger"
+   ],
+   "nutrition_key": "ginger",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "green-chili",
+   "name": "Green chili",
+   "category": "Vegetables",
+   "aliases": [
+    "chili pepper",
+    "green chili pepper",
+    "jalapeño"
+   ],
+   "nutrition_key": "green_chili",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "coriander-leaves",
+   "name": "Coriander leaves",
+   "category": "Vegetables",
+   "aliases": [
+    "coriander",
+    "cilantro"
+   ],
+   "nutrition_key": "coriander_leaves",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "lentils",
+   "name": "Lentils (raw)",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "lentil"
+   ],
+   "nutrition_key": "lentil_raw",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "chickpeas",
+   "name": "Chickpeas (raw or boiled)",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "chickpea"
+   ],
+   "nutrition_key": "chana_raw",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "kidney-beans",
+   "name": "Kidney beans",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "kidney bean"
+   ],
+   "nutrition_key": "rajma_raw",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "peanuts",
+   "name": "Peanuts",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "peanut"
+   ],
+   "nutrition_key": "peanut",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "peanut-butter",
+   "name": "Peanut butter",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "peanut butter"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "almonds",
+   "name": "Almonds",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "almond"
+   ],
+   "nutrition_key": "almond",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cashews",
+   "name": "Cashews",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "cashew"
+   ],
+   "nutrition_key": "cashew",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "walnuts",
+   "name": "Walnuts",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "walnut"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "seeds",
+   "name": "Chia / flax / pumpkin seeds",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "chia",
+    "flax",
+    "pumpkin seed",
+    "sunflower seed"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "sesame",
+   "name": "Sesame",
+   "category": "Legumes, nuts and seeds",
+   "aliases": [
+    "sesame"
+   ],
+   "nutrition_key": "sesame",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "milk",
+   "name": "Milk",
+   "category": "Dairy and fats",
+   "aliases": [
+    "milk"
+   ],
+   "nutrition_key": "milk",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cheese",
+   "name": "Cheese",
+   "category": "Dairy and fats",
+   "aliases": [
+    "cheese",
+    "cheddar cheese",
+    "mozzarella"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "category": "Dairy and fats",
+   "aliases": [
+    "butter"
+   ],
+   "nutrition_key": "butter",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "ghee",
+   "name": "Ghee",
+   "category": "Dairy and fats",
+   "aliases": [
+    "ghee",
+    "clarified butter"
+   ],
+   "nutrition_key": "ghee",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cooking-oil",
+   "name": "Cooking oil",
+   "category": "Dairy and fats",
+   "aliases": [
+    "cooking oil",
+    "vegetable oil",
+    "olive oil",
+    "oil"
+   ],
+   "nutrition_key": "oil",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cream",
+   "name": "Cream",
+   "category": "Dairy and fats",
+   "aliases": [
+    "cream",
+    "whipped cream"
+   ],
+   "nutrition_key": "cream",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "ice-cream",
+   "name": "Ice cream",
+   "category": "Dairy and fats",
+   "aliases": [
+    "ice cream",
+    "frozen dessert",
+    "kulfi"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "turmeric",
+   "name": "Turmeric",
+   "category": "Spices and staples",
+   "aliases": [
+    "turmeric"
+   ],
+   "nutrition_key": "turmeric",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cumin",
+   "name": "Cumin",
+   "category": "Spices and staples",
+   "aliases": [
+    "cumin"
+   ],
+   "nutrition_key": "cumin",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "chili-powder",
+   "name": "Red chili powder",
+   "category": "Spices and staples",
+   "aliases": [
+    "chili powder",
+    "paprika"
+   ],
+   "nutrition_key": "chili_powder",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cardamom",
+   "name": "Cardamom",
+   "category": "Spices and staples",
+   "aliases": [
+    "cardamom"
+   ],
+   "nutrition_key": "cardamom",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cinnamon",
+   "name": "Cinnamon",
+   "category": "Spices and staples",
+   "aliases": [
+    "cinnamon"
+   ],
+   "nutrition_key": "cinnamon",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "cloves",
+   "name": "Cloves",
+   "category": "Spices and staples",
+   "aliases": [
+    "clove"
+   ],
+   "nutrition_key": "cloves",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "black-pepper",
+   "name": "Black pepper",
+   "category": "Spices and staples",
+   "aliases": [
+    "black pepper"
+   ],
+   "nutrition_key": "black_pepper",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "mustard-seeds",
+   "name": "Mustard seeds",
+   "category": "Spices and staples",
+   "aliases": [
+    "mustard seed",
+    "mustard plant"
+   ],
+   "nutrition_key": "mustard_seed",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "salt",
+   "name": "Salt",
+   "category": "Spices and staples",
+   "aliases": [
+    "salt"
+   ],
+   "nutrition_key": "salt",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "sugar",
+   "name": "Sugar",
+   "category": "Spices and staples",
+   "aliases": [
+    "sugar",
+    "sugar cube"
+   ],
+   "nutrition_key": "sugar",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "honey",
+   "name": "Honey",
+   "category": "Spices and staples",
+   "aliases": [
+    "honey"
+   ],
+   "nutrition_key": "honey",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "flour",
+   "name": "Flour / atta",
+   "category": "Spices and staples",
+   "aliases": [
+    "flour",
+    "whole wheat flour"
+   ],
+   "nutrition_key": "atta",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "masala",
+   "name": "Mixed masala",
+   "category": "Spices and staples",
+   "aliases": [
+    "masala",
+    "garam masala"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee",
+   "category": "Drinks",
+   "aliases": [
+    "coffee",
+    "espresso",
+    "cappuccino",
+    "latte"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "tea",
+   "name": "Tea",
+   "category": "Drinks",
+   "aliases": [
+    "tea",
+    "green tea",
+    "black tea"
+   ],
+   "nutrition_key": "tea",
+   "nutrition_kind": "ingredient"
+  },
+  {
+   "id": "juice",
+   "name": "Juice",
+   "category": "Drinks",
+   "aliases": [
+    "juice",
+    "orange juice"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "smoothie",
+   "name": "Smoothie",
+   "category": "Drinks",
+   "aliases": [
+    "smoothie"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "soft-drink",
+   "name": "Soft drink",
+   "category": "Drinks",
+   "aliases": [
+    "soft drink",
+    "cola",
+    "soda"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "beer",
+   "name": "Beer",
+   "category": "Drinks",
+   "aliases": [
+    "beer"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "wine",
+   "name": "Wine",
+   "category": "Drinks",
+   "aliases": [
+    "wine"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "coconut-water",
+   "name": "Coconut water",
+   "category": "Drinks",
+   "aliases": [
+    "coconut water"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "category": "Drinks",
+   "aliases": [
+    "drinking water",
+    "water bottle",
+    "bottled water"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "pizza",
+   "name": "Pizza",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "pizza"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "burger",
+   "name": "Burger",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "hamburger",
+    "burger",
+    "cheeseburger"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "french-fries",
+   "name": "French fries",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "french fries"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "chips",
+   "name": "Chips / namkeen",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "potato chip",
+    "chips",
+    "namkeen"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "biscuits",
+   "name": "Biscuits / cookies",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "cookie",
+    "biscuit",
+    "cracker"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "chocolate",
+   "name": "Chocolate",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "chocolate",
+    "chocolate bar"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "cake",
+   "name": "Cake / pastry",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "cake",
+    "pastry",
+    "muffin",
+    "cupcake"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "doughnut",
+   "name": "Doughnut",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "doughnut"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "popcorn",
+   "name": "Popcorn",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "popcorn"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "soup",
+   "name": "Soup",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "soup"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "packaged-food",
+   "name": "Packaged product",
+   "category": "Snacks, sweets and fast food",
+   "aliases": [
+    "packaged goods",
+    "packaged food"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  },
+  {
+   "id": "not-food",
+   "name": "Not food",
+   "category": "Not food",
+   "aliases": [],
+   "nutrition_key": null,
+   "nutrition_kind": null
+  }
+ ]
+}
