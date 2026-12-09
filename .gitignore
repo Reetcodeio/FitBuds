@@ -20,3 +20,5 @@ private-data/
 # Bundled data above GitHub's regular Git file size limit.
 /data/catalog-starter.sqlite3
 /Food-Exports/expanded-foods-0[1-4].csv
+
+/supabase/.temp/

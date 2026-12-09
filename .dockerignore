@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!api/
+!api/**
+!scripts/
+!scripts/**/*.py
+!data/
+!data/*.json
+!data/*.tsv
+!ml/
+!ml/labels.json
+!addons_web/
+!addons_web/**
+!preview/
+!preview/**
+**/__pycache__/
