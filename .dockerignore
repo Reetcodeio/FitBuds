@@ -13,4 +13,6 @@
 !addons_web/**
 !preview/
 !preview/**
+!deploy/
+!deploy/supabase-ca.crt
 **/__pycache__/
