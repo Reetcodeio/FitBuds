@@ -387,7 +387,9 @@ function Tracker() {
     // Cooks, quick adds and package labels are not in the dish list, so ask for the exact food.
     const f =
       foods.find((x) => x.id === e.food_id) ||
-      (await api<Food>("/foods/item/" + encodeURIComponent(e.food_id)));
+      (await api<Food>(
+        "/foods/item/" + encodeURIComponent(e.food_id) + "?diary_entry_id=" + encodeURIComponent(id),
+      ));
     log("portion", f, e);
   };
   const exportData = async () => {

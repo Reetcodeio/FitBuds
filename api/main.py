@@ -198,7 +198,11 @@ class Entry(Portion):
     meal: Meal
 
 
-def getfood(ctx, key):
+class PortionPreview(Portion):
+    diary_entry_id: UUID | None = None
+
+
+def getfood(ctx, key, *, editing_saved_food=False):
     db, uid, _ = ctx
     if key.startswith("ext-"):
         from .catalog_store import get
@@ -220,6 +224,7 @@ def getfood(ctx, key):
     f = json.loads(r["data"])
     if (
         store.MODE == "production"
+        and not editing_saved_food
         and f["kind"] == "dish"
         and f["review"] != "dietitian reviewed"
     ):
@@ -275,8 +280,8 @@ def listed(f, ports, **extra):
     return {**v, "serving_kcal": nutrients(v, v["default_g"])["kcal"], **extra}
 
 
-def preview(ctx, b):
-    f = getfood(ctx, b.food_id)
+def preview(ctx, b, *, editing_saved_food=False):
+    f = getfood(ctx, b.food_id, editing_saved_food=editing_saved_food)
     if b.oil != "normal" and not f["oil"]:
         raise HTTPException(422, "This recipe has no oil adjustment.")
     values = nutrients(f, b.grams, b.oil, b.milk, b.sugar)
@@ -359,7 +364,7 @@ def save(ctx, b, edit=False):
         )
     snap = {
         **attrs,
-        **preview(ctx, b),
+        **preview(ctx, b, editing_saved_food=edit and old["food_id"] == b.food_id),
         "confidence": confidence,
         "logged_at": json.loads(old["data"]).get("logged_at", 0) if old else time.time_ns(),
     }
@@ -486,12 +491,26 @@ def by_group(group: str, ctx: Ctx, q: str = Query("", max_length=100)):
     return search(ctx, q, group[:60])
 
 
+def editing_saved_food(ctx, food_id, entry_id):
+    if entry_id is None:
+        return False
+    db, uid, _ = ctx
+    row = db.one(
+        "select 1 from diary_entries where user_id=? and id=? and food_id=?",
+        (uid, str(entry_id), food_id),
+    )
+    if row is None:
+        raise HTTPException(404)
+    return True
+
+
 @app.get("/v1/foods/item/{key}")
-def food_item(key: str, ctx: Ctx):
+def food_item(key: str, ctx: Ctx, diary_entry_id: UUID | None = None):
     # Any food the diary can hold, including this account's cooks and package labels,
     # so an entry can always be reopened for editing.
     db, uid, _ = ctx
-    f = getfood(ctx, key[:80])
+    key = key[:80]
+    f = getfood(ctx, key, editing_saved_food=editing_saved_food(ctx, key, diary_entry_id))
     fav = db.one("select food_id from favorites where user_id=? and food_id=?", (uid, f["id"]))
     return listed(f, kitchen(ctx), favorite=bool(fav))
 
@@ -513,8 +532,8 @@ def favorite(key: str, ctx: Ctx, on: bool = True):
 
 
 @app.post("/v1/nutrition/preview")
-def nutrition(b: Portion, ctx: Ctx):
-    return preview(ctx, b)
+def nutrition(b: PortionPreview, ctx: Ctx):
+    return preview(ctx, b, editing_saved_food=editing_saved_food(ctx, b.food_id, b.diary_entry_id))
 
 
 @app.post("/v1/diary")

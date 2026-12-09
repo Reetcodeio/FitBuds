@@ -11,6 +11,52 @@ from api import db, main, reference_library, tracker
 
 
 class LibraryTest(unittest.TestCase):
+    def test_production_can_edit_owned_saved_recipe(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(db, "DB_PATH", tmp + "/tracker.db"),
+            TestClient(tracker.app) as client,
+        ):
+            session = client.post("/v1/dev/session").json()
+            other = client.post("/v1/dev/session").json()
+            client.headers["Authorization"] = "Bearer " + session["access_token"]
+            entry = dict(
+                id=str(uuid4()), date="2026-12-02", meal="lunch", food_id="kachori", grams=60
+            )
+            before = client.post("/v1/diary", json=entry).json()
+            item = "/v1/foods/item/" + entry["food_id"]
+            record = "/v1/diary/" + entry["id"]
+            lookup = {"diary_entry_id": entry["id"]}
+            edit = {"food_id": entry["food_id"], "grams": 90, **lookup}
+            other_headers = {"Authorization": "Bearer " + other["access_token"]}
+            with patch.object(db, "MODE", "production"):
+                self.assertEqual(client.get(item).status_code, 404)
+                self.assertEqual(client.get(item, params=lookup).status_code, 200)
+                self.assertEqual(
+                    client.get(item, params=lookup, headers=other_headers).status_code, 404
+                )
+                self.assertEqual(
+                    client.post("/v1/nutrition/preview", json=edit, headers=other_headers).status_code,
+                    404,
+                )
+                self.assertEqual(
+                    client.patch(record, json=dict(entry, grams=90), headers=other_headers).status_code,
+                    404,
+                )
+                self.assertEqual(
+                    client.post("/v1/diary", json=dict(entry, id=str(uuid4()))).status_code, 404
+                )
+                self.assertEqual(
+                    client.patch(record, json=dict(entry, food_id="avocado-toast")).status_code, 404
+                )
+                preview = client.post("/v1/nutrition/preview", json=edit)
+                preview.raise_for_status()
+                saved = client.patch(record, json=dict(entry, grams=90))
+                saved.raise_for_status()
+                self.assertEqual(saved.json()["nutrients"], preview.json()["nutrients"])
+                self.assertEqual(saved.json()["logged_at"], before["logged_at"])
+                self.assertEqual(client.get(record).json()["grams"], 90)
+
     def test_upgrade_search_log_and_reopen(self):
         with (
             tempfile.TemporaryDirectory() as tmp,

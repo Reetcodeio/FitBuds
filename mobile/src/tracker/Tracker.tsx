@@ -273,7 +273,9 @@ function Landing() {
   };
   const openEntry = (e: Entry) =>
     run(async () => {
-      const f = await api<Food>("/foods/item/" + encodeURIComponent(e.food_id));
+      const f = await api<Food>(
+        "/foods/item/" + encodeURIComponent(e.food_id) + "?diary_entry_id=" + encodeURIComponent(e.id),
+      );
       const details = await api("/diary/" + e.id);
       setFood(f);
       setEdit(details);

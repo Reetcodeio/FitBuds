@@ -477,7 +477,7 @@ export function Logger({
     sugar,
     scan_id: scan?.id || edit?.scan_id || null,
   };
-  const data = JSON.stringify(payload);
+  const data = JSON.stringify({ ...payload, diary_entry_id: edit?.id });
   const badAmount = !grams || grams > 5000;
   useEffect(() => {
     if (stage !== "portion" || !f) return;
