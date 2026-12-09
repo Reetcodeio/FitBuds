@@ -6,7 +6,11 @@ group = 'dev.fitbuds.device'
 version = '1.0.0'
 android {
   namespace 'dev.fitbuds.device'
-  defaultConfig { minSdk 26 }
+  defaultConfig {
+    minSdk 26
+    versionCode 1
+    versionName '1.0.0'
+  }
 }
 dependencies {
   implementation 'androidx.health.connect:connect-client:1.1.0'

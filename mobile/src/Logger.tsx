@@ -6,6 +6,7 @@ import { File as CacheFile } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Crypto from "expo-crypto";
+import { photoVision, suggestFromDevice } from "./deviceFoodPhoto";
 import { api, ApiError, day, fmt, Food, longDate, mealNow, num, Profile, sb } from "./client";
 import {
   Banner,
@@ -342,6 +343,15 @@ export function Logger({
     go("water");
   };
   const recognize = async (asset: Asset) => {
+    // Android food mode: classify on the phone when the native module is present.
+    if (mode === "food" && photoVision) {
+      try {
+        return await suggestFromDevice(photoVision, asset.uri);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 0) throw Error(OFFLINE);
+        throw e;
+      }
+    }
     const form = new FormData();
     await attach(form, asset);
     try {
@@ -813,7 +823,7 @@ export function Logger({
       Math.min(mode === "barcode" ? Math.round(frameW * 0.56) : Math.round(frameW * 1.02), screenH - 400),
     );
     const matches = (scan?.matches || [])
-      .map((v: any) => ({ v, food: get(v.id) }))
+      .map((v: any) => ({ v, food: (v.food as Food | undefined) || get(v.id) }))
       .filter((x: any) => x.food) as { v: any; food: Food }[];
     const pickMatch = matches[Math.min(chosen, Math.max(0, matches.length - 1))];
     const codes: ReadCode[] = scan?.codes || [];
