@@ -194,7 +194,7 @@ export async function api<T = any>(
   path: string,
   method = "GET",
   data?: unknown,
-  timeoutMs = 18000,
+  timeoutMs = sb && method.toUpperCase() === "GET" ? 75000 : 18000,
 ): Promise<T> {
   const session = sb ? (await sb.auth.getSession()).data.session : null;
   const token = sb ? session?.access_token : active?.access_token;
