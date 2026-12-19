@@ -1,6 +1,7 @@
 """Read real photos locally and map recognizable foods to the existing catalog."""
 import io
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 WATER_NAMES = {"water", "bottled water", "drinking water", "purified water", "mineral water", "spring water", "still water", "sparkling water", "natural mineral water", "tap water", "agua mineral", "eau minerale"}
 CONTAINERS = {"water bottle", "drinking glass", "glass bottle", "bottle", "water glass", "plastic bottle", "wine glass", "tumbler", "cup"}
 OTHER_DRINKS = {"coconut", "tonic", "flavor", "flavored", "flavoured", "flavour", "sugar", "sweetened", "juice", "soda", "wine", "beer", "vodka", "detergent", "perfume"}
-BROWSE_TERMS = {"pasta", "bread", "noodles", "rice", "chicken", "fish", "cheese", "sandwich", "milk", "yogurt", "soup", "beans", "broccoli", "potato", "coffee", "tea", "egg", "salmon", "tuna", "lettuce", "beef", "pork", "spinach", "tofu", "cereal", "juice", "smoothie", "salad", "curry", "turkey", "burrito", "steak", "chocolate"}
+BROWSE_TERMS = {"pasta", "bread", "noodles", "rice", "chicken", "fish", "cheese", "sandwich", "milk", "yogurt", "soup", "beans", "broccoli", "potato", "coffee", "tea", "egg", "salmon", "tuna", "lettuce", "beef", "pork", "spinach", "tofu", "cereal", "juice", "smoothie", "salad", "curry", "turkey", "burrito", "steak", "chocolate", "ginger", "salt", "sugar"}
 ALIASES = {"banana": "banana-fruit", "strawberry": "strawberries", "hamburger": "burger", "cheeseburger": "burger", "doughnut": "donut", "omelet": "omelette", "carrot": "carrot-raw", "grape": "grapes", "pizza pie": "pizza", "french fry": "french-fries", "popcorn": "popcorn-plain"}
 
 def words(text):
@@ -59,7 +60,7 @@ def read_text(blob, digits=False):
         return []
 
 def observations(blob):
-    if sys.platform == "darwin":
+    if sys.platform == "darwin" and os.getenv("FITBUDS_DISABLE_APPLE_VISION") != "1":
         stage = "loading frameworks"
         try:
             import Vision

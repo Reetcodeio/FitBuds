@@ -15,7 +15,7 @@ from . import addon_access, diary_addons, health_links, meal_capture, food_searc
 async def lifespan(app):
     defaults = {
         "OFF_LOOKUP": "1",
-        "OFF_USER_AGENT": "fitbuds/10.0 (https://calorie-tracker-v92-dashboard-download.headybrass7.chatgpt.site)",
+        "OFF_USER_AGENT": "FitBuds/10.0 (https://github.com/Reetcodeio/FitBuds)",
     }
     provided = {k: v for k, v in defaults.items() if k not in os.environ}
     os.environ.update(provided)

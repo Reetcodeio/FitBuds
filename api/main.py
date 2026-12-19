@@ -204,6 +204,11 @@ class PortionPreview(Portion):
 
 def getfood(ctx, key, *, editing_saved_food=False):
     db, uid, _ = ctx
+    if key.startswith("sr-"):
+        from .reference_library import catalog, food
+        record = catalog()[0].get(key)
+        if record:
+            return food(key, record[0])
     if key.startswith("ext-"):
         from .catalog_store import get
         f = get(key)
@@ -475,15 +480,24 @@ def search(
         )
     }
     result = [(matches(f, q), f) for f in foods(ctx) if not group or f["group"] == group]
+    # Production keeps the large USDA reference library outside the user DB.
+    # Include its matches in search so foods such as ginger, salt, and sugar are
+    # selectable even when they were not pre-seeded into the hosted database.
+    if q.strip() and not group:
+        from .reference_library import results as reference_results
+        result.extend((matches(f, q), f) for f in reference_results(q, None, set()))
     result.sort(
         key=lambda x: (x[0], x[1]["id"] in fav, recent.get(x[1]["id"], "")),
         reverse=True,
     )
-    return [
-        listed(f, p, favorite=f["id"] in fav, recent=f["id"] in recent)
-        for s, f in result
-        if s >= 0.62
-    ]
+    output = []
+    seen = set()
+    for s, f in sorted(result, key=lambda x: x[0], reverse=True):
+        if s < 0.62 or f["id"] in seen:
+            continue
+        seen.add(f["id"])
+        output.append(listed(f, p, favorite=f["id"] in fav, recent=f["id"] in recent))
+    return output
 
 
 @app.get("/v1/foods/group/{group}")

@@ -93,6 +93,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 APP_ENV=production RECOGNIZER=o
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=catalog /out/catalog-starter.sqlite3 data/catalog-starter.sqlite3
 COPY api api
 COPY scripts scripts

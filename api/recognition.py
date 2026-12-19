@@ -17,7 +17,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from . import db as store
 from .db import dump
 from .food import CAT, LABELS, ROOT
-from .main import Ctx, app, getfood, kitchen, throttle
+from .main import Ctx, app, getfood, kitchen, listed, throttle
 
 MODE = os.getenv("RECOGNIZER", "fixture" if store.LOCAL else "off")
 if MODE not in ("fixture", "onnx", "off") or MODE == "fixture" and not store.LOCAL:
@@ -211,9 +211,57 @@ def recognize(blob, ctx, scenario=None):
     else:
         pred = infer(blob, scenario)
     res = result(pred, ctx)
-    if pred is None and store.LOCAL and MODE == "fixture" and scenario is None:
+    if pred is None and scenario is None:
+        # The hosted service has no approved 45-class classifier. Use the
+        # bundled zero-shot food encoder as suggestions, never as an exact ID.
+        from . import plate_vision
+        from .meal_capture import choices
         from .photo_scan import match_photo, observations
-        res = match_photo(*observations(blob))
+
+        labels, lines, engine = observations(blob)
+        observed = match_photo(labels, lines, engine)
+        matches = []
+        seen = set()
+        ports = kitchen(ctx)
+        for entry in observed["matches"]:
+            try:
+                food = getfood(ctx, entry["id"])
+            except HTTPException:
+                continue
+            matches.append({**entry, "food": listed(food, ports)})
+            seen.add(entry["id"])
+        # The bundled model is exploratory: a real dal-and-rice photo was
+        # mislabeled as biryani. Keep it behind an explicit test flag.
+        visual = (
+            plate_vision.suggest(blob)
+            if not matches
+            and os.getenv("FITBUDS_EXPERIMENTAL_PLATE_VISION") == "1"
+            and plate_vision.available()
+            else []
+        )
+        terms = ([observed["search_term"]] if observed["search_term"] else []) + visual
+        for term in terms:
+            for option in choices(ctx, term)[:1]:
+                if option["id"] not in seen:
+                    try:
+                        food = getfood(ctx, option["id"])
+                    except HTTPException:
+                        continue
+                    seen.add(option["id"])
+                    matches.append({"id": option["id"], "name": food["name"],
+                                    "evidence": "Photo suggestion", "food": listed(food, ports)})
+            if len(matches) == 3:
+                break
+        res = {
+            "route": "water" if observed["route"] == "water" else "confirm" if matches else "search",
+            "matches": matches,
+            "group": None,
+            "model_version": plate_vision.VERSION if visual else engine,
+            "water_candidate": observed.get("water_candidate", False),
+            "search_term": observed.get("search_term", ""),
+        }
+        if not matches and not observed.get("search_term") and MODE == "off":
+            raise HTTPException(503, "Food photo recognition is not enabled. Search by name or scan a package barcode.")
     sid = str(uuid4())
     exp = int(time.time()) + 1800
     res.update(id=sid, fixture=res["model_version"] == "fixture-v1", expires=exp)
