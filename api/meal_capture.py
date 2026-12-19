@@ -25,6 +25,11 @@ def cloud():
     )
 
 
+def cloud_consent(allow_cloud, profile):
+    """Gemini sees a photo only when this request allows it AND Share photos is on."""
+    return bool(allow_cloud and (profile or {}).get("share_photos") is True)
+
+
 def choices(ctx, term):
     term = term.strip()[:100]
     if not term:
@@ -115,6 +120,13 @@ def photo(
         check_scan((conn, uid, {}))
     main.throttle((uid, "premium-photo"), 20)
     blob = upload(photo)
+    with db.transaction(uid) as conn:
+        row = conn.one("select data from profiles where user_id=?", (uid,))
+    profile = json.loads(row["data"]) if row else {}
+    if allow_cloud and not cloud_consent(allow_cloud, profile):
+        raise HTTPException(
+            403, "Turn on Share photos in Settings to use cloud meal recognition."
+        )
     if allow_cloud:
         if not cloud():
             raise HTTPException(

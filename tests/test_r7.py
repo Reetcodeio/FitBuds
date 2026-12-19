@@ -145,6 +145,7 @@ class DiaryAddonTests(unittest.TestCase):
         image = io.BytesIO()
         Image.new("RGB", (80, 80), "yellow").save(image, "PNG")
         file = {"photo": ("plate.png", image.getvalue(), "image/png")}
+        self.call("PUT", "/profile", {"share_photos": True})
         provider = reply(
             {"candidates": [{"content": {"parts": [{"text": '["banana","apple"]'}]}}]}
         )

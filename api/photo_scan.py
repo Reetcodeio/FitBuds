@@ -19,6 +19,9 @@ WATER_NAMES = {"water", "bottled water", "drinking water", "purified water", "mi
 CONTAINERS = {"water bottle", "drinking glass", "glass bottle", "bottle", "water glass", "plastic bottle", "wine glass", "tumbler", "cup"}
 OTHER_DRINKS = {"coconut", "tonic", "flavor", "flavored", "flavoured", "flavour", "sugar", "sweetened", "juice", "soda", "wine", "beer", "vodka", "detergent", "perfume"}
 BROWSE_TERMS = {"pasta", "bread", "noodles", "rice", "chicken", "fish", "cheese", "sandwich", "milk", "yogurt", "soup", "beans", "broccoli", "potato", "coffee", "tea", "egg", "salmon", "tuna", "lettuce", "beef", "pork", "spinach", "tofu", "cereal", "juice", "smoothie", "salad", "curry", "turkey", "burrito", "steak", "chocolate", "ginger", "salt", "sugar"}
+# Vision often labels a mixed plate with one dish name (a dal-and-rice photo came back as
+# "biryani"). Visual labels for these may suggest a search, never a confident catalog match.
+MIXED_VISUAL = {"biryani", "pulao", "curry", "stew", "soup", "salad", "sandwich", "burrito"}
 ALIASES = {"banana": "banana-fruit", "strawberry": "strawberries", "hamburger": "burger", "cheeseburger": "burger", "doughnut": "donut", "omelet": "omelette", "carrot": "carrot-raw", "grape": "grapes", "pizza pie": "pizza", "french fry": "french-fries", "popcorn": "popcorn-plain"}
 
 def words(text):
@@ -101,6 +104,8 @@ def match_photo(labels, lines, engine):
         term = " " + words(text) + " "
         for alias, key in food_names():
             if " " + alias + " " in term and key in CAT:
+                if evidence == "Photo suggestion" and (alias in MIXED_VISUAL or key in MIXED_VISUAL):
+                    break
                 hits.setdefault(key, {"id": key, "name": CAT[key]["name"], "evidence": evidence})
                 break
     water_text = has_water_name(useful_text) and not any(set(words(t).split()) & OTHER_DRINKS for t in useful_text)
@@ -109,12 +114,14 @@ def match_photo(labels, lines, engine):
     hints.extend(s for s, _ in visual if s in BROWSE_TERMS)
     variants = {"rice": ("plain-rice", "brown-rice", "fried-rice"),
                 "bread": ("white-bread", "brown-bread"), "tea": ("black-tea", "green-tea")}
-    for term in hints:
-        for key in variants.get(term, ()):
+    for term in dict.fromkeys(hints):
+        # One preparation per ingredient keeps room for other foods on the plate.
+        for key in variants.get(term, ())[:1]:
             hits.setdefault(key, {"id": key, "name": CAT[key]["name"], "evidence": "Check the preparation"})
     return {"route": "water" if water_text else "confirm" if hits else "search",
             "matches": list(hits.values())[:3], "group": None, "model_version": engine,
-            "water_candidate": water_text or bottle or any(s in WATER_NAMES for s, _ in visual), "search_term": hints[0] if hints else ""}
+            "water_candidate": water_text or bottle or any(s in WATER_NAMES for s, _ in visual), "search_term": hints[0] if hints else "",
+            "search_terms": list(dict.fromkeys(hints))[:6]}
 
 def read_barcodes(blob):
     codes = []
