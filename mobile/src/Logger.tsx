@@ -790,7 +790,7 @@ export function Logger({
               ) : (
                 <Empty
                   title="No matches"
-                  text="Try another name or spelling. Not in the list? Use Quick add, or create it in My foods."
+                  text={(q.trim() ? "Nothing in the list for “" + q.trim() + "”. " : "") + "Try another name or spelling. Not in the list? Use Quick add, or create it in My foods."}
                 />
               )
             ) : (

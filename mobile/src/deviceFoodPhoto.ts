@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from "expo-modules-core";
 
 import { api, Food } from "./client";
+import { isMixedDishLabel } from "./photoLabels";
 
 // Android food photos: label on the device with the bundled ML Kit model, then look the
 // labels up with the normal signed-in food search. The user reviews every suggestion;
@@ -25,7 +26,7 @@ export async function suggestFromDevice(vision: DeviceVision, uri: string) {
   const labels: string[] = [];
   for (const raw of await vision.classifyPhoto(uri)) {
     const label = raw.trim().toLowerCase();
-    if (label && !GENERIC_LABELS.has(label) && !labels.includes(label)) labels.push(label);
+    if (label && !GENERIC_LABELS.has(label) && !isMixedDishLabel(label) && !labels.includes(label)) labels.push(label);
     if (labels.length === MAX_LABELS) break;
   }
   const seen = new Set<string>();
