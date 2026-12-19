@@ -1,4 +1,4 @@
 {
   "extends": "expo/tsconfig.base",
-  "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": false }
+  "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": false, "allowImportingTsExtensions": true }
 }
