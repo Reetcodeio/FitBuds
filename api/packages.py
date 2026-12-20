@@ -38,6 +38,52 @@ CEILING = {
 }
 NAMES = {"kcal": "energy", "carbs": "carbohydrate", "sodium": "sodium"}
 
+# Open Food Facts nutrient names, in the order of KEYS.
+OFF_NAMES = ("energy-kcal", "proteins", "carbohydrates", "fat", "fiber", "sugars", "sodium")
+VOLUME_UNITS = ("ml", "l", "cl")
+QUANTITY = re.compile(r"(\d{1,6}(?:[.,]\d{1,3})?)\s*(ml|cl|l)(?![a-z])", re.I | re.ASCII)
+# Labels may declare a nutrient as zero below this many grams per 100 g or 100 ml.
+TRACE_G = 0.5
+NO_ENERGY = "The catalog has no energy value for this drink. Enter the package label."
+NEEDS_WEIGHT = (
+    "This drink is listed per 100 ml and the catalog has no gram weight or density. "
+    "Enter the package label with a measured gram weight."
+)
+
+
+def off_values(ns, basis=""):
+    """Per-100 values from Open Food Facts. basis is "" as sold, or "_prepared"."""
+    return {
+        k: (
+            None
+            if ns.get(n + basis + "_100g") is None
+            else float(ns[n + basis + "_100g"]) * (1000 if n == "sodium" else 1)
+        )
+        for k, n in zip(KEYS, OFF_NAMES, strict=True)
+    }
+
+
+def calorie_free(values):
+    """True when the source reports zero energy and no more than trace macronutrients.
+
+    Only then is a per-100 ml label the same per 100 g, so it needs no gram weight or density.
+    Any drink with energy still needs one, because 100 ml is not 100 g."""
+    return values["kcal"] == 0 and all(
+        values[k] is None or values[k] <= TRACE_G
+        for k in ("protein", "carbs", "fat", "fiber", "sugar")
+    )
+
+
+def volume_quantity(p):
+    """The pack volume in the source's free-text quantity, such as "330 ml"."""
+    return QUANTITY.search(str(p.get("quantity") or ""))
+
+
+def pack_size(p):
+    """A single pack volume the source states, such as "330 ml", or "" when it states none."""
+    m = QUANTITY.fullmatch(str(p.get("quantity") or "").strip())
+    return f"{m[1].replace(',', '.')} {m[2].lower()}" if m else ""
+
 
 def check_label(values):
     for k, top in CEILING.items():
@@ -158,7 +204,7 @@ def lookup(code: str, ctx: Ctx, symbology: str = "", hydration: bool = False):
             remote = remote[1:]
         r = httpx.get(
             f"https://world.openfoodfacts.org/api/v2/product/{remote}.json",
-            params={"fields": "product_name,categories_tags,nutriments,serving_quantity,serving_quantity_unit,last_modified_t,nutrition_data_per,product_quantity_unit"},
+            params={"fields": "product_name,categories_tags,nutriments,serving_quantity,serving_quantity_unit,last_modified_t,nutrition_data_per,quantity,product_quantity_unit"},
             headers={"User-Agent": os.environ["OFF_USER_AGENT"]},
             timeout=5,
         )
@@ -176,38 +222,43 @@ def lookup(code: str, ctx: Ctx, symbology: str = "", hydration: bool = False):
             "en:still-waters", "en:carbonated-waters", "en:unflavoured-waters"})
         other = set(words(title + " " + " ".join(categories)).split()) & OTHER_DRINKS
         nutrients = p.get("nutriments") or {}
-        nonzero = any(float(nutrients.get(k) or 0) > 0 for k in ("energy-kcal_100g", "energy_100g", "sugars_100g", "carbohydrates_100g"))
+        nonzero = any(
+            float(nutrients.get(k) or 0) > 0
+            for k in (
+                "energy-kcal_100g", "energy_100g", "sugars_100g", "carbohydrates_100g",
+                "energy-kcal_prepared_100g", "energy_prepared_100g",
+                "sugars_prepared_100g", "carbohydrates_prepared_100g",
+            )
+        )
         if hydration and water and not other and not nonzero:
             return {"kind": "water", "name": title or "Bottled water", "barcode": code}
-        if p.get("product_quantity_unit") in ("ml", "l", "cl") or "ml" in str(
-            p.get("nutrition_data_per", "")
-        ):
-            raise HTTPException(
-                422, "Use the package label with a measured gram weight for liquids."
-            )
-        ns = p.get("nutriments", {})
-        names = (
-            "energy-kcal",
-            "proteins",
-            "carbohydrates",
-            "fat",
-            "fiber",
-            "sugars",
-            "sodium",
+        liquid = (
+            p.get("product_quantity_unit") in VOLUME_UNITS
+            or "ml" in str(p.get("nutrition_data_per", ""))
+            # A pack size in ml only counts when there is no as-sold energy to use instead, so
+            # a product that already resolves keeps doing so.
+            or (nutrients.get("energy-kcal_100g") is None and bool(volume_quantity(p)))
         )
-        values = {
-            k: (
-                None
-                if ns.get(n + "_100g") is None
-                else float(ns[n + "_100g"]) * (1000 if n == "sodium" else 1)
+        basis = ""
+        if liquid:
+            # A volume needs a gram weight or density to become grams, and the source gives
+            # neither. A drink with no energy needs neither: its totals are zero at any weight.
+            # Some catalog entries state their values only "as prepared"; read one basis in full.
+            if nutrients.get("energy-kcal_100g") is None:
+                basis = "_prepared"
+            values = off_values(nutrients, basis)
+            if values["kcal"] is None:
+                raise HTTPException(422, NO_ENERGY)
+            if not calorie_free(values):
+                raise HTTPException(422, NEEDS_WEIGHT)
+            g = 100
+        else:
+            values = off_values(nutrients)
+            g = (
+                float(p.get("serving_quantity") or 100)
+                if p.get("serving_quantity_unit") == "g"
+                else 100
             )
-            for k, n in zip(KEYS, names, strict=True)
-        }
-        g = (
-            float(p.get("serving_quantity") or 100)
-            if p.get("serving_quantity_unit") == "g"
-            else 100
-        )
         f = product(
             code,
             p.get("product_name") or code,
@@ -216,6 +267,13 @@ def lookup(code: str, ctx: Ctx, symbology: str = "", hydration: bool = False):
             False,
             str(p["last_modified_t"]),
         )
+        if liquid:
+            pack = pack_size(p)
+            f["basis_note"] = (
+                "Listed per 100 ml" + (f" (pack: {pack})" if pack else "")
+                + (", as prepared" if basis else "")
+                + ". It has no energy, so the amount you log does not change the energy total."
+            )
         db.sql(
             "insert into off_cache values (?,?,?) on conflict(barcode) do update set fetched_at=excluded.fetched_at,data=excluded.data",
             (code, time.time(), dump(f)),

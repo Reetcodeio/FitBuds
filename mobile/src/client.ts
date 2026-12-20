@@ -313,6 +313,8 @@ export type Food = {
   // Lists: the energy in the default serving. My foods: the label's serving name.
   serving_kcal?: number | null;
   serving_label?: string;
+  // Packaged drinks listed per 100 ml: what the source gives and what it leaves out.
+  basis_note?: string;
   brand?: string;
   // USDA reference foods (kind "food") only.
   usda_name?: string;

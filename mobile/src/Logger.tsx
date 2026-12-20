@@ -1208,6 +1208,13 @@ export function Logger({
               <Working text="Calculating…" />
             )}
           </View>
+          {!!f.basis_note && (
+            <View style={{ padding: space.lg }}>
+              <Txt v="footnote" tone="ink2">
+                {f.basis_note}
+              </Txt>
+            </View>
+          )}
           {f.kind === "food" && !!f.usda_name && (
             <View style={{ padding: space.lg, gap: space.xs }}>
               <Txt v="subhead">{f.usda_name}</Txt>
