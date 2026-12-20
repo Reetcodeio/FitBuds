@@ -58,7 +58,6 @@ SEED = {
         ("vada", "Vada", ["vada", "medu vada"], None),
         ("besan-chilla", "Besan chilla", ["chilla", "besan chilla"], "besan-chilla"),
         ("raita", "Raita", ["raita"], "raita"),
-        ("salad", "Salad", ["salad", "green salad"], "salad"),
         ("pakora", "Pakora", ["pakora", "bhaji"], "pakora"),
         ("samosa", "Samosa", ["samosa"], "samosa"),
         ("pav-bhaji", "Pav bhaji", ["pav bhaji"], "pav-bhaji"),
@@ -207,6 +206,8 @@ SEED = {
             "green_chili",
         ),
         ("coriander-leaves", "Coriander leaves", ["coriander", "cilantro"], "coriander_leaves"),
+        # Moved from Indian dishes: most salad photos are not Indian, and it skewed that category.
+        ("salad", "Salad", ["salad", "green salad"], "salad"),
     ],
     "Legumes, nuts and seeds": [
         ("lentils", "Lentils (raw)", ["lentil"], "lentil_raw"),
@@ -278,8 +279,112 @@ SEED = {
         ("soup", "Soup", ["soup"], None),
         ("packaged-food", "Packaged product", ["packaged goods", "packaged food"], None),
     ],
-    "Not food": [("not-food", "Not food", [], None)],
+    "Not food": [
+        ("not-food", "Not food", [], None),
+        # Live animals are not food. Kept apart from the chicken and fish dishes so that a photo
+        # of a hen, a rooster or an aquarium can never teach or test a food class.
+        (
+            "live-chicken",
+            "Live chicken or hen",
+            ["live chicken", "hen", "rooster", "live poultry"],
+            None,
+        ),
+        ("live-fish", "Live fish", ["live fish", "aquarium fish"], None),
+    ],
 }
+
+# Reporting tags for evaluation slices; a class can carry several. Every class in Indian dishes
+# also gets "indian". "healthy" and "junk" never overlap. They describe what a class usually is,
+# for slicing results; the nutrition shown to people still comes from its nutrition key.
+TAGS = {
+    "chicken-dish": [
+        "chicken-breast",
+        "chicken-pieces",
+        "chicken-curry",
+        "butter-chicken",
+        "tandoori-chicken",
+    ],
+    "live-animal": ["live-chicken", "live-fish"],
+    # Composed dishes that are not Indian.
+    "international-dish": [
+        "pizza",
+        "burger",
+        "pasta",
+        "noodles",
+        "sandwich",
+        "wrap",
+        "fried-rice",
+        "pancake",
+        "soup",
+        "salad",
+    ],
+    # Minimally processed plant foods, lean protein, whole grains and dal-type staples.
+    "healthy": [
+        "lentils",
+        "chickpeas",
+        "kidney-beans",
+        "peanuts",
+        "almonds",
+        "cashews",
+        "walnuts",
+        "seeds",
+        "sesame",
+        "chicken-breast",
+        "egg",
+        "boiled-egg",
+        "fish",
+        "salmon",
+        "shrimp",
+        "tofu",
+        "greek-yogurt",
+        "sprouts",
+        "soya-chunks",
+        "brown-rice",
+        "oatmeal",
+        "quinoa",
+        "yellow-dal",
+        "rajma",
+        "chole",
+        "sambar",
+        "idli",
+        "khichdi",
+        "water",
+        "coconut-water",
+    ],
+    # Deep-fried, sugar-heavy or ultra-processed foods and sugary drinks.
+    "junk": [
+        "pizza",
+        "burger",
+        "french-fries",
+        "chips",
+        "biscuits",
+        "chocolate",
+        "cake",
+        "doughnut",
+        "ice-cream",
+        "soft-drink",
+        "samosa",
+        "pakora",
+        "vada",
+        "puri",
+        "jalebi",
+        "gulab-jamun",
+        "ladoo",
+        "halwa",
+        "sausage",
+    ],
+}
+# Every fruit and vegetable is also tagged healthy.
+HEALTHY_CATEGORIES = ("Fruits", "Vegetables")
+
+
+def class_tags(cid, category):
+    tags = {tag for tag, ids in TAGS.items() if cid in ids}
+    if category == "Indian dishes":
+        tags.add("indian")
+    if category in HEALTHY_CATEGORIES:
+        tags.add("healthy")
+    return sorted(tags)
 
 
 def build():
@@ -287,6 +392,7 @@ def build():
 
     classes = []
     seen = set()
+    tagged = {cid for ids in TAGS.values() for cid in ids}
     for cat, items in SEED.items():
         for cid, name, aliases, key in items:
             if cid in seen:
@@ -304,9 +410,15 @@ def build():
                     "nutrition_kind": None
                     if not key
                     else ("ingredient" if key in ING else "dish"),
+                    "tags": class_tags(cid, cat),
                 }
             )
-    out = {"version": "2026-11-30", "classes": classes}
+    if tagged - seen:
+        raise ValueError("tags name unknown classes: " + ", ".join(sorted(tagged - seen)))
+    both = [c["id"] for c in classes if {"healthy", "junk"} <= set(c["tags"])]
+    if both:
+        raise ValueError("healthy and junk overlap: " + ", ".join(both))
+    out = {"version": "2026-12-20", "classes": classes}
     (ROOT / "data/fitness_taxonomy.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n"
     )

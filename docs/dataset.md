@@ -29,9 +29,9 @@ The counts above come from the indexes in `data/datasets/`, built from the offic
 ## Where it stands
 
 - **Commercial-cleared photos indexed now: 75,858** (71,267 Open Images + 4,591 Nutrition5k).
-- **Balanced plan (at most 3,000 photos per class): 60,201.** See `docs/dataset-coverage.md` for every class.
+- **Balanced training plan (at most 3,000 photos per class, training splits only, after the label rules in `ml/label_rules.py`): 46,198.** See `docs/dataset-coverage.md` for every class and `docs/holdout.md` for the frozen test set that training never sees.
 - **Adding MyFoodRepo (24,119 photos) brings the total into the 80,000–100,000 range.** The exact count depends on how many of its classes map to the taxonomy.
-- **77 of 179 classes have at least 150 photos.** The gaps are mostly Indian dishes (46 classes: dal, roti, dosa, idli, biryani, paneer dishes…), Indian spices, protein shakes and bars, chai and ghee. Open Images lists many Indian dishes as classes but has almost no human-verified photos of them. These gaps are the household photo drive's shot list.
+- **66 of 179 food classes have at least 150 training photos.** The gaps are mostly Indian dishes (46 classes: dal, roti, dosa, idli, biryani, paneer dishes…), Indian spices, protein shakes and bars, chai and ghee. Open Images lists many Indian dishes as classes but has almost no human-verified photos of them. These gaps are the household photo drive's shot list.
 
 ## Build it on the Mac
 

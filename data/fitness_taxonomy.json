@@ -1,5 +1,5 @@
 {
- "version": "2026-11-30",
+ "version": "2026-12-20",
  "classes": [
   {
    "id": "roti",
@@ -11,7 +11,10 @@
     "phulka"
    ],
    "nutrition_key": "roti",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "paratha",
@@ -21,7 +24,10 @@
     "paratha"
    ],
    "nutrition_key": "paratha",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "puri",
@@ -32,7 +38,11 @@
     "poori"
    ],
    "nutrition_key": "puri",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "naan",
@@ -42,7 +52,10 @@
     "naan"
    ],
    "nutrition_key": "naan",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "plain-rice",
@@ -54,7 +67,10 @@
     "basmati"
    ],
    "nutrition_key": "plain-rice",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "jeera-rice",
@@ -66,7 +82,10 @@
     "pilaf"
    ],
    "nutrition_key": "jeera-rice",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "khichdi",
@@ -76,7 +95,11 @@
     "khichdi"
    ],
    "nutrition_key": "khichdi",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "biryani",
@@ -86,7 +109,10 @@
     "biryani"
    ],
    "nutrition_key": "biryani",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "yellow-dal",
@@ -99,7 +125,11 @@
     "lentil soup"
    ],
    "nutrition_key": "yellow-dal",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "dal-makhani",
@@ -109,7 +139,10 @@
     "dal makhani"
    ],
    "nutrition_key": "dal-makhani",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "rajma",
@@ -119,7 +152,11 @@
     "rajma"
    ],
    "nutrition_key": "rajma",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "chole",
@@ -130,7 +167,11 @@
     "chana masala"
    ],
    "nutrition_key": "chole",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "kadhi",
@@ -140,7 +181,10 @@
     "kadhi"
    ],
    "nutrition_key": "kadhi",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "sambar",
@@ -150,7 +194,11 @@
     "sambar"
    ],
    "nutrition_key": "sambar",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "aloo-gobi",
@@ -160,7 +208,10 @@
     "aloo gobi"
    ],
    "nutrition_key": "aloo-gobi",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "bhindi",
@@ -171,7 +222,10 @@
     "okra curry"
    ],
    "nutrition_key": "bhindi",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "aloo-sabzi",
@@ -182,7 +236,10 @@
     "potato curry"
    ],
    "nutrition_key": "aloo-sabzi",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "mixed-veg",
@@ -192,7 +249,10 @@
     "mixed vegetable curry"
    ],
    "nutrition_key": "mixed-veg",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "baingan-bharta",
@@ -202,7 +262,10 @@
     "baingan bharta"
    ],
    "nutrition_key": "baingan-bharta",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "saag",
@@ -213,7 +276,10 @@
     "sarson ka saag"
    ],
    "nutrition_key": "saag",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "palak-paneer",
@@ -223,7 +289,10 @@
     "palak paneer"
    ],
    "nutrition_key": "palak-paneer",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "matar-paneer",
@@ -233,7 +302,10 @@
     "matar paneer"
    ],
    "nutrition_key": "matar-paneer",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "paneer-bhurji",
@@ -243,7 +315,10 @@
     "paneer bhurji"
    ],
    "nutrition_key": "paneer-bhurji",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "egg-curry",
@@ -253,7 +328,10 @@
     "egg curry"
    ],
    "nutrition_key": "egg-curry",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "fish-curry",
@@ -263,7 +341,10 @@
     "fish curry"
    ],
    "nutrition_key": "fish-curry",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "chicken-curry",
@@ -273,7 +354,11 @@
     "chicken curry"
    ],
    "nutrition_key": "chicken-curry",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "chicken-dish",
+    "indian"
+   ]
   },
   {
    "id": "butter-chicken",
@@ -284,7 +369,11 @@
     "chicken tikka masala"
    ],
    "nutrition_key": "butter-chicken",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "chicken-dish",
+    "indian"
+   ]
   },
   {
    "id": "tandoori-chicken",
@@ -295,7 +384,11 @@
     "chicken tikka"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "chicken-dish",
+    "indian"
+   ]
   },
   {
    "id": "poha",
@@ -305,7 +398,10 @@
     "poha"
    ],
    "nutrition_key": "poha",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "upma",
@@ -315,7 +411,10 @@
     "upma"
    ],
    "nutrition_key": "upma",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "idli",
@@ -325,7 +424,11 @@
     "idli"
    ],
    "nutrition_key": "idli",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "indian"
+   ]
   },
   {
    "id": "dosa",
@@ -336,7 +439,10 @@
     "masala dosa"
    ],
    "nutrition_key": "dosa",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "uttapam",
@@ -346,7 +452,10 @@
     "uttapam"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "vada",
@@ -357,7 +466,11 @@
     "medu vada"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "besan-chilla",
@@ -368,7 +481,10 @@
     "besan chilla"
    ],
    "nutrition_key": "besan-chilla",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "raita",
@@ -378,18 +494,10 @@
     "raita"
    ],
    "nutrition_key": "raita",
-   "nutrition_kind": "dish"
-  },
-  {
-   "id": "salad",
-   "name": "Salad",
-   "category": "Indian dishes",
-   "aliases": [
-    "salad",
-    "green salad"
-   ],
-   "nutrition_key": "salad",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "pakora",
@@ -400,7 +508,11 @@
     "bhaji"
    ],
    "nutrition_key": "pakora",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "samosa",
@@ -410,7 +522,11 @@
     "samosa"
    ],
    "nutrition_key": "samosa",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "pav-bhaji",
@@ -420,7 +536,10 @@
     "pav bhaji"
    ],
    "nutrition_key": "pav-bhaji",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "momos",
@@ -432,7 +551,10 @@
     "gyoza"
    ],
    "nutrition_key": "momos",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "kheer",
@@ -443,7 +565,10 @@
     "rice pudding"
    ],
    "nutrition_key": "kheer",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "halwa",
@@ -453,7 +578,11 @@
     "halwa"
    ],
    "nutrition_key": "halwa",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "gulab-jamun",
@@ -463,7 +592,11 @@
     "gulab jamun"
    ],
    "nutrition_key": "gulab-jamun",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "jalebi",
@@ -473,7 +606,11 @@
     "jalebi"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "ladoo",
@@ -484,7 +621,11 @@
     "ladoo"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "indian",
+    "junk"
+   ]
   },
   {
    "id": "chai",
@@ -496,7 +637,10 @@
     "masala tea"
    ],
    "nutrition_key": "chai",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "lassi",
@@ -508,7 +652,10 @@
     "chaas"
    ],
    "nutrition_key": "chaas",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "indian"
+   ]
   },
   {
    "id": "chicken-breast",
@@ -519,7 +666,11 @@
     "grilled chicken"
    ],
    "nutrition_key": "chicken",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "chicken-dish",
+    "healthy"
+   ]
   },
   {
    "id": "chicken-pieces",
@@ -531,7 +682,10 @@
     "roast chicken"
    ],
    "nutrition_key": "chicken_thigh",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "chicken-dish"
+   ]
   },
   {
    "id": "egg",
@@ -542,7 +696,10 @@
     "eggs"
    ],
    "nutrition_key": "egg",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "boiled-egg",
@@ -554,7 +711,10 @@
     "hard boiled egg"
    ],
    "nutrition_key": "egg",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "omelette",
@@ -564,7 +724,8 @@
     "omelette"
    ],
    "nutrition_key": "omelette",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": []
   },
   {
    "id": "fried-egg",
@@ -574,7 +735,8 @@
     "fried egg"
    ],
    "nutrition_key": "egg",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "scrambled-eggs",
@@ -585,7 +747,8 @@
     "anda bhurji"
    ],
    "nutrition_key": "anda-bhurji",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": []
   },
   {
    "id": "paneer",
@@ -597,7 +760,8 @@
     "queso fresco"
    ],
    "nutrition_key": "paneer_proxy",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "tofu",
@@ -607,7 +771,10 @@
     "tofu"
    ],
    "nutrition_key": "tofu",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "fish",
@@ -619,7 +786,10 @@
     "fried fish"
    ],
    "nutrition_key": "fish",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "salmon",
@@ -629,7 +799,10 @@
     "salmon"
    ],
    "nutrition_key": "salmon",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "shrimp",
@@ -640,7 +813,10 @@
     "prawn"
    ],
    "nutrition_key": "shrimp",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "mutton",
@@ -652,7 +828,8 @@
     "lamb chop"
    ],
    "nutrition_key": "lamb",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "beef-steak",
@@ -663,7 +840,8 @@
     "beef"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "pork",
@@ -675,7 +853,8 @@
     "ham"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "sausage",
@@ -686,7 +865,10 @@
     "hot dog"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "protein-shake",
@@ -698,7 +880,8 @@
     "protein powder"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "protein-bar",
@@ -709,7 +892,8 @@
     "granola bar"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "greek-yogurt",
@@ -722,7 +906,10 @@
     "dahi"
    ],
    "nutrition_key": "curd",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "sprouts",
@@ -733,7 +920,10 @@
     "bean sprouts"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "soya-chunks",
@@ -744,7 +934,10 @@
     "textured vegetable protein"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "brown-rice",
@@ -754,7 +947,10 @@
     "brown rice"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "fried-rice",
@@ -764,7 +960,10 @@
     "fried rice"
    ],
    "nutrition_key": "fried-rice",
-   "nutrition_kind": "dish"
+   "nutrition_kind": "dish",
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "oatmeal",
@@ -776,7 +975,10 @@
     "oats"
    ],
    "nutrition_key": "oats",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "muesli",
@@ -789,7 +991,8 @@
     "corn flakes"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "bread",
@@ -802,7 +1005,8 @@
     "whole wheat bread"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "pasta",
@@ -814,7 +1018,10 @@
     "macaroni"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "noodles",
@@ -827,7 +1034,10 @@
     "chow mein"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "quinoa",
@@ -837,7 +1047,10 @@
     "quinoa"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "potato",
@@ -849,7 +1062,8 @@
     "mashed potato"
    ],
    "nutrition_key": "potato",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "sweet-potato",
@@ -859,7 +1073,8 @@
     "sweet potato"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "corn",
@@ -871,7 +1086,8 @@
     "maize"
    ],
    "nutrition_key": "corn",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "sandwich",
@@ -882,7 +1098,10 @@
     "submarine sandwich"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "wrap",
@@ -895,7 +1114,10 @@
     "frankie"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "pancake",
@@ -905,7 +1127,10 @@
     "pancake"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "apple",
@@ -915,7 +1140,10 @@
     "apple"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "banana",
@@ -925,7 +1153,10 @@
     "banana"
    ],
    "nutrition_key": "banana",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "orange",
@@ -937,7 +1168,10 @@
     "tangerine"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "mango",
@@ -947,7 +1181,10 @@
     "mango"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "grapes",
@@ -957,7 +1194,10 @@
     "grape"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "watermelon",
@@ -967,7 +1207,10 @@
     "watermelon"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "papaya",
@@ -977,7 +1220,10 @@
     "papaya"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "pineapple",
@@ -987,7 +1233,10 @@
     "pineapple"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "pomegranate",
@@ -997,7 +1246,10 @@
     "pomegranate"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "guava",
@@ -1007,7 +1259,10 @@
     "guava"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "strawberry",
@@ -1017,7 +1272,10 @@
     "strawberry"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "berries",
@@ -1029,7 +1287,10 @@
     "blackberry"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "kiwi",
@@ -1040,7 +1301,10 @@
     "kiwi"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "pear",
@@ -1050,7 +1314,10 @@
     "pear"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "peach",
@@ -1060,7 +1327,10 @@
     "peach"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "lemon",
@@ -1073,7 +1343,10 @@
     "lime juice"
    ],
    "nutrition_key": "lemon",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "avocado",
@@ -1083,7 +1356,10 @@
     "avocado"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "dates",
@@ -1094,7 +1370,10 @@
     "date palm"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "coconut",
@@ -1104,7 +1383,10 @@
     "coconut"
    ],
    "nutrition_key": "coconut_dry",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "melon",
@@ -1116,7 +1398,10 @@
     "honeydew"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "cherry",
@@ -1126,7 +1411,10 @@
     "cherry"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "tomato",
@@ -1136,7 +1424,10 @@
     "tomato"
    ],
    "nutrition_key": "tomato",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "onion",
@@ -1146,7 +1437,10 @@
     "onion"
    ],
    "nutrition_key": "onion",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "cucumber",
@@ -1156,7 +1450,10 @@
     "cucumber"
    ],
    "nutrition_key": "cucumber",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "carrot",
@@ -1166,7 +1463,10 @@
     "carrot"
    ],
    "nutrition_key": "carrot",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "cauliflower",
@@ -1176,7 +1476,10 @@
     "cauliflower"
    ],
    "nutrition_key": "gobi",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "cabbage",
@@ -1186,7 +1489,10 @@
     "cabbage"
    ],
    "nutrition_key": "cabbage",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "broccoli",
@@ -1196,7 +1502,10 @@
     "broccoli"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "spinach",
@@ -1211,7 +1520,10 @@
     "arugula"
    ],
    "nutrition_key": "spinach",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "okra",
@@ -1221,7 +1533,10 @@
     "okra"
    ],
    "nutrition_key": "okra",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "eggplant",
@@ -1231,7 +1546,10 @@
     "eggplant"
    ],
    "nutrition_key": "eggplant",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "peas",
@@ -1242,7 +1560,10 @@
     "green peas"
    ],
    "nutrition_key": "peas",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "green-beans",
@@ -1254,7 +1575,10 @@
     "string bean"
    ],
    "nutrition_key": "beans_green",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "capsicum",
@@ -1265,7 +1589,10 @@
     "capsicum"
    ],
    "nutrition_key": "pepper",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "mushroom",
@@ -1276,7 +1603,10 @@
     "edible mushroom"
    ],
    "nutrition_key": "mushroom",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "lettuce",
@@ -1286,7 +1616,10 @@
     "lettuce"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "beetroot",
@@ -1297,7 +1630,10 @@
     "beet"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "bottle-gourd",
@@ -1308,7 +1644,10 @@
     "calabash"
    ],
    "nutrition_key": "lauki",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "bitter-gourd",
@@ -1319,7 +1658,10 @@
     "bitter gourd"
    ],
    "nutrition_key": "karela",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "pumpkin",
@@ -1330,7 +1672,10 @@
     "winter squash"
    ],
    "nutrition_key": "pumpkin",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "radish",
@@ -1341,7 +1686,10 @@
     "daikon"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "zucchini",
@@ -1351,7 +1699,10 @@
     "zucchini"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "garlic",
@@ -1361,7 +1712,10 @@
     "garlic"
    ],
    "nutrition_key": "garlic",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "ginger",
@@ -1371,7 +1725,10 @@
     "ginger"
    ],
    "nutrition_key": "ginger",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "green-chili",
@@ -1383,7 +1740,10 @@
     "jalapeño"
    ],
    "nutrition_key": "green_chili",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "coriander-leaves",
@@ -1394,7 +1754,25 @@
     "cilantro"
    ],
    "nutrition_key": "coriander_leaves",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
+  },
+  {
+   "id": "salad",
+   "name": "Salad",
+   "category": "Vegetables",
+   "aliases": [
+    "salad",
+    "green salad"
+   ],
+   "nutrition_key": "salad",
+   "nutrition_kind": "dish",
+   "tags": [
+    "healthy",
+    "international-dish"
+   ]
   },
   {
    "id": "lentils",
@@ -1404,7 +1782,10 @@
     "lentil"
    ],
    "nutrition_key": "lentil_raw",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "chickpeas",
@@ -1414,7 +1795,10 @@
     "chickpea"
    ],
    "nutrition_key": "chana_raw",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "kidney-beans",
@@ -1424,7 +1808,10 @@
     "kidney bean"
    ],
    "nutrition_key": "rajma_raw",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "peanuts",
@@ -1434,7 +1821,10 @@
     "peanut"
    ],
    "nutrition_key": "peanut",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "peanut-butter",
@@ -1444,7 +1834,8 @@
     "peanut butter"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "almonds",
@@ -1454,7 +1845,10 @@
     "almond"
    ],
    "nutrition_key": "almond",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "cashews",
@@ -1464,7 +1858,10 @@
     "cashew"
    ],
    "nutrition_key": "cashew",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "walnuts",
@@ -1474,7 +1871,10 @@
     "walnut"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "seeds",
@@ -1487,7 +1887,10 @@
     "sunflower seed"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "sesame",
@@ -1497,7 +1900,10 @@
     "sesame"
    ],
    "nutrition_key": "sesame",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "milk",
@@ -1507,7 +1913,8 @@
     "milk"
    ],
    "nutrition_key": "milk",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cheese",
@@ -1519,7 +1926,8 @@
     "mozzarella"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "butter",
@@ -1529,7 +1937,8 @@
     "butter"
    ],
    "nutrition_key": "butter",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "ghee",
@@ -1540,7 +1949,8 @@
     "clarified butter"
    ],
    "nutrition_key": "ghee",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cooking-oil",
@@ -1553,7 +1963,8 @@
     "oil"
    ],
    "nutrition_key": "oil",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cream",
@@ -1564,7 +1975,8 @@
     "whipped cream"
    ],
    "nutrition_key": "cream",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "ice-cream",
@@ -1576,7 +1988,10 @@
     "kulfi"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "turmeric",
@@ -1586,7 +2001,8 @@
     "turmeric"
    ],
    "nutrition_key": "turmeric",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cumin",
@@ -1596,7 +2012,8 @@
     "cumin"
    ],
    "nutrition_key": "cumin",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "chili-powder",
@@ -1607,7 +2024,8 @@
     "paprika"
    ],
    "nutrition_key": "chili_powder",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cardamom",
@@ -1617,7 +2035,8 @@
     "cardamom"
    ],
    "nutrition_key": "cardamom",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cinnamon",
@@ -1627,7 +2046,8 @@
     "cinnamon"
    ],
    "nutrition_key": "cinnamon",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "cloves",
@@ -1637,7 +2057,8 @@
     "clove"
    ],
    "nutrition_key": "cloves",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "black-pepper",
@@ -1647,7 +2068,8 @@
     "black pepper"
    ],
    "nutrition_key": "black_pepper",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "mustard-seeds",
@@ -1658,7 +2080,8 @@
     "mustard plant"
    ],
    "nutrition_key": "mustard_seed",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "salt",
@@ -1668,7 +2091,8 @@
     "salt"
    ],
    "nutrition_key": "salt",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "sugar",
@@ -1679,7 +2103,8 @@
     "sugar cube"
    ],
    "nutrition_key": "sugar",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "honey",
@@ -1689,7 +2114,8 @@
     "honey"
    ],
    "nutrition_key": "honey",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "flour",
@@ -1700,7 +2126,8 @@
     "whole wheat flour"
    ],
    "nutrition_key": "atta",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "masala",
@@ -1711,7 +2138,8 @@
     "garam masala"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "coffee",
@@ -1724,7 +2152,8 @@
     "latte"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "tea",
@@ -1736,7 +2165,8 @@
     "black tea"
    ],
    "nutrition_key": "tea",
-   "nutrition_kind": "ingredient"
+   "nutrition_kind": "ingredient",
+   "tags": []
   },
   {
    "id": "juice",
@@ -1747,7 +2177,8 @@
     "orange juice"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "smoothie",
@@ -1757,7 +2188,8 @@
     "smoothie"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "soft-drink",
@@ -1769,7 +2201,10 @@
     "soda"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "beer",
@@ -1779,7 +2214,8 @@
     "beer"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "wine",
@@ -1789,7 +2225,8 @@
     "wine"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "coconut-water",
@@ -1799,7 +2236,10 @@
     "coconut water"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "water",
@@ -1811,7 +2251,10 @@
     "bottled water"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "healthy"
+   ]
   },
   {
    "id": "pizza",
@@ -1821,7 +2264,11 @@
     "pizza"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish",
+    "junk"
+   ]
   },
   {
    "id": "burger",
@@ -1833,7 +2280,11 @@
     "cheeseburger"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish",
+    "junk"
+   ]
   },
   {
    "id": "french-fries",
@@ -1843,7 +2294,10 @@
     "french fries"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "chips",
@@ -1855,7 +2309,10 @@
     "namkeen"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "biscuits",
@@ -1867,7 +2324,10 @@
     "cracker"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "chocolate",
@@ -1878,7 +2338,10 @@
     "chocolate bar"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "cake",
@@ -1891,7 +2354,10 @@
     "cupcake"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "doughnut",
@@ -1901,7 +2367,10 @@
     "doughnut"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "junk"
+   ]
   },
   {
    "id": "popcorn",
@@ -1911,7 +2380,8 @@
     "popcorn"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "soup",
@@ -1921,7 +2391,10 @@
     "soup"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": [
+    "international-dish"
+   ]
   },
   {
    "id": "packaged-food",
@@ -1932,7 +2405,8 @@
     "packaged food"
    ],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
   },
   {
    "id": "not-food",
@@ -1940,7 +2414,38 @@
    "category": "Not food",
    "aliases": [],
    "nutrition_key": null,
-   "nutrition_kind": null
+   "nutrition_kind": null,
+   "tags": []
+  },
+  {
+   "id": "live-chicken",
+   "name": "Live chicken or hen",
+   "category": "Not food",
+   "aliases": [
+    "live chicken",
+    "hen",
+    "rooster",
+    "live poultry"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null,
+   "tags": [
+    "live-animal"
+   ]
+  },
+  {
+   "id": "live-fish",
+   "name": "Live fish",
+   "category": "Not food",
+   "aliases": [
+    "live fish",
+    "aquarium fish"
+   ],
+   "nutrition_key": null,
+   "nutrition_kind": null,
+   "tags": [
+    "live-animal"
+   ]
   }
  ]
 }

@@ -3,11 +3,18 @@
     python -m ml.build_dataset plan --min 80000 --max 100000 --per-class 900
     python -m ml.build_dataset plan --rights commercial research-only     # research prototype only
 
-Reads every source index, keeps only sources whose rights you allow, balances classes with a
-per-class cap, and writes:
-  data/datasets/selection.csv     one row per chosen image: source, image ref, classes, split
-  data/datasets/plan.json         totals, per-class counts, classes still short of the minimum
-  docs/dataset-coverage.md        the same as a readable report
+Reads every source index, keeps only sources whose rights you allow, applies the label rules
+in ml/label_rules.py, keeps every evaluation photo out, balances classes with a per-class cap,
+and writes:
+  data/datasets/selection.csv     one row per chosen training image: source, ref, classes, split
+  data/datasets/plan.json         totals, per-class counts, what was set aside and why
+  docs/dataset-coverage.md        the same as a readable report, with the household shot list
+
+Only photos from a training split are chosen. Validation and test photos, the frozen holdout
+(data/datasets/holdout-v1.csv, from ml.unseen_holdout) and any training photo listed as a near
+duplicate of a holdout photo (data/datasets/near-duplicates.csv, from ml.near_duplicates) never
+enter the selection. Live-animal photos teach no food class. Holdout counts per class follow the
+review ledger (data/datasets/holdout-v1-review.csv): pending and excluded photos are not scored.
 
 Images are multi-label: one photo of dal, rice and salad counts for all three classes.
 """
@@ -16,11 +23,16 @@ import argparse
 import csv
 import json
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
+
+from ml import label_rules, unseen_holdout
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/datasets"
+TRAIN_SPLITS = ("train",)
+# A class with fewer holdout photos than this cannot be measured with any confidence.
+MIN_TO_MEASURE = 10
 
 
 def taxonomy():
@@ -31,8 +43,16 @@ def sources():
     return {s["id"]: s for s in json.loads((DATA / "sources.json").read_text())["sources"]}
 
 
-def load_items():
-    """(source, image_ref) -> {"classes": set, "split": str, "weighed": bool, "boxes": bool}"""
+def load_items(stats=None):
+    """(source, image_ref) -> {"classes": set, "split": str, "weighed": bool, "boxes": bool}
+
+    ``stats``, when given, receives what the label rules set aside: live-animal photos
+    (``live_animal_photos``: ref -> classes) and Nutrition5k ingredient labels that are
+    recipe-only or under the visible weight (``dropped_ingredient_labels``: class -> dishes).
+    """
+    stats = {} if stats is None else stats
+    animals = stats.setdefault("live_animal_photos", {})
+    dropped = stats.setdefault("dropped_ingredient_labels", Counter())
     items = defaultdict(
         lambda: {"classes": set(), "split": "", "weighed": False, "boxes": False}
     )
@@ -43,25 +63,36 @@ def load_items():
         if bx.exists():
             with bx.open() as f:
                 boxed = {(r["image_id"], r["class_id"]) for r in csv.DictReader(f)}
+        pairs, splits = defaultdict(set), {}
         with oi.open() as f:
             for r in csv.DictReader(f):
-                it = items[("openimages", r["image_id"])]
-                it["classes"].add(r["class_id"])
-                it["split"] = r["split"]
-                it["boxes"] |= (r["image_id"], r["class_id"]) in boxed
+                pairs[r["image_id"]].add((r["class_id"], r["oi_label"]))
+                splits[r["image_id"]] = r["split"]
+        for image_id, ps in pairs.items():
+            food, live = label_rules.openimages_photo(ps)
+            if live:
+                animals[("openimages", image_id)] = live
+                continue
+            it = items[("openimages", image_id)]
+            it["classes"] |= food
+            it["split"] = splits[image_id]
+            it["boxes"] = any((image_id, c) in boxed for c in food)
     n5k = DATA / "nutrition5k-dishes.csv"
     if n5k.exists():
+        skip = label_rules.recipe_only(label_rules.taxonomy())
         with n5k.open() as f:
             for r in csv.DictReader(f):
                 if not r["rgb_split"]:
                     continue
-                classes = {i["class_id"] for i in json.loads(r["ingredients"]) if i["class_id"]}
+                ingredients = json.loads(r["ingredients"])
+                classes = label_rules.nutrition5k_dish(ingredients, skip)
+                dropped.update({i["class_id"] for i in ingredients if i["class_id"]} - classes)
                 if classes:
                     it = items[("nutrition5k", r["dish_id"])]
                     it["classes"] |= classes
                     it["split"] = r["rgb_split"]
                     it["weighed"] = True
-    for path in DATA.glob("*-index.csv"):
+    for path in sorted(DATA.glob("*-index.csv")):
         source = path.name[: -len("-index.csv")]
         if source in ("openimages-food",):
             continue
@@ -82,14 +113,97 @@ def load_items():
     return items
 
 
+def holdout_counts(path, review=None):
+    """Scored holdout photos per class after review (pending and excluded photos not scored)
+    and every frozen holdout key, scored or not."""
+    path = Path(path)
+    if not path.exists():
+        return Counter(), set()
+    rows = unseen_holdout.read_csv(path)
+    keys = {(r["source"], r["image_ref"]) for r in rows}
+    if review and Path(review).exists():
+        decisions = unseen_holdout.read_csv(review)
+        rows = unseen_holdout.effective_rows(rows, decisions, label_rules.taxonomy())
+    per_class = Counter(
+        c for r in rows if r["review"] != "pending" for c in r["class_ids"].split("|")
+    )
+    return per_class, keys
+
+
+def near_duplicate_runs(path):
+    """Recorded near-duplicate runs (ml.near_duplicates), oldest first."""
+    path = Path(path)
+    return unseen_holdout.read_csv(path) if path.exists() else []
+
+
+def near_duplicate_refs(path):
+    """Training refs that are near duplicates of a holdout photo."""
+    path = Path(path)
+    if not path.exists():
+        return set()
+    with path.open() as f:
+        return {r["other_ref"] for r in csv.DictReader(f) if r["other_set"] == "train"}
+
+
+def training_pool(items, holdout, near, train_splits=TRAIN_SPLITS):
+    """Photos training may use, and counts of those set aside for evaluation.
+
+    A photo is set aside when it is in the frozen holdout, comes from any split other than a
+    training split, or is a near duplicate of a holdout photo. Photos with no split at all
+    (extra indexes) stay eligible.
+    """
+    pool, set_aside = {}, Counter()
+    for key, it in items.items():
+        if key in holdout:
+            set_aside["holdout"] += 1
+        elif it["split"] and it["split"] not in train_splits:
+            set_aside["validation_or_test_split"] += 1
+        elif key[1] in near:
+            set_aside["near_duplicate_of_holdout"] += 1
+        else:
+            pool[key] = it
+    return pool, set_aside
+
+
+def household_gaps(classes, count, held, min_per_class, skip=()):
+    """Food classes that still need rights-cleared household photos, by category.
+
+    Recipe-only classes (cooking oil, spices and staples) are not photo targets and are skipped.
+    """
+    gaps = defaultdict(list)
+    for c in classes:
+        if c["id"] in skip:
+            continue
+        train_short = count.get(c["id"], 0) < min_per_class
+        test_short = held.get(c["id"], 0) < MIN_TO_MEASURE
+        if train_short or test_short:
+            gaps[c["category"]].append(
+                {
+                    "id": c["id"],
+                    "name": c["name"],
+                    "train": count.get(c["id"], 0),
+                    "holdout": held.get(c["id"], 0),
+                    "for": "training and evaluation"
+                    if train_short and test_short
+                    else ("training" if train_short else "evaluation"),
+                }
+            )
+    return dict(gaps)
+
+
 def plan(args):
     reg = sources()
     allowed = {s for s, v in reg.items() if v["rights"] in args.rights}
     allowed |= {p.name[: -len("-index.csv")] for p in DATA.glob("*-index.csv")} & set(
         args.extra_sources or []
     )
-    items = {k: v for k, v in load_items().items() if k[0] in allowed}
-    classes = [c for c in taxonomy() if c["id"] != "not-food"]
+    stats = {}
+    held, holdout = holdout_counts(args.holdout, args.holdout_review)
+    near = near_duplicate_refs(args.near_duplicates)
+    runs = near_duplicate_runs(args.near_runs)
+    loaded = {k: v for k, v in load_items(stats).items() if k[0] in allowed}
+    items, set_aside = training_pool(loaded, holdout, near, args.train_splits)
+    classes = [c for c in taxonomy() if c["category"] != "Not food"]
     by_class = defaultdict(list)
     for key, it in items.items():
         for c in it["classes"]:
@@ -127,9 +241,9 @@ def plan(args):
                     reg.get(src, {}).get("rights", "unknown"),
                 ]
             )
-    per_source = defaultdict(int)
-    for src, _ in chosen:
-        per_source[src] += 1
+    # Largest source first, then by name: never in set order, which changes per process.
+    per_source = Counter(src for src, _ in chosen)
+    per_source = dict(sorted(per_source.items(), key=lambda kv: (-kv[1], kv[0])))
     short = [
         {
             "id": c["id"],
@@ -141,9 +255,19 @@ def plan(args):
         for c in classes
         if count.get(c["id"], 0) < args.min_per_class
     ]
+    live = Counter(
+        "|".join(sorted(v)) for k, v in stats["live_animal_photos"].items() if k[0] in allowed
+    )
     result = {
         "target_images": [args.min, args.max],
         "rights_allowed": sorted(args.rights),
+        "train_splits": list(args.train_splits),
+        "set_aside": dict(sorted(set_aside.items())),
+        "live_animal_photos": dict(sorted(live.items())),
+        "ingredient_labels_dropped": dict(
+            sorted(stats["dropped_ingredient_labels"].items(), key=lambda kv: (-kv[1], kv[0]))
+        ),
+        "min_visible_grams": label_rules.MIN_VISIBLE_GRAMS,
         "selected_images": len(chosen),
         "meets_minimum": len(chosen) >= args.min,
         "weighed_images": sum(items[k]["weighed"] for k in chosen),
@@ -155,6 +279,20 @@ def plan(args):
         "per_class_cap": args.per_class,
         "per_class": {c["id"]: count.get(c["id"], 0) for c in classes},
         "short_classes": sorted(short, key=lambda x: (x["category"], x["have"])),
+        "holdout_per_class": {c["id"]: held.get(c["id"], 0) for c in classes},
+        "near_duplicate_runs": len(runs),
+        "training_photos_checked_for_near_duplicates": max(
+            (int(r["train_photos"]) for r in runs), default=0
+        ),
+        "min_holdout_photos_to_measure": MIN_TO_MEASURE,
+        "recipe_only_classes": sorted(label_rules.recipe_only(label_rules.taxonomy())),
+        "needs_household_photos": household_gaps(
+            classes,
+            count,
+            held,
+            args.min_per_class,
+            label_rules.recipe_only(label_rules.taxonomy()),
+        ),
     }
     (DATA / "plan.json").write_text(json.dumps(result, indent=1) + "\n")
     write_report(result, classes, by_class)
@@ -182,32 +320,87 @@ def write_report(r, classes, by_class):
     cats = defaultdict(list)
     for c in classes:
         cats[c["category"]].append(c)
+    aside = r["set_aside"]
+    live = r["live_animal_photos"]
+    dropped = r["ingredient_labels_dropped"]
     lines = [
         "# Dataset coverage (generated by `python -m ml.build_dataset plan`)",
         "",
         f"Sources allowed: {', '.join(r['rights_allowed'])}. "
-        f"Selected **{r['selected_images']:,}** images "
+        f"Selected **{r['selected_images']:,}** training images "
         f"(target {r['target_images'][0]:,}–{r['target_images'][1]:,}). "
         f"Weighed: {r['weighed_images']:,}. With boxes or masks: {r['images_with_boxes_or_masks']:,}.",
         "",
         "Per source: " + ", ".join(f"{k} {v:,}" for k, v in r["per_source"].items()),
         "",
-        f"{r['classes_at_or_above_minimum']} of {r['classes']} classes have at least "
-        f"{r['min_per_class']} images. The rest need the household photo drive or a licensed source.",
+        f"{r['classes_at_or_above_minimum']} of {r['classes']} food classes have at least "
+        f"{r['min_per_class']} training images. The rest need the household photo drive or a "
+        "licensed source.",
+        "",
+        "## Rules applied",
+        "",
+        f"- Training uses only the {', '.join(r['train_splits'])} split of each source. Set aside: "
+        f"{aside.get('holdout', 0):,} frozen holdout photos (`data/datasets/holdout-v1.csv`), "
+        f"{aside.get('validation_or_test_split', 0):,} other validation and test photos, and "
+        f"{aside.get('near_duplicate_of_holdout', 0):,} near duplicates of holdout photos "
+        "(`data/datasets/near-duplicates.csv`, written by `ml.near_duplicates` once photos are "
+        "downloaded). "
+        + (
+            f"Near-duplicate runs so far compared {r['training_photos_checked_for_near_duplicates']:,}"
+            " selected training photos with the holdout"
+            + (
+                ", so near duplicates across the two sets are not ruled out yet."
+                if r["training_photos_checked_for_near_duplicates"] < r["selected_images"]
+                else "."
+            )
+        )
+        + " See `data/datasets/near-duplicate-runs.csv`.",
+        "- Live animals are not food. Open Images photos whose only food label is Chicken or "
+        "Fish teach no food class: "
+        + ", ".join(f"{k} {v:,}" for k, v in live.items())
+        + ". They become not-food examples only after a person confirms them.",
+        f"- Nutrition5k ingredients become photo labels only at {r['min_visible_grams']:g} g or "
+        "more, and never for cooking oil or spices and staples. Labels dropped (dishes): "
+        + ", ".join(f"{k} {v:,}" for k, v in list(dropped.items())[:8])
+        + ".",
         "",
     ]
+    gaps = r["needs_household_photos"]
+    lines += [
+        "## Still needs rights-cleared household photos",
+        "",
+        f"A class is listed when it has fewer than {r['min_per_class']} training images or "
+        f"fewer than {r['min_holdout_photos_to_measure']} scored holdout photos. Cooking oil and "
+        "spices and staples are recipe facts rather than photo targets, so they are not listed.",
+        "",
+        "| Category | Classes listed | For training | For evaluation | Examples |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for cat, cs in cats.items():
+        listed = gaps.get(cat, [])
+        if not listed:
+            continue
+        train = sum(1 for g in listed if "training" in g["for"])
+        test = sum(1 for g in listed if "evaluation" in g["for"])
+        examples = ", ".join(g["name"] for g in listed[:6])
+        lines.append(f"| {cat} | {len(listed)} of {len(cs)} | {train} | {test} | {examples} |")
+    lines.append("")
     for cat, cs in cats.items():
         lines += [
             f"## {cat}",
             "",
-            "| Class | Selected | Available | Status |",
-            "|---|---:|---:|---|",
+            "| Class | Selected | Available | Holdout | Status |",
+            "|---|---:|---:|---:|---|",
         ]
         for c in cs:
             have = r["per_class"][c["id"]]
+            held = r["holdout_per_class"][c["id"]]
             status = "ok" if have >= r["min_per_class"] else ("none" if not have else "short")
+            if held < r["min_holdout_photos_to_measure"]:
+                status += ", cannot be measured"
             lines.append(
-                f"| {c['name']} | {have:,} | {len(by_class.get(c['id'], [])):,} | {status} |"
+                f"| {c['name']} | {have:,} | {len(by_class.get(c['id'], [])):,} | {held:,} | "
+                f"{status} |"
             )
         lines.append("")
     (ROOT / "docs/dataset-coverage.md").write_text("\n".join(lines))
@@ -231,5 +424,10 @@ if __name__ == "__main__":
         "--extra-sources", nargs="*", help="index names from coco_ingest to include"
     )
     pl.add_argument("--seed", type=int, default=7)
+    pl.add_argument("--train-splits", nargs="+", default=list(TRAIN_SPLITS))
+    pl.add_argument("--holdout", default=str(DATA / "holdout-v1.csv"))
+    pl.add_argument("--near-duplicates", default=str(DATA / "near-duplicates.csv"))
+    pl.add_argument("--holdout-review", default=str(DATA / "holdout-v1-review.csv"))
+    pl.add_argument("--near-runs", default=str(DATA / "near-duplicate-runs.csv"))
     a = p.parse_args()
     plan(a)

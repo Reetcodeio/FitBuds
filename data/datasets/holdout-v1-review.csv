@@ -1,0 +1,62 @@
+image_ref,decision,class_ids,evidence,preliminary,note
+5affd97129e476dd,label,live-chicken,"full-size photo, 2026-12-20",live chick with eggs,newly hatched chick among eggs in an incubator
+424630a25dc4373f,label,not-food,"full-size photo, 2026-12-20",other live bird,live domestic turkeys in a barn; not chickens
+21bc68f567ac688a,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live hen, close-up"
+10937c7dcffbb6be,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live white chicken, close-up"
+223f59e8e40e39f9,exclude,,"full-size photo, 2026-12-20",raw chicken food,"raw plucked whole chickens in a crate: edible raw stock, not a portion the app logs"
+01463f5494340d3d,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live rooster on a pavement
+e5c370a26bd582d0,exclude,,"full-size photo, 2026-12-20; Open Images test metadata (looked up 2026-12-21): title 'Turkey', source https://www.flickr.com/photos/gavinmusic/5209786530 (Flickr page now needs a sign-in)",cooked chicken food,"whole roast stuffed bird on a platter; source title names a turkey, and there is no turkey class"
+c966cb21efa54558,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live rooster in a stubble field
+891f2cef05da50f6,exclude,,"full-size photo, 2026-12-20; Open Images test metadata (looked up 2026-12-21): title 'Thanksgiving Turkey', source https://www.flickr.com/photos/barelyfitz/1476560/ (same photo and title on Flickr)",cooked chicken food,"whole roast bird with a wire leg clamp on a board; source title names a turkey, and there is no turkey class"
+9f14bda053a11f7e,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live rooster, head close-up"
+11f73ded58b9fb69,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live broiler chickens in crates on a truck
+039dfd67a8e053b8,label,not-food,"full-size photo, 2026-12-20",unrelated image,two camels at a hay feeder; small chickens behind them
+d2dd123c9c193f9b,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live rooster, close-up"
+a75edc99062d2500,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live brown hens
+ea14fe9f9a586288,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live brown hens in grass
+73255feb9bba4e3c,exclude,,"full-size photo, 2026-12-20",raw chicken food,"raw plucked whole birds in a market tub: edible raw stock, not a portion the app logs"
+3d9a01738500589d,exclude,,"full-size photo, 2026-12-20; Open Images test metadata (looked up 2026-12-21): title 'Roasted pastured turkey', source https://www.flickr.com/photos/nourishingcook/8210351914 (same photo and title on Flickr)",cooked chicken food,"whole roast bird in a foil pan with a probe; source title names a turkey, and there is no turkey class"
+6eb70509fcd7d06b,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live bantam hen in a garden; one egg, not a meal"
+d00847efb6c628bb,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live rooster and hen
+f1c2c28fa05387f6,label,not-food,"full-size photo, 2026-12-20",live chicken/hen,wild junglefowl-type hen in forest litter; not a domestic chicken
+57a5b6049d288489,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live rooster
+a7f3a9c71758110c,label,not-food,"full-size photo, 2026-12-20",other live bird,live domestic turkey
+fc77ba1448296df1,label,not-food,"full-size photo, 2026-12-20",other live bird,two live turkeys
+6958080342d89c4e,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live hens in a yard
+51985325c9befe7d,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live chicken, head close-up"
+4b78d2751d9df125,label,not-food,"full-size photo, 2026-12-20",other live bird,"common pheasant, not a chicken"
+85009ea950741537,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live rooster, head close-up"
+2adf377ee3579a3c,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,"live chicken, head close-up"
+1245d58837d6af78,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,two live hens on gravel
+d7b14e9a5f9f3439,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,two live hens on a lawn
+919e127d168b61ca,label,live-chicken,"full-size photo, 2026-12-20",live chicken/hen,live rooster in a field
+0f566536dac11fd0,label,live-fish,"full-size photo, 2026-12-20",live fish,"single fish in water, close-up"
+71b4ce4aac027b4e,label,live-fish,"full-size photo, 2026-12-20",live fish,carp at the water surface
+cd9aab84323871c3,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"pile of raw whole small fish: edible raw stock, not a portion the app logs"
+c1802cf2990ed998,label,live-fish,"full-size photo, 2026-12-20",live fish,school of fish underwater
+cb3d1a95876cc800,label,fish,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"two saury cooking on a charcoal grill, sauces beside"
+9f30b16c0db99236,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"supermarket counter of packaged raw fish: edible raw stock, not a portion the app logs"
+c26d2d8e55266c82,label,live-fish,"full-size photo, 2026-12-20",live fish,fish in an aquarium
+c375cf23692a3873,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,angler holding a just-caught striped bass: neither a live fish in water nor food
+ecf9cb878f4707b4,label,live-fish,"full-size photo, 2026-12-20",other aquatic scene/animal,reef aquarium; small spotted fish behind coral
+e1be337cbe35181f,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,anglers holding a caught marlin on a boat: neither a live fish in water nor food
+65755d157c8e5ec7,label,live-fish,"full-size photo, 2026-12-20",live fish,goldfish in an aquarium
+6fb79eded345e519,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,caught trout on a landing net: neither a live fish in water nor food
+5336c730d65ddd81,label,live-fish,"full-size photo, 2026-12-20",live fish,reef fish underwater
+d1c7bd7a88f1f4c5,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"raw parrotfish and bream laid out on a mat: edible raw stock, not a portion the app logs"
+055ef13dfb952104,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,angler holding a rainbow trout over a river: neither a live fish in water nor food
+a7512da29355623e,label,live-fish,"full-size photo, 2026-12-20",live fish,snorkeler in a school of fish
+8159775639c5d082,label,not-food,"full-size photo, 2026-12-20",live fish,chambered nautilus in an aquarium; not a fish
+81a3738443c4e3b5,label,not-food,"full-size photo, 2026-12-20",other aquatic scene/animal,whale's back at the sea surface; not a fish
+1ce92922a28421f9,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,dead pike with a tag on paving: neither a live fish in water nor food
+7baee4dd00237fc7,label,not-food,"full-size photo, 2026-12-20",live fish,live sea snail in an aquarium; not a fish
+37bf431337662a49,label,live-fish,"full-size photo, 2026-12-20",live fish,lionfish in an aquarium
+cb8b0e0edce5275b,label,fish,"full-size photo, 2026-12-20",prepared fish food,split smoked or grilled fish on a lined tray
+874ab3e39d634607,label,live-fish,"full-size photo, 2026-12-20",live fish,two stingrays over sand (rays are fish)
+d3b2c841092219d0,label,live-fish,"full-size photo, 2026-12-20",live fish,visitor at an aquarium window full of fish
+23a1c21cb71ef792,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"pile of dried whole fish: edible stock, not a portion the app logs"
+c2f65543c4d74555,label,live-fish,"full-size photo, 2026-12-20",live fish,school of fish underwater
+a4ff15e310be67a8,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,"three raw whole saury in a basket, no cooking shown: edible raw stock, not a portion the app logs"
+3a959dcaa12481df,exclude,,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,specimen photo of a dead fish on a plain background
+98ee1e77483b132b,label,fish,"full-size photo, 2026-12-20",raw/caught fish; food status needs review,raw salmon cut into cubes for a meal
+a7fff58e05803d55,label,live-fish,"full-size photo, 2026-12-20",live fish,koi in a pond
