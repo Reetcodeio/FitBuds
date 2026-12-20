@@ -14,7 +14,7 @@ import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 
@@ -396,6 +396,15 @@ def health():
         "auth": "local development" if store.LOCAL else "Supabase",
         "mode": store.MODE,
     }
+
+
+# A plain probe for load balancers and uptime monitors, some of which send HEAD. It is left out
+# of /docs because one route with two methods gives both the same OpenAPI operation ID.
+@app.api_route("/health-check", methods=["GET", "HEAD"], include_in_schema=False)
+def health_check(request: Request):
+    response = JSONResponse({"ok": True})
+    # HEAD gets the status and headers GET would get, and no body.
+    return Response(headers=response.headers) if request.method == "HEAD" else response
 
 
 @app.post("/v1/dev/session")
