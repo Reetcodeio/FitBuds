@@ -21,6 +21,7 @@ import {
   shift,
 } from "./src/client";
 import { canRememberDiary, closeDiarySession, isDiaryRemembered, openDiarySession, rememberDiary } from "./src/diarySession";
+import { loadToday, restLoader, type SavedMeal } from "./src/startup";
 import { Library } from "./src/tracker/Library";
 import {
   Banner,
@@ -161,7 +162,8 @@ function Tracker() {
     [d, setDay] = useState<DayData>(EMPTY_DAY),
     [ideas, setIdeas] = useState<any>(null),
     [limit, minutes] = useState("60"),
-    [saved, setSaved] = useState<any[]>([]),
+    // null until loaded: saved meals arrive after Today.
+    [saved, setSaved] = useState<SavedMeal[] | null>(null),
     [mine, setMine] = useState<Food[] | null>(null),
     [week, setWeek] = useState<any[] | null>(null),
     [weights, setWeights] = useState<any[]>([]),
@@ -219,26 +221,29 @@ function Tracker() {
     setDay(v);
     setDate(on);
   }, []);
-  const refresh = useCallback(async (on: string) => {
-    const n = ++seq.current;
-    const [pr, fs, m, wl, v] = await Promise.all([
-      api<Profile>("/profile"),
-      api<Food[]>("/foods/search"),
-      api("/saved-meals"),
-      api("/weights"),
-      api<DayData>("/diary?date=" + on),
-    ]);
-    if (n === seq.current) {
-      setDay(v);
-      setDate(on);
-    }
-    profile(pr);
-    allergies(pr.allergies.join(", "));
-    setFoods(fs);
-    setSaved(m);
-    setWeights(wl);
-    return pr;
-  }, []);
+  // Saved meals and the food list load after Today's data (see src/startup.ts).
+  const [rest] = useState(() =>
+    restLoader(api, (r) => {
+      if (r.saved) setSaved(r.saved);
+      if (r.foods) setFoods(r.foods);
+    }),
+  );
+  const refresh = useCallback(
+    async (on: string, andRest = true) => {
+      const n = ++seq.current;
+      const [pr, v, wl] = await loadToday<Profile, DayData, any[]>(api, on);
+      if (n === seq.current) {
+        setDay(v);
+        setDate(on);
+      }
+      profile(pr);
+      allergies(pr.allergies.join(", "));
+      setWeights(wl);
+      if (andRest) rest.reload().catch((e) => error(e.message));
+      return pr;
+    },
+    [rest],
+  );
   const boot = useCallback(async () => {
     if (opening.current) return;
     opening.current = true;
@@ -249,7 +254,8 @@ function Tracker() {
         screenSet("setup");
         return;
       }
-      const pr = await refresh(day());
+      // Today's data only. Saved meals and the food list follow once Today is on screen.
+      const pr = await refresh(day(), false);
       setRemembered(isDiaryRemembered());
       if (pr.onboarded) {
         setFirstGuide(false);
@@ -261,6 +267,8 @@ function Tracker() {
         setFirstGuide(visit.show_guide);
         screenSet(visit.show_guide ? "Guide" : "Today");
       }
+      // Not awaited. If it fails, the screens that list saved meals ask again and say so.
+      rest.ensure().catch(() => undefined);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         await closeDiarySession();
@@ -273,7 +281,7 @@ function Tracker() {
     } finally {
       opening.current = false;
     }
-  }, [refresh]);
+  }, [refresh, rest]);
   useEffect(() => {
     boot();
   }, [boot]);
@@ -323,6 +331,11 @@ function Tracker() {
       live = false;
     };
   }, [screen, limit, d.entries.length]);
+  // These screens list saved meals: join the load still running, or ask again if it failed.
+  useEffect(() => {
+    if (p && saved === null && (screen === "More" || screen === "Meals"))
+      rest.ensure().catch((e) => error(e.message));
+  }, [p, saved, screen, rest]);
   /* Go to a screen with fresh data for a day, then say what happened. */
   const show = async (s: string, on: string, msg = "") => {
     nav(s);
@@ -345,7 +358,8 @@ function Tracker() {
     setFoods([]);
     setDay(EMPTY_DAY);
     setDate(day());
-    setSaved([]);
+    rest.cancel();
+    setSaved(null);
     setWeek(null);
     setWeights([]);
     setIdeas(null);
@@ -820,6 +834,7 @@ function Tracker() {
         date={date}
         allFoods={foods}
         savedMeals={saved}
+        loadSavedMeals={rest.ensure}
         onLogSaved={(id, m) => run(() => logSaved(id, m))}
         onDone={(s) => run(() => show("Diary", date, s))}
         onImmersive={setImmersive}
@@ -961,7 +976,7 @@ function Tracker() {
         <Section header="My lists">
           <Row title="Food library" subtitle="Browse foods by USDA food group" onPress={() => nav("Library")} />
           <Row title="My foods" onPress={() => nav("MyFoods")} />
-          <Row title="Saved meals" value={String(saved.length)} onPress={() => nav("Meals")} />
+          <Row title="Saved meals" value={saved ? String(saved.length) : undefined} onPress={() => nav("Meals")} />
         </Section>
         <Section header="Goals">
           <Row
@@ -1135,7 +1150,9 @@ function Tracker() {
     body = (
       <Screen title="Saved meals" back={{ label: "More", onPress: () => nav("More") }}>
         {alerts}
-        {!saved.length ? (
+        {!saved ? (
+          <Working text="Loading saved meals…" />
+        ) : !saved.length ? (
           <Empty
             title="No saved meals yet"
             text="In the Diary, tap More next to a meal and choose Save as a meal."

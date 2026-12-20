@@ -132,6 +132,7 @@ export function Logger({
   date,
   allFoods,
   savedMeals,
+  loadSavedMeals,
   onLogSaved,
   onImmersive,
 }: {
@@ -143,7 +144,10 @@ export function Logger({
   meal?: string;
   date: string;
   allFoods: Food[];
-  savedMeals: { id: string; name: string }[];
+  // null until loaded: saved meals arrive after Today.
+  savedMeals: { id: string; name: string }[] | null;
+  // Joins the load already running, or asks again if it failed.
+  loadSavedMeals?: () => Promise<void>;
   onLogSaved: (id: string, meal: string) => void;
   onImmersive?: (on: boolean) => void;
 }) {
@@ -287,6 +291,11 @@ export function Logger({
   );
   const get = (key: string) =>
     allFoods.find((v) => v.id === key) || publicItems().find((v) => v.id === key);
+  // The offline fallback uses the newest list, but a list that arrives later doesn't search again.
+  const offlineFoods = useRef(allFoods);
+  useEffect(() => {
+    offlineFoods.current = allFoods;
+  }, [allFoods]);
   useEffect(() => {
     if (stage !== "search" || tab !== "All") return;
     let active = true;
@@ -306,7 +315,7 @@ export function Logger({
         if (active) {
           setOffline(true);
           found(
-            (sb ? allFoods : (publicItems() as unknown as Food[])).filter(
+            (sb ? offlineFoods.current : (publicItems() as unknown as Food[])).filter(
               (v) =>
                 (!group || v.group === group) &&
                 [v.name, v.hindi, ...(v.aliases || [])]
@@ -324,7 +333,15 @@ export function Logger({
       active = false;
       clearTimeout(timer);
     };
-  }, [q, group, stage, tab, publicItems, allFoods]);
+  }, [q, group, stage, tab, publicItems]);
+  useEffect(() => {
+    if (stage !== "search" || tab !== "My meals" || savedMeals || !loadSavedMeals) return;
+    let active = true;
+    loadSavedMeals().catch((e) => active && error(e.message));
+    return () => {
+      active = false;
+    };
+  }, [stage, tab, savedMeals, loadSavedMeals]);
   useEffect(() => {
     if (stage !== "search" || tab !== "My foods" || mine) return;
     let active = true;
@@ -725,7 +742,9 @@ export function Logger({
           onChange={setTab}
         />
         {tab === "My meals" ? (
-          savedMeals.length ? (
+          !savedMeals ? (
+            <Working text="Loading your meals…" />
+          ) : savedMeals.length ? (
             <Section footer="Save a meal from the Diary: tap More next to Breakfast, Lunch, Dinner or Snacks.">
               {savedMeals.map((m) => (
                 <Row
