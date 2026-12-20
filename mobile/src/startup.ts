@@ -9,9 +9,28 @@ type Get = <T>(path: string) => Promise<T>;
 export type SavedMeal = { id: string; name: string };
 export type Rest = { saved?: SavedMeal[]; foods?: Food[] };
 
-/* The profile (goals and settings), the day's diary and the weight log: all that Today shows. */
-export function loadToday<P, D, W>(get: Get, on: string) {
-  return Promise.all([get<P>("/profile"), get<D>("/diary?date=" + on), get<W>("/weights")]);
+// APIs from before /today answer it with 404. They get the three separate requests from then on.
+const separate = new WeakSet<Get>();
+
+/* The profile (goals and settings), the day's diary and the weight log: all that Today shows.
+   Asked for in one request, since each request pays for a sign-in check, a database connection
+   and the account's lock before its own work. */
+export async function loadToday<P, D, W>(get: Get, on: string): Promise<[P, D, W]> {
+  if (!separate.has(get)) {
+    try {
+      const today = await get<{ profile: P; diary: D; weights: W }>("/today?date=" + on);
+      return [today.profile, today.diary, today.weights];
+    } catch (e) {
+      if ((e as { status?: number }).status !== 404) throw e;
+      separate.add(get);
+    }
+  }
+  const [profile, diary, weights] = await Promise.all([
+    get<P>("/profile"),
+    get<D>("/diary?date=" + on),
+    get<W>("/weights"),
+  ]);
+  return [profile as P, diary as D, weights as W];
 }
 
 /* Saved meals and the food list, which only Add food and More use.

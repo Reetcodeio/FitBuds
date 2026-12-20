@@ -22,19 +22,41 @@ function loader() {
 const MEAL = { id: "m1", name: "Dal and rice" };
 const DAL = { id: "dal", name: "Dal" } as never;
 
-test("Today asks only for the profile, the day's diary and the weight log", async () => {
+const WEIGHT = { date: "2026-12-20", weight_kg: 80 };
+const failure = (status: number) => Object.assign(new Error("HTTP " + status), { status });
+const settled = () => new Promise((done) => setImmediate(done));
+
+test("Today is one request: the profile, the day's diary and the weight log", async () => {
   const api = fakeApi();
   const today = loadToday(api.get, "2026-12-20");
-  assert.deepEqual(api.paths(), ["/profile", "/diary?date=2026-12-20", "/weights"]);
-  api.calls[0].answer({ onboarded: true });
-  api.calls[1].answer({ entries: [] });
-  api.calls[2].answer([{ date: "2026-12-20", weight_kg: 80 }]);
-  assert.deepEqual(await today, [
-    { onboarded: true },
-    { entries: [] },
-    [{ date: "2026-12-20", weight_kg: 80 }],
-  ]);
-  assert.equal(api.calls.length, 3, "saved meals and the food list don't hold Today up");
+  assert.deepEqual(api.paths(), ["/today?date=2026-12-20"]);
+  api.calls[0].answer({ profile: { onboarded: true }, diary: { entries: [] }, weights: [WEIGHT] });
+  assert.deepEqual(await today, [{ onboarded: true }, { entries: [] }, [WEIGHT]]);
+  assert.equal(api.calls.length, 1, "saved meals and the food list don't hold Today up");
+});
+
+test("an API without /today gets the three requests, and isn't asked for /today again", async () => {
+  const api = fakeApi();
+  const first = loadToday(api.get, "2026-12-20");
+  api.calls[0].fail(failure(404));
+  await settled();
+  assert.deepEqual(api.paths(), ["/today?date=2026-12-20", "/profile", "/diary?date=2026-12-20", "/weights"]);
+  api.calls[1].answer({ onboarded: true });
+  api.calls[2].answer({ entries: [] });
+  api.calls[3].answer([WEIGHT]);
+  assert.deepEqual(await first, [{ onboarded: true }, { entries: [] }, [WEIGHT]]);
+  void loadToday(api.get, "2026-12-21");
+  assert.deepEqual(api.paths().slice(4), ["/profile", "/diary?date=2026-12-21", "/weights"]);
+});
+
+test("other failures stay failures, so sign-in and error screens work as before", async () => {
+  for (const status of [401, 410, 503]) {
+    const api = fakeApi();
+    const today = loadToday(api.get, "2026-12-20");
+    api.calls[0].fail(failure(status));
+    await assert.rejects(today, { status });
+    assert.equal(api.calls.length, 1, `no second try after ${status}`);
+  }
 });
 
 test("a load already running is joined, not asked for again", async () => {

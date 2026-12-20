@@ -646,6 +646,14 @@ def weights(ctx: Ctx):
     )
 
 
+# Everything Today shows, in one request: what /v1/profile, /v1/diary and /v1/weights return.
+# Each request pays for a sign-in check, a database connection and the account lock, and an
+# account's requests run one at a time, so the app asks once instead of three times.
+@app.get("/v1/today")
+def today_screen(ctx: Ctx, date: Day = Query(ge=FIRST_DAY, le=LAST_DAY)):
+    return {"profile": profile(ctx), "diary": diary(ctx, date), "weights": weights(ctx)}
+
+
 class MealSave(Input):
     id: UUID
     name: str = Field(min_length=1, max_length=60)
