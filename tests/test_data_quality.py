@@ -229,9 +229,7 @@ def test_holdout_checks_catch_leaks_training_splits_and_near_duplicates():
         {"source": "openimages", "image_ref": "a1"},
         {"source": "openimages", "image_ref": "t9"},
     ]
-    near = [
-        {"holdout_ref": "a1", "other_ref": "t9", "other_set": "train", "verdict": "confirmed"}
-    ]
+    near = [{"holdout_ref": "a1", "other_ref": "t9", "other_set": "train", "review": "same"}]
     found = unseen_holdout.problems(frozen, frozen, selection, near)
     assert len(found) == 3
     assert any("selection.csv" in f for f in found)
@@ -409,39 +407,127 @@ def held_row(ref, classes="pizza", grams="100.0"):
     }
 
 
-def test_coverage_is_complete_only_when_every_photo_is_hashed_and_no_pair_waits():
-    held = [held_row("h1"), held_row("h2", "pasta")]
-    chosen = [{"source": "openimages", "image_ref": "t1"}]
-    hashes = [
-        {"source": s, "image_ref": r, "dhash": "0" * 16}
-        for s, r in (("nutrition5k", "h1"), ("nutrition5k", "h2"), ("openimages", "t1"))
+def record(source, ref, bits=0, md5="a" * 32, md5_from="host"):
+    return {
+        "source": source,
+        "image_ref": ref,
+        "bytes": "10",
+        "md5": md5,
+        "md5_from": md5_from,
+        "sha256": "b" * 64,
+        "dhash": f"{bits:016x}",
+    }
+
+
+def by_key(*records):
+    return {(r["source"], r["image_ref"]): r for r in records}
+
+
+@pytest.fixture
+def small_check(monkeypatch):
+    """near_coverage over two holdout photos and two training photos, approved as a list."""
+    held = [dict(held_row("h1"), split="test"), dict(held_row("h2", "pasta"), split="cafe2")]
+    chosen = [{"source": "openimages", "image_ref": r} for r in ("t1", "t2")]
+    approved = unseen_holdout.plan_digest(held, [("openimages", "t1"), ("openimages", "t2")])
+    monkeypatch.setattr(unseen_holdout, "PLAN_SHA256", approved)
+    monkeypatch.setattr(unseen_holdout, "PLAN_PHOTOS", 4)
+    full = by_key(
+        record("nutrition5k", "h1"),
+        record("nutrition5k", "h2"),
+        record("openimages", "t1"),
+        record("openimages", "t2", md5_from="file"),
+    )
+
+    def run(records=full, pairs=(), selection=chosen, **kw):
+        lines, complete = unseen_holdout.near_coverage(records, pairs, held, selection, **kw)
+        assert lines[-1].endswith("check: complete") == complete
+        return lines, complete
+
+    run.full, run.chosen = full, chosen
+    return run
+
+
+def test_coverage_needs_a_record_of_every_photo_on_the_approved_list(small_check):
+    lines, complete = small_check()
+    assert complete and "4 of 4 photos accounted for" in lines[2]
+    assert "3 match their host's MD5, 1 have no published MD5" in lines[2]
+    for key in small_check.full:
+        rest = {k: r for k, r in small_check.full.items() if k != key}
+        lines, complete = small_check(rest)
+        assert not complete and "NOT complete; 1 photos not processed" in lines[-1]
+    # The right number of records is not enough: they must be of these photos.
+    other = {k: r for k, r in small_check.full.items() if k[1] != "t2"}
+    other |= by_key(record("openimages", "t9"))
+    assert not small_check(other)[1]
+    # A shorter selection cannot make an unfinished check look finished.
+    rest = {k: r for k, r in small_check.full.items() if k[1] != "t2"}
+    lines, complete = small_check(rest, selection=small_check.chosen[:1])
+    assert not complete and "not the approved list" in lines[-1]
+    # A copy that plan dropped still counts by its record; a lost photo by its entry.
+    assert small_check(selection=small_check.chosen[:1])[1]
+    gone = {("openimages", "t2")}
+    lines, complete = small_check(rest, selection=small_check.chosen[:1], lost=gone)
+    assert complete and "1 of them lost by their host" in lines[2]
+    assert not small_check(rest, lost=gone)[1]  # still selected: plan has not run
+
+
+def test_coverage_is_not_complete_with_a_wrong_checksum_or_another_problem(small_check):
+    listed = {"h1": {"md5": "a" * 32}, "h2": {"md5": "a" * 32}}
+    assert small_check(listed=listed)[1]
+    lines, complete = small_check(listed=listed | {"h2": {"md5": "c" * 32}})
+    assert not complete and "1 records differ from the bucket's MD5, e.g. h2" in lines[-1]
+    lines, complete = small_check(blocked=True)
+    assert not complete and "the problems above" in lines[-1]
+
+
+def test_only_a_final_answer_from_the_host_counts_as_lost():
+    found = [
+        {"source": "openimages", "image_ref": s or "blank", "status": s}
+        for s in ("404", "410", "undecodable", "403", "503", "")
     ]
+    lost = {ref for _, ref in unseen_holdout.lost_photos(found)}
+    assert lost == {"404", "410", "undecodable"}
 
-    def coverage(hash_rows, pairs=()):
-        return unseen_holdout.near_coverage(hash_rows, pairs, held, chosen)
 
-    assert coverage(hashes)[1] and coverage(hashes)[0][-1].endswith("check: complete")
-    for i in range(3):
-        lines, complete = coverage(hashes[:i] + hashes[i + 1 :])
-        assert not complete and "NOT complete; 1 photos not hashed" in lines[-1]
-    # The right number of hashes is not enough: they must be of these photos.
-    other = [*hashes[:2], {"source": "openimages", "image_ref": "t9", "dhash": "0" * 16}]
-    assert not coverage(other)[1]
-    assert not coverage(hashes, [pair("h1", "t1", verdict="look")])[1]
-    assert coverage(hashes, [pair("h1", "t1", verdict="look", review="different")])[1]
+def test_every_pair_that_could_change_something_waits_for_a_person(small_check):
+    label = photo_pairs.labels([held_row("h1"), held_row("h3")])
+    for verdict in ("confirmed", "look"):
+        for which, other in (("train", "t1"), ("holdout", "h3")):
+            assert photo_pairs.needs_look(pair("h1", other, which, verdict), label)
+        lines, complete = small_check(pairs=[pair("h1", "t1", verdict=verdict)])
+        assert not complete and "1 pairs waiting for a review" in lines[-1]
+        for answer in ("same", "different"):
+            reviewed = pair("h1", "t1", verdict=verdict, review=answer)
+            assert small_check(pairs=[reviewed])[1]
     # Two holdout plates with different labels are both scored whatever they look like.
-    assert coverage(hashes, [pair("h1", "h2", "holdout", "look")])[1]
+    assert small_check(pairs=[pair("h1", "h2", "holdout", "look")])[1]
 
 
-def test_a_review_overrides_the_hash_and_only_real_copies_leave_training():
+def test_records_cut_short_or_malformed_do_not_count(tmp_path):
+    path = tmp_path / "records.csv"
+    good = [record("openimages", f"t{i}", i) for i in range(3)]
+    photo_pairs.write_csv(path, photo_pairs.RECORD_FIELDS, good)
+    assert photo_pairs.read_records(path) == by_key(*good)
+    whole = path.read_bytes()
+    for cut in range(3, len(whole.splitlines()[-1]) + 2):  # a crash can stop anywhere
+        path.write_bytes(whole[:-cut])
+        assert photo_pairs.read_records(path) == by_key(*good[:2]), cut
+    for bad in ({"md5": "A" * 32}, {"sha256": ""}, {"bytes": "x"}, {"md5_from": "me"}):
+        photo_pairs.write_csv(path, photo_pairs.RECORD_FIELDS, [good[0] | bad])
+        assert photo_pairs.read_records(path) == {}
+    path.write_text("source,image_ref,dhash\nopenimages,t1,0000000000000000\n")
+    assert photo_pairs.read_records(path) == {}
+
+
+def test_only_a_person_can_call_a_pair_a_copy():
     pairs = [
-        pair("h1", "copy"),
+        pair("h1", "hash-says-so"),
         pair("h1", "not-a-copy", review="different"),
         pair("h1", "unsure", verdict="look"),
         pair("h1", "seen-same", verdict="look", review="same"),
-        pair("h1", "h2", "holdout"),
+        pair("h1", "h2", "holdout", review="same"),
     ]
-    assert photo_pairs.training_copies(pairs) == {"copy", "seen-same"}
+    assert photo_pairs.training_copies(pairs) == {"seen-same"}
     with pytest.raises(ValueError):
         photo_pairs.is_copy(pair("h1", "t", review="maybe"))
 
@@ -451,41 +537,108 @@ def test_repeats_inside_the_holdout_need_the_same_labels():
         [held_row("a"), held_row("b"), held_row("c", grams="140.0"), held_row("d")]
     )
     pairs = [
-        pair("a", "b", "holdout"),
-        pair("a", "c", "holdout"),  # the same plate, weighed again with more food
-        pair("b", "d", "holdout"),  # b is already left out, so d still counts
+        pair("a", "b", "holdout", review="same"),
+        pair("a", "c", "holdout", review="same"),  # one plate, weighed again with more food
+        pair("b", "d", "holdout", review="same"),  # b is already out, so d still counts
+        pair("a", "d", "holdout"),  # nobody has looked yet
     ]
     assert photo_pairs.repeats(pairs, label) == {"b"}
 
 
 def test_pairs_file_must_agree_with_the_hashes():
-    held = [held_row("h1")]
-    hashes = [
-        {"source": "nutrition5k", "image_ref": "h1", "dhash": f"{0:016x}"},
-        {"source": "openimages", "image_ref": "t1", "dhash": f"{7:016x}"},
-        {"source": "openimages", "image_ref": "t2", "dhash": f"{2**40 - 1:016x}"},
-    ]
+    def problems(*pairs):
+        return unseen_holdout.pair_problems(pairs, records, [held_row("h1")])
+
+    records = by_key(
+        record("nutrition5k", "h1", 0),
+        record("openimages", "t1", 7),
+        record("openimages", "t2", 2**40 - 1),
+    )
     good = pair("h1", "t1", distance="3")
-    assert unseen_holdout.pair_problems([good], hashes, held) == []
-    assert "1 pairs missing" in unseen_holdout.pair_problems([], hashes, held)[0]
-    extra = [good, pair("h1", "t2", distance="5")]
-    assert "1 extra" in unseen_holdout.pair_problems(extra, hashes, held)[0]
-    assert (
-        "disagrees" in unseen_holdout.pair_problems([dict(good, distance="2")], hashes, held)[0]
+    assert problems(good) == []
+    assert "1 pairs missing" in problems()[0]
+    assert "1 extra" in problems(good, pair("h1", "t2", distance="5"))[0]
+    assert "disagrees" in problems(dict(good, distance="2"))[0]
+    assert unseen_holdout.bad_reviews([good, dict(good, review="same")]) == []
+    assert "review must" in unseen_holdout.bad_reviews([dict(good, review="x")])[0]
+
+
+def test_the_approved_list_is_still_the_one_being_compared():
+    sha = "370d9170867a8960c71f45893ac11033b0996c4753de466788de062faf5050a5"
+    assert hashlib.sha256((DATA / "holdout-v2.csv").read_bytes()).hexdigest() == sha
+    # After the check, copies leave the selection and lost photos are listed; nothing else may.
+    held = unseen_holdout.holdout_keys()
+    training = {(r["source"], r["image_ref"]) for r in rows(DATA / "selection.csv")}
+    training |= set(photo_pairs.read_records(unseen_holdout.NEAR_RECORDS))
+    training |= unseen_holdout.lost_photos(photo_pairs.read_csv(unseen_holdout.UNAVAILABLE))
+    assert len(held | training) == unseen_holdout.PLAN_PHOTOS
+    digest = unseen_holdout.plan_digest(rows(unseen_holdout.HOLDOUT), training - held)
+    assert digest == unseen_holdout.PLAN_SHA256
+
+
+def test_check_says_complete_only_for_the_whole_real_list(tmp_path, photos, capsys):
+    """The command itself, on the approved list with made-up hashes."""
+    rng = random.Random(11)
+    held = unseen_holdout.holdout_keys()
+    selection = rows(DATA / "selection.csv")
+    names = {"selection": "s.csv", "near-duplicates": "p.csv", "near-records": "r.csv"}
+    args = [x for k, v in names.items() for x in (f"--{k}", str(tmp_path / v))]
+    # Copies and lost photos already taken out of the selection still count.
+    done = set(photo_pairs.read_records(unseen_holdout.NEAR_RECORDS))
+    out = done - held - {(r["source"], r["image_ref"]) for r in selection}
+    keys = [*sorted(held), *sorted(out)] + [(r["source"], r["image_ref"]) for r in selection]
+    records = [
+        record(
+            source,
+            ref,
+            rng.getrandbits(64),
+            photos[ref]["md5"] if source == "nutrition5k" else "a" * 32,
+        )
+        for source, ref in keys
+    ]
+    twin = dict(records[-1], dhash=records[0]["dhash"])
+    twins = dict(
+        pair(records[0]["image_ref"], twin["image_ref"], distance="0"),
+        other_source=twin["source"],
     )
-    assert (
-        "review must" in unseen_holdout.pair_problems([dict(good, review="x")], hashes, held)[0]
-    )
+
+    def check(chosen, found, pairs=()):
+        photo_pairs.write_csv(tmp_path / "s.csv", list(selection[0]), chosen)
+        photo_pairs.write_csv(tmp_path / "r.csv", photo_pairs.RECORD_FIELDS, found)
+        photo_pairs.write_csv(tmp_path / "p.csv", photo_pairs.PAIR_FIELDS, pairs)
+        code = unseen_holdout.main(["check", *args])
+        out = capsys.readouterr().out
+        last = out.splitlines()[-1]
+        assert (code == 0) == ("check: complete" in out), out
+        return code, last
+
+    assert check(selection, records)[0] == 0
+    code, last = check(selection, records[:-1])
+    assert code == 2 and "1 photos not processed" in last
+    code, last = check(selection[:-1], records[:-1])
+    assert code == 2 and "not the approved list" in last
+    with_twin = [*records[:-1], twin]
+    # A pair the hashes show must be in the file. While photos are still to come it is not a
+    # problem yet, only unfinished.
+    code, last = check(selection, with_twin)
+    assert code == 1 and "the problems above" in last
+    code, last = check(selection, [*with_twin[:5], *with_twin[6:]])
+    assert code == 2 and last.endswith("NOT complete; 1 photos not processed")
+    assert check(selection, with_twin, [dict(twins, review="yes")])[0] == 1
+    code, last = check(selection, with_twin, [twins])
+    assert code == 2 and "1 pairs waiting for a review" in last
+    code, last = check(selection, with_twin, [dict(twins, review="same")])
+    assert code == 1 and "the problems above" in last  # a copy is still in training
+    assert check(selection[:-1], with_twin, [dict(twins, review="same")])[0] == 0
+    assert check(selection, with_twin, [dict(twins, review="different")])[0] == 0
 
 
 def test_reports_agree_on_near_duplicate_coverage():
     plan = json.loads((DATA / "plan.json").read_text())
-    hashed = {
-        (r["source"], r["image_ref"]) for r in photo_pairs.read_csv(unseen_holdout.NEAR_HASHES)
-    }
+    compared = set(photo_pairs.read_records(unseen_holdout.NEAR_RECORDS))
     chosen = {(r["source"], r["image_ref"]) for r in rows(DATA / "selection.csv")}
     checked = plan["training_photos_checked_for_near_duplicates"]
-    assert checked == len(chosen & hashed)
+    assert checked == len(chosen & compared)
     report = (ROOT / "docs/dataset-coverage.md").read_text()
     assert ("not ruled out yet" in report) == (checked < plan["selected_images"])
 
@@ -626,56 +779,3 @@ def test_close_pairs_equals_brute_force():
         if near_duplicates.hamming(x, y) <= 6
     )
     assert found == brute and found
-
-
-def test_run_writes_hashes_pairs_and_sheet_and_keeps_reviews(tmp_path):
-    for name, seed, scale in (("h1", 1, 1.0), ("h2", 1, 0.6), ("h3", 5, 1.0), ("t1", 5, 0.5)):
-        folder = tmp_path / ("train" if name.startswith("t") else "holdout")
-        folder.mkdir(exist_ok=True)
-        reencoded(picture(seed), scale, 85).save(folder / f"{name}.jpg")
-    # Left over from an older selection: not listed, so not compared.
-    reencoded(picture(1), 0.5, 85).save(tmp_path / "train/old.jpg")
-    (tmp_path / "holdout.csv").write_text(
-        "source,image_ref,class_ids,grams\n"
-        "openimages,h1,pizza,\nopenimages,h2,pizza,\nnutrition5k,h3,pasta,90.0\n"
-    )
-    (tmp_path / "selection.csv").write_text("source,image_ref\nopenimages,t1\n")
-    names = ("holdout", "train", "out", "hashes", "runs", "sheet", "holdout-csv", "selection")
-    files = {
-        "out": "pairs.csv",
-        "hashes": "hashes.csv",
-        "runs": "runs.csv",
-        "sheet": "sheet/pairs.html",
-        "holdout-csv": "holdout.csv",
-        "selection": "selection.csv",
-    }
-    args = [x for n in names for x in (f"--{n}", str(tmp_path / files.get(n, n)))]
-    near_duplicates.main([*args, "--recorded-by", "test"])
-    found = rows(tmp_path / "pairs.csv")
-    assert list(found[0]) == photo_pairs.PAIR_FIELDS
-    assert [
-        (p["holdout_ref"], p["other_ref"], p["other_set"], p["verdict"]) for p in found
-    ] == [
-        ("h3", "t1", "train", "confirmed"),
-        ("h1", "h2", "holdout", "confirmed"),
-    ]
-    hashes = rows(tmp_path / "hashes.csv")
-    assert [h["image_ref"] for h in hashes] == ["h1", "h2", "h3", "t1"]
-    frozen, chosen = rows(tmp_path / "holdout.csv"), rows(tmp_path / "selection.csv")
-    assert unseen_holdout.pair_problems(found, hashes, frozen) == []
-    lines, complete = unseen_holdout.near_coverage(hashes, found, frozen, chosen)
-    assert complete and "1 training photos are copies, openimages 1" in lines[2]
-    assert "1 repeats scored once" in lines[2]
-    (run,) = rows(tmp_path / "runs.csv")
-    counted = [run[k] for k in near_duplicates.RUN_FIELDS[2:]]
-    assert counted == ["2", "1", "1", "6", "1", "1"] and run["recorded_by"] == "test"
-    sheet = (tmp_path / "sheet/pairs.html").read_text()
-    assert sheet.count("<figure>") == 2 and 'src="../train/t1.jpg"' in sheet
-    # A person says otherwise; running again must not lose that.
-    assert build_dataset.near_duplicate_refs(tmp_path / "pairs.csv") == {"t1"}
-    found[0]["review"] = "different"
-    near_duplicates.write_csv(tmp_path / "pairs.csv", photo_pairs.PAIR_FIELDS, found)
-    near_duplicates.main([*args, "--workers", "2"])
-    assert rows(tmp_path / "pairs.csv") == found and rows(tmp_path / "hashes.csv") == hashes
-    assert build_dataset.near_duplicate_refs(tmp_path / "pairs.csv") == set()
-    assert build_dataset.near_duplicate_refs(tmp_path / "missing.csv") == set()

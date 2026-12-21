@@ -3,6 +3,9 @@
     python -m ml.unseen_holdout freeze --version v2   # writes holdout-v2.csv and .json, once
     python -m ml.unseen_holdout check    # IDs, review ledger and near-duplicate coverage
 
+``check`` exits 0 only when everything is sound and the cross-set check is complete, 1 when it
+finds a problem, and 2 when nothing is wrong but the cross-set check is not complete.
+
 Every part comes from splits the training plan never uses: ``ml.build_dataset plan`` chooses
 only 'train'-split photos, and also drops every holdout photo and every training photo listed
 as its near duplicate by ``ml.near_duplicates``.
@@ -32,6 +35,7 @@ and not-food never share a photo with a food class.
 
 import argparse
 import csv
+import hashlib
 import json
 import random
 import sys
@@ -51,7 +55,7 @@ REVIEW = DATA / "holdout-v1-review.csv"
 SELECTION = DATA / "selection.csv"
 UNAVAILABLE = DATA / "unavailable-photos.csv"
 NEAR_PAIRS = DATA / "near-duplicates.csv"
-NEAR_HASHES = DATA / "near-duplicate-hashes.csv"
+NEAR_RECORDS = DATA / "compared-photos.csv"
 NEAR_RUNS = DATA / "near-duplicate-runs.csv"
 DECISIONS = ("label", "exclude", "pending")
 FIELDS = [
@@ -71,6 +75,12 @@ FIELDS = [
     "notes",
 ]
 OI_SPLITS = ("validation", "test")
+# The approved list to compare: holdout v2, then every photo of the training selection approved
+# with it. The cross-set check is complete only when exactly these photos are accounted for, so a
+# shorter selection cannot pass for a finished check. Approving another list means changing this.
+PLAN_PHOTOS = 47_260
+PLAN_SHA256 = "ea4086c9a509deba1f086707e985f75825fe6a2346851240437dfa04c60e8617"
+LOST_STATUSES = {"404", "410", "undecodable"}  # answers that another download cannot change
 N5K_SPLIT = "test"
 CAFE2 = "cafe2"  # Nutrition5k's second cafeteria: in no official split
 PER_CLASS = 25
@@ -385,19 +395,41 @@ def review_summary(frozen, decisions, tax):
     }
 
 
-def pair_problems(pairs, hash_rows, holdout_rows):
-    """Reasons the pairs file cannot be trusted: a bad review, or pairs the hashes disagree with.
+def plan_digest(holdout_rows, training):
+    """SHA-256 of a list to compare: the holdout's rows, then training (source, ref) keys."""
 
-    ``plan`` may have dropped training photos since the run, so every hashed photo that is not in
-    the holdout counts as training here.
-    """
-    found = [
+    def lines(which, photos):
+        for source, ref, split in sorted(photos, key=lambda x: (x[0] != "openimages", x[1])):
+            yield f"{which},{source},{split},{ref}\n"
+
+    held = [(r["source"], r["image_ref"], r["split"]) for r in holdout_rows]
+    text = "".join(lines("holdout", held))
+    text += "".join(lines("train", [(source, ref, "train") for source, ref in training]))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def lost_photos(rows):
+    """(source, ref) of the photos recorded as gone from their host."""
+    return {(r["source"], r["image_ref"]) for r in rows if r["status"] in LOST_STATUSES}
+
+
+def bad_reviews(pairs):
+    """Pairs whose review is not an answer."""
+    return [
         f"{p['holdout_ref']} / {p['other_ref']}: review must be same, different or empty"
         for p in pairs
         if p["review"] not in photo_pairs.REVIEWS
     ]
+
+
+def pair_problems(pairs, records, holdout_rows):
+    """Why a finished comparison's pairs file cannot be trusted: the hashes give other pairs.
+
+    ``plan`` may have dropped training photos since the run, so every hashed photo that is not in
+    the holdout counts as training here.
+    """
     held = {r["image_ref"] for r in holdout_rows}
-    hashes = {r["image_ref"]: int(r["dhash"], 16) for r in hash_rows}
+    hashes = {ref: int(r["dhash"], 16) for (_, ref), r in records.items()}
     fresh = photo_pairs.find(
         {k: h for k, h in hashes.items() if k in held},
         {k: h for k, h in hashes.items() if k not in held},
@@ -407,27 +439,53 @@ def pair_problems(pairs, hash_rows, holdout_rows):
         return p["holdout_ref"], p["other_ref"], p["other_set"], int(p["distance"])
 
     ours, theirs = {key(p) for p in pairs}, {key(p) for p in fresh}
-    if ours != theirs:
-        found.append(
-            f"near-duplicates.csv disagrees with the hashes: {len(theirs - ours)} pairs missing, "
-            f"{len(ours - theirs)} extra; run ml.near_duplicates again"
-        )
-    return found
+    if ours == theirs:
+        return []
+    return [
+        f"near-duplicates.csv disagrees with the hashes: {len(theirs - ours)} pairs missing, "
+        f"{len(ours - theirs)} extra; run ml.near_duplicates stream again"
+    ]
 
 
-def near_coverage(hash_rows, pairs, holdout_rows, selection_rows):
-    """What has been compared, photo by photo. Complete only when every holdout photo and every
-    selected training photo has a hash and no pair still needs a person."""
-    hashed = {(r["source"], r["image_ref"]) for r in hash_rows}
-    lines, missing = [], 0
+def near_coverage(
+    records, pairs, holdout_rows, selection_rows, lost=(), listed=None, blocked=False
+):
+    """What has been compared, photo by photo, and whether that is everything.
+
+    Complete only when every holdout photo and every selected training photo has a record, the
+    records match the MD5s the Nutrition5k bucket lists (``listed``), the photos with a record or
+    recorded as ``lost`` are exactly the approved list, a person has reviewed every pair that
+    could change something, and nothing else was found wrong (``blocked``).
+    """
+    lines, why, missing = [], ["the problems above"] * blocked, 0
     for name, rows in (("holdout", holdout_rows), ("training", selection_rows)):
         keys = [(r["source"], r["image_ref"]) for r in rows]
-        total, have = Counter(k[0] for k in keys), Counter(k[0] for k in keys if k in hashed)
+        total, have = Counter(k[0] for k in keys), Counter(k[0] for k in keys if k in records)
         missing += len(keys) - sum(have.values())
         lines.append(
-            f"hashed {name}: "
+            f"processed {name}: "
             + ", ".join(f"{src} {have[src]:,} of {n:,}" for src, n in sorted(total.items()))
         )
+    if missing:
+        why.append(f"{missing:,} photos not processed")
+    wrong = [
+        ref
+        for (source, ref), r in records.items()
+        if source == "nutrition5k" and listed and r["md5"] != listed.get(ref, {}).get("md5")
+    ]
+    if wrong:
+        why.append(f"{len(wrong):,} records differ from the bucket's MD5, e.g. {min(wrong)}")
+    held = {(r["source"], r["image_ref"]) for r in holdout_rows}
+    training = (set(records) | set(lost)) - held
+    approved = plan_digest(holdout_rows, training) == PLAN_SHA256
+    own = sum(r["md5_from"] == "file" for r in records.values())
+    lines.append(
+        f"approved list: {len(held & set(records)) + len(training):,} of {PLAN_PHOTOS:,} photos "
+        f"accounted for, {len(training & set(lost) - set(records)):,} of them lost by their host; "
+        f"{len(records) - own:,} match their host's MD5, {own:,} have no published MD5"
+    )
+    if not missing and not approved:
+        why.append("the photos processed are not the approved list")
     label = photo_pairs.labels(holdout_rows)
     look = sum(photo_pairs.needs_look(p, label) for p in pairs)
     copies = photo_pairs.training_copies(pairs)
@@ -436,20 +494,19 @@ def near_coverage(hash_rows, pairs, holdout_rows, selection_rows):
     )
     cross = sum(p["other_set"] == "train" for p in pairs)
     lines.append(
-        f"pairs: {cross:,} with training ({len(copies):,} training photos are copies"
+        f"candidate pairs: {cross:,} with training ({len(copies):,} training photos are copies"
         + "".join(f", {src} {n:,}" for src, n in sorted(sources.items()))
         + f"), {len(pairs) - cross:,} inside the holdout "
         f"({len(photo_pairs.repeats(pairs, label)):,} repeats scored once), "
-        f"{look:,} waiting for a look"
+        f"{look:,} waiting for a review"
     )
-    complete = not missing and not look
-    why = [f"{missing:,} photos not hashed"] * bool(missing)
-    why += [f"{look:,} pairs waiting for a look"] * bool(look)
+    if look:
+        why.append(f"{look:,} pairs waiting for a review")
     lines.append(
         "cross-set near-duplicate check: "
-        + ("complete" if complete else f"NOT complete; {', '.join(why)}")
+        + (f"NOT complete; {', '.join(why)}" if why else "complete")
     )
-    return lines, complete
+    return lines, not why
 
 
 def main(argv=None):
@@ -461,7 +518,8 @@ def main(argv=None):
     c = sub.add_parser("check")
     c.add_argument("--selection", default=str(SELECTION))
     c.add_argument("--near-duplicates", default=str(NEAR_PAIRS))
-    c.add_argument("--near-hashes", default=str(NEAR_HASHES))
+    c.add_argument("--near-records", default=str(NEAR_RECORDS))
+    c.add_argument("--unavailable", default=str(UNAVAILABLE))
     c.add_argument("--review", default=str(REVIEW))
     a = p.parse_args(argv)
     index_rows, n5k_rows, tax = load_sources()
@@ -473,15 +531,22 @@ def main(argv=None):
         return 0
     photos = nutrition5k.overhead_photos()
     selection, pairs = read_csv(a.selection), read_csv(a.near_duplicates)
-    hashes, decisions = read_csv(a.near_hashes), read_csv(a.review)
-    bad = False
+    records, decisions = photo_pairs.read_records(a.near_records), read_csv(a.review)
+    lost_by_host = lost_photos(read_csv(a.unavailable))
+    bad = complete = False
     for version in VERSIONS:
         frozen = read_csv(DATA / f"holdout-{version}.csv")
         fresh, _ = build_version(version, index_rows, n5k_rows, tax)
         current = version == VERSION
-        bad_pairs = pair_problems(pairs, hashes, frozen) if current else []
-        near = pairs if current and not bad_pairs else ()
-        found = problems(frozen, fresh, selection, near) + bad_pairs
+        unusable = bad_reviews(pairs) if current else []
+        near = pairs if current and not unusable else ()
+        found = problems(frozen, fresh, selection, near) + unusable
+        # The pairs are written once every photo is recorded; until then there is nothing to match.
+        photos_done = all(
+            (r["source"], r["image_ref"]) in records for r in [*frozen, *selection]
+        )
+        if current and photos_done:
+            found += pair_problems(pairs, records, frozen)
         found += review_problems(frozen, decisions, tax)
         lost = without_photo(frozen, photos)
         if current:
@@ -503,10 +568,12 @@ def main(argv=None):
         if current and not found:
             r = review_summary(frozen, decisions, tax)
             print("review:", json.dumps({k: v for k, v in r.items() if k[:3] != "by_"}))
-        if current and not bad_pairs:
-            for line in near_coverage(hashes, pairs, frozen, selection)[0]:
-                print(line)
-    return 1 if bad else 0
+        if current and not unusable:
+            lines, complete = near_coverage(
+                records, pairs, frozen, selection, lost_by_host, photos, blocked=bad
+            )
+            print("\n".join(lines))
+    return 1 if bad else 0 if complete else 2
 
 
 if __name__ == "__main__":

@@ -247,7 +247,7 @@ def plan(args):
     set_aside.update(left_out)
     count = Counter(c for key in chosen for c in items[key]["classes"])
     by_class = {c: [k for k in ks if k not in no_photo] for c, ks in by_class.items()}
-    hashed = {(r["source"], r["image_ref"]) for r in photo_pairs.read_csv(args.near_hashes)}
+    compared = set(photo_pairs.read_records(args.near_records))
     with (DATA / "selection.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["source", "image_ref", "split", "class_ids", "weighed", "boxes", "rights"])
@@ -304,7 +304,7 @@ def plan(args):
         "short_classes": sorted(short, key=lambda x: (x["category"], x["have"])),
         "holdout_per_class": {c["id"]: held.get(c["id"], 0) for c in classes},
         "holdout": Path(args.holdout).name,
-        "training_photos_checked_for_near_duplicates": len(chosen & hashed),
+        "training_photos_checked_for_near_duplicates": len(chosen & compared),
         "min_holdout_photos_to_measure": MIN_TO_MEASURE,
         "recipe_only_classes": sorted(label_rules.recipe_only(label_rules.taxonomy())),
         "needs_household_photos": household_gaps(
@@ -452,7 +452,7 @@ if __name__ == "__main__":
     pl.add_argument("--train-splits", nargs="+", default=list(TRAIN_SPLITS))
     pl.add_argument("--holdout", default=str(unseen_holdout.HOLDOUT))
     pl.add_argument("--near-duplicates", default=str(unseen_holdout.NEAR_PAIRS))
-    pl.add_argument("--near-hashes", default=str(unseen_holdout.NEAR_HASHES))
+    pl.add_argument("--near-records", default=str(unseen_holdout.NEAR_RECORDS))
     pl.add_argument("--holdout-review", default=str(unseen_holdout.REVIEW))
     pl.add_argument("--unavailable", default=str(unseen_holdout.UNAVAILABLE))
     a = p.parse_args()

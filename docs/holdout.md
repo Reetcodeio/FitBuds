@@ -76,9 +76,9 @@ A photo whose classes are all in the "Not food" category is scored as "no food e
    validation set later.
 2. Every holdout photo is excluded from `selection.csv` by source and ID, whatever its split or
    review decision. Excluded and pending photos stay out of training too.
-3. Copies of holdout photos are excluded once a run has compared the photos (next section).
+3. Copies of holdout photos are excluded once they have been compared and reviewed (next section).
 4. `ml.unseen_holdout check` fails if a frozen file no longer matches the rules or indexes, if
-   a holdout photo is in `selection.csv` or comes from a training split, if a confirmed copy is
+   a holdout photo is in `selection.csv` or comes from a training split, if a reviewed copy is
    still in training, if the pairs file disagrees with the hashes, if a photo in v2 or the
    selection does not exist, or if the review ledger is invalid: a decision on a photo
    that was not pending, a photo decided twice, a decision without evidence, an unknown class,
@@ -86,35 +86,42 @@ A photo whose classes are all in the "Not food" category is scored as "no food e
 
 ## Near duplicates
 
-They need the photos, so they cannot be found from the indexes alone. On a machine that can reach
-both hosts, with 20 GB free:
+They need the photos, so they cannot be found from the indexes alone. The 47,260 photos are about
+14.3 GB, but only the holdout photos (0.8 GB) and the look-alikes stay on disk: the training photos
+are downloaded, checked, hashed and deleted in batches. 12 GB free is plenty.
 
 ```sh
 python -m ml.sources.nutrition5k overhead --check   # the photo list still matches the bucket
-python -m ml.fetch_photos plan                      # 47,260 photos
-python -m ml.fetch_photos estimate --workers 32     # exact size; lists anything unavailable
-python -m ml.fetch_photos fetch --workers 16        # rerun until it says "all there"
-python -m ml.fetch_photos verify --workers 8
-python -m ml.near_duplicates --workers 8 --recorded-by "<who, where>" \
-    --holdout var/near-dup/holdout/openimages var/near-dup/holdout/nutrition5k \
-    --train var/near-dup/train/openimages var/near-dup/train/nutrition5k
-python -m ml.build_dataset plan       # drops training copies
-python -m ml.unseen_holdout check     # must end "cross-set near-duplicate check: complete"
+python -m ml.fetch_photos plan                      # 47,260 photos, "the approved list"
+python -m ml.near_duplicates stream --workers 16 --recorded-by "<who, where>"   # rerun until 3. pairs
+open var/near-dup/pairs.html                        # answer every pair, then Save answers
+python -m ml.near_duplicates review ~/Downloads/near-duplicate-reviews.csv
+python -m ml.build_dataset plan       # drops the training copies
+python -m ml.unseen_holdout check     # exits 0 and ends "cross-set near-duplicate check: complete"
 ```
 
-- **A pair** is two photos within 6 of 64 hash bits. A finer 256-bit hash confirms it within 40
-  bits; otherwise it is marked `look`. Open `var/near-dup/pairs.html` and write `same` or `different`
-  in the `review` column of `data/datasets/near-duplicates.csv`; a review overrides the hash and
-  survives a rerun.
-- **With training:** the training photo is dropped. The holdout never changes.
+- **Stopping and resuming.** Stop `stream` at any time and run it again. Every photo has one line in
+  `data/datasets/compared-photos.csv` with its size, MD5, SHA-256 and hash. The line is written
+  before the photo is deleted, and a photo without a whole line is fetched again. `stream` also stops
+  by itself with less than 6 GB free (`--keep-free-gb`) or without a network.
+- **Holdout first.** No training photo is fetched until every holdout photo is there and hashed;
+  before that nobody could say which training photos look alike and must be kept.
+- **A pair** is two photos within 6 of 64 hash bits. A finer 256-bit hash suggests an answer
+  (`confirmed` within 40 bits, otherwise `look`), but a person answers `same` or `different` for every
+  pair. Answers go in the `review` column of `data/datasets/near-duplicates.csv` and survive a rerun.
+- **With training:** a photo marked `same` is dropped from training. The holdout never changes.
 - **Inside the holdout:** a repeat is scored once only when both photos carry the same classes and
   grams. Nutrition5k scans a plate again after every added item, so most of its look-alikes are
-  different weighed meals and stay scored.
-- **A lost training photo** (404) goes through `python -m ml.fetch_photos record-unavailable`, then
-  `plan`. A lost holdout photo means a new version: stop and report it.
-- `check` counts coverage photo by photo from `data/datasets/near-duplicate-hashes.csv`, so it says
-  "complete" only when every holdout photo and every selected training photo was hashed and no pair
-  is waiting for a look.
+  different weighed meals. They stay scored whatever the answer, so they need no review.
+- **What did not arrive** is in `var/near-dup/failed.csv` (may pass on another run) and
+  `var/near-dup/unavailable.csv` (gone from the host). A lost training photo goes through
+  `python -m ml.fetch_photos record-unavailable`, then `plan`, then `stream` again. A lost holdout
+  photo means a new version: stop and report it.
+- **`check` says "complete" only when** every holdout photo and every selected training photo has a
+  whole record, the Nutrition5k records match the bucket's MD5s, the photos with a record or recorded
+  as lost are exactly the approved list (its SHA-256 is `PLAN_SHA256` in `ml/unseen_holdout.py`, so a
+  shorter selection cannot pass), the pairs agree with the hashes, no pair waits for a review, and no
+  copy is still in training. It exits 0 then, 1 for a problem and 2 when something is still to do.
 
 **Checked so far (one run, Codex on the Mac, 21 December 2026):** the 1,581 Open Images holdout
 photos were compared with each other and no pair was within 6 bits. That run had no training photos

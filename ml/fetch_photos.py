@@ -2,9 +2,12 @@
 
     python -m ml.fetch_photos plan                     # what is needed, and the list's SHA-256
     python -m ml.fetch_photos estimate --workers 32    # exact download size; nothing is saved
-    python -m ml.fetch_photos fetch --workers 16       # rerun it until it says "all there"
-    python -m ml.fetch_photos verify --workers 8       # every file still matches its SHA-256
+    python -m ml.fetch_photos fetch --workers 16       # the holdout photos only
+    python -m ml.fetch_photos verify --workers 8       # they still match their SHA-256
     python -m ml.fetch_photos record-unavailable --recorded-by "<who, where>"
+
+``fetch`` keeps the holdout photos, about 0.8 GB. The training photos would take 13.5 GB more, so
+``ml.near_duplicates stream`` fetches those in small batches and keeps only the look-alikes.
 
 The list is every photo of the current holdout and of data/datasets/selection.csv. A Nutrition5k
 dish must be in data/datasets/nutrition5k-overhead.csv, the bucket's own list of overhead photos;
@@ -12,14 +15,16 @@ a dish with side-angle video only stops ``plan`` before anything is downloaded.
 
 A download stays a ``.part`` file until its length, the host's MD5, a full decode and its format
 all check out; an interrupted one resumes with a Range request. Verified photos are listed in
-var/near-dup/verified.csv with their SHA-256 and are skipped while that still matches. A photo
+var/near-dup/verified.csv with their SHA-256 (training photos in
+data/datasets/compared-photos.csv) and are skipped while that still matches. A photo
 that an earlier run or tool left at the right path is kept if it passes the same checks, so
 nothing good is downloaded twice.
 
 404 and 410 mean the host no longer has the photo, and a file that matches the host's MD5 but
 does not decode is broken at the source: both are written to var/near-dup/unavailable.csv and
-never retried. 403 is reported as refused. None of them stops the rest; a dead network does,
-after STOP_AFTER failures in a row. ``record-unavailable`` copies lost *training* photos to
+never retried in the same run. 403 is reported as refused. Failures that may pass go to
+var/near-dup/failed.csv. None of them stops the rest; a dead network does, after STOP_AFTER
+failures in a row. ``record-unavailable`` copies lost *training* photos to
 data/datasets/unavailable-photos.csv, which ``ml.build_dataset plan`` leaves out. It refuses when
 a holdout photo is lost: that takes a new holdout version, never an edit.
 
@@ -46,7 +51,7 @@ from urllib.request import Request, urlopen
 from PIL import Image
 
 from ml import unseen_holdout
-from ml.photo_pairs import read_csv
+from ml.photo_pairs import read_csv, write_csv
 from ml.sources import nutrition5k
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,10 +62,10 @@ TYPICAL_BYTES = 294_000
 FORMATS = {".jpg": {"JPEG", "MPO"}, ".png": {"PNG"}}
 VERIFIED_FIELDS = ["path", "bytes", "md5", "sha256"]
 LOST_FIELDS = ["set", "source", "image_ref", "status", "url"]
+FAILED_FIELDS = ["set", "source", "image_ref", "reason", "url"]
 UNAVAILABLE_FIELDS = ["source", "image_ref", "status", "checked", "recorded_by"]
 GONE = (404, 410)
 UNDECODABLE = "undecodable"
-RECORDABLE = {*map(str, GONE), UNDECODABLE}
 ATTEMPTS = 5
 STOP_AFTER = 40
 PAUSE = 1.0  # seconds before the first retry; doubles each time
@@ -133,11 +138,6 @@ def photo_list(holdout_rows, selection_rows, overhead):
     return photos
 
 
-def digest(photos):
-    lines = "".join(f"{p.set},{p.source},{p.split},{p.ref}\n" for p in photos)
-    return hashlib.sha256(lines.encode()).hexdigest()
-
-
 def file_hash(path, name):
     with Path(path).open("rb") as f:
         return hashlib.file_digest(f, name).hexdigest()
@@ -176,8 +176,12 @@ def describe(photo):
         return int(r.headers["Content-Length"]), host_md5(r.headers)
 
 
-def check_photo(path, suffix, size, md5):
-    """Raise Broken unless the file has this length and MD5 and decodes fully as its format."""
+def check_photo(path, suffix, size, md5, look=None):
+    """Raise Broken unless the file has this length and MD5 and decodes fully as its format.
+
+    Returns ``look(image)`` when a look is asked for, so that the photo is decoded only once.
+    """
+    seen = None
     actual = path.stat().st_size
     if actual == 0 or actual != size:
         raise Broken(f"{actual} bytes, expected {size}")
@@ -187,12 +191,14 @@ def check_photo(path, suffix, size, md5):
         with Image.open(path) as im:
             kind = im.format
             im.load()
+            seen = look(im) if look else None
     except Exception as e:  # Pillow raises many types for damaged files
         kind, why = None, f"does not decode: {e}"
     if kind not in FORMATS[suffix]:
         if md5:  # exactly what the host stores, so another download cannot help
             raise Lost(UNDECODABLE)
         raise Broken(why if kind is None else f"is {kind}, not a {suffix} photo")
+    return seen
 
 
 def download(photo, part):
@@ -216,17 +222,20 @@ def download(photo, part):
         return size, photo.md5 or host_md5(r.headers)
 
 
-def fetch_one(photo, root, verified):
-    """('kept' | 'adopted' | 'fetched', ledger row) for one photo that is proven good."""
+def fetch_one(photo, root, verified, look=None):
+    """('kept' | 'adopted' | 'fetched', ledger row, what ``look`` saw) for one proven photo.
+
+    A kept photo was looked at when it was verified, so nothing is seen again.
+    """
     path = root / photo.path
     row = verified.get(photo.path)
     if path.exists():
         if row and file_hash(path, "sha256") == row["sha256"]:
-            return "kept", row
+            return "kept", row, None
         try:
             size, md5 = describe(photo)
-            check_photo(path, path.suffix, size, md5)
-            return "adopted", ledger_row(photo, path, md5)
+            seen = check_photo(path, path.suffix, size, md5, look)
+            return "adopted", ledger_row(photo, path, md5), seen
         except Broken:
             path.unlink()  # damaged: fetch it again
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -235,7 +244,7 @@ def fetch_one(photo, root, verified):
     while True:
         try:
             size, md5 = download(photo, part)
-            check_photo(part, path.suffix, size, md5)
+            seen = check_photo(part, path.suffix, size, md5, look)
             break
         except Lost:
             part.unlink(missing_ok=True)
@@ -252,7 +261,7 @@ def fetch_one(photo, root, verified):
                 raise Unreachable(str(e) or type(e).__name__) from None
             time.sleep(PAUSE * 2 ** (cuts - 1))
     part.replace(path)
-    return "fetched", ledger_row(photo, path, md5)
+    return "fetched", ledger_row(photo, path, md5), seen
 
 
 def ledger_row(photo, path, md5):
@@ -264,26 +273,24 @@ def ledger_row(photo, path, md5):
     }
 
 
-def write_lost(root, lost):
-    """Write the photos the hosts will not give, or remove the file when there are none."""
-    target = root / "unavailable.csv"
-    if not lost:
-        target.unlink(missing_ok=True)
+def write_problems(path, fields, found):
+    """Write (photo, answer) for the photos that did not arrive; no file when there are none."""
+    if not found:
+        path.unlink(missing_ok=True)
         return
-    root.mkdir(parents=True, exist_ok=True)
-    with target.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=LOST_FIELDS)
-        w.writeheader()
-        for p, status in sorted(lost, key=lambda x: (x[0].set, x[0].source, x[0].ref)):
-            w.writerow(
-                {
-                    "set": p.set,
-                    "source": p.source,
-                    "image_ref": p.ref,
-                    "status": status,
-                    "url": p.url,
-                }
-            )
+    rows = [
+        dict(zip(fields, (p.set, p.source, p.ref, str(answer), p.url), strict=True))
+        for p, answer in sorted(found, key=lambda x: (x[0].set, x[0].source, x[0].ref))
+    ]
+    write_csv(path, fields, rows)
+
+
+def write_lost(root, lost):
+    write_problems(root / "unavailable.csv", LOST_FIELDS, lost)
+
+
+def write_failed(root, failed):
+    write_problems(root / "failed.csv", FAILED_FIELDS, failed)
 
 
 def estimate(photos, root, workers):
@@ -322,6 +329,60 @@ def estimate(photos, root, workers):
     return 1 if lost or failed else 0
 
 
+@dataclass
+class Outcome:
+    """What a batch of photos came to; ``failed`` ones may pass on another run."""
+
+    done: Counter
+    lost: list
+    failed: list
+
+    @property
+    def stopped(self):
+        return self.done["not tried"] > 0
+
+
+def fetch_many(photos, root, workers, verified, arrived, look=None):
+    """Fetch and prove these photos; call ``arrived(photo, how, row, seen)`` for each, in turn."""
+    out, lock, in_a_row = Outcome(Counter(), [], []), threading.Lock(), 0
+
+    def one(p):
+        nonlocal in_a_row
+        if in_a_row >= STOP_AFTER:
+            with lock:
+                out.done["not tried"] += 1
+            return
+        try:
+            how, row, seen = fetch_one(p, root, verified, look)
+        except Lost as e:
+            with lock:
+                in_a_row = 0
+                out.done["unavailable"] += 1
+                out.lost.append((p, e.status))
+            return
+        except (Broken, Unreachable, OSError) as e:
+            with lock:
+                in_a_row += 1
+                out.done["failed"] += 1
+                out.failed.append((p, str(e)))
+            return
+        with lock:
+            in_a_row = 0
+            out.done[how] += 1
+            arrived(p, how, row, seen)
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, photos))  # an interruption here starts no more photos
+    return out
+
+
+def say_problems(lost, failed):
+    for p, why in failed[:20]:
+        print(f"failed: {p.set} {p.source} {p.ref}: {why}")
+    for p, status in lost[:20]:
+        print(f"unavailable ({status}): {p.set} {p.source} {p.ref}")
+
+
 def fetch(photos, root, workers):
     root.mkdir(parents=True, exist_ok=True)
     ledger = root / "verified.csv"
@@ -332,58 +393,28 @@ def fetch(photos, root, workers):
     if free < need * 1.1:
         print(f"needs about {need / 1e9:.1f} GB, only {free / 1e9:.1f} GB free; nothing done")
         return 1
-    done, lost, failed, lock = Counter(), [], [], threading.Lock()
     new = not ledger.exists()
     with ledger.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=VERIFIED_FIELDS)
         if new:
             w.writeheader()
 
-        in_a_row = 0
+        def arrived(p, how, row, seen):
+            if how != "kept":
+                w.writerow(row)
+                f.flush()
 
-        def one(p):
-            nonlocal in_a_row
-            if in_a_row >= STOP_AFTER:
-                with lock:
-                    done["not tried"] += 1
-                return
-            try:
-                how, row = fetch_one(p, root, verified)
-            except Lost as e:
-                with lock:
-                    in_a_row = 0
-                    done["unavailable"] += 1
-                    lost.append((p, e.status))
-                return
-            except (Broken, Unreachable, OSError) as e:
-                with lock:
-                    in_a_row += 1
-                    done["failed"] += 1
-                    failed.append((p, str(e)))
-                return
-            with lock:
-                in_a_row = 0
-                done[how] += 1
-                if how != "kept":
-                    w.writerow(row)
-                    f.flush()
-                if sum(done.values()) % 1000 == 0:
-                    print(f"  {sum(done.values()):,} of {len(photos):,}", flush=True)
-
-        with ThreadPoolExecutor(workers) as pool:
-            list(pool.map(one, photos))
-    write_lost(root, lost)
-    for p, why in failed[:20]:
-        print(f"failed: {p.set} {p.source} {p.ref}: {why}")
-    for p, status in lost[:20]:
-        print(f"unavailable ({status}): {p.set} {p.source} {p.ref}")
-    print(json.dumps(dict(sorted(done.items()))))
-    if lost or failed:
+        out = fetch_many(photos, root, workers, verified, arrived)
+    write_lost(root, out.lost)
+    write_failed(root, out.failed)
+    say_problems(out.lost, out.failed)
+    print(json.dumps(dict(sorted(out.done.items()))))
+    if out.lost or out.failed:
         print(
-            f"NOT all there: {len(lost):,} unavailable (see {root / 'unavailable.csv'}), "
-            f"{len(failed):,} failed, {done['not tried']:,} not tried"
+            f"NOT all there: {len(out.lost):,} unavailable (see {root / 'unavailable.csv'}), "
+            f"{len(out.failed):,} failed (see {root / 'failed.csv'}), "
+            f"{out.done['not tried']:,} not tried; run it again for those"
         )
-        print("next: " + ("run fetch again" if failed else "run record-unavailable, then plan"))
         return 1
     print(f"all there: {len(photos):,} photos")
     return 0
@@ -421,7 +452,7 @@ def record_unavailable(root, target, by):
             "The holdout is frozen: stop and report them; nothing was recorded."
         )
         return 1
-    refused = [r for r in lost if r["status"] not in RECORDABLE]
+    refused = [r for r in lost if r["status"] not in unseen_holdout.LOST_STATUSES]
     if refused:
         print(f"{len(refused):,} photos were refused, not missing; report them")
         return 1
@@ -464,11 +495,20 @@ def main(argv=None):
         known = sum(x.bytes for x in photos)
         guess = known + TYPICAL_BYTES * sum(1 for x in photos if not x.bytes)
         print(json.dumps(dict(sorted(parts.items())), indent=1))
-        print(f"{len(photos):,} photos, about {guess / 1e9:.1f} GB; sha256 {digest(photos)}")
+        sha = unseen_holdout.plan_digest(
+            read_csv(a.holdout), [(x.source, x.ref) for x in photos if x.set == "train"]
+        )
+        print(f"{len(photos):,} photos, about {guess / 1e9:.1f} GB; sha256 {sha}")
+        print(
+            "the approved list"
+            if sha == unseen_holdout.PLAN_SHA256
+            else "NOT the approved list"
+        )
         return 0
-    return {"estimate": estimate, "fetch": fetch, "verify": verify}[a.cmd](
-        photos, root, a.workers
-    )
+    if a.cmd == "estimate":
+        return estimate(photos, root, a.workers)
+    held = [x for x in photos if x.set == "holdout"]
+    return {"fetch": fetch, "verify": verify}[a.cmd](held, root, a.workers)
 
 
 if __name__ == "__main__":

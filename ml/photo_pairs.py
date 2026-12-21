@@ -3,23 +3,28 @@
 ``ml.near_duplicates`` hashes photos and writes the pairs; ``ml.build_dataset`` and
 ``ml.unseen_holdout`` read them with the same rules:
 
-- a pair is a **copy** when a person marked it ``same``, or when its finer hash confirmed it
-  and nobody marked it ``different``;
-- a pair still **needs a look** when the finer hash did not confirm it, nobody has marked it,
-  and the answer would change something: a training photo, or two holdout photos that carry the
-  same labels;
+- a pair is a **copy** only when a person marked it ``same``. The finer hash suggests an answer
+  (``confirmed`` or ``look``); it never decides;
+- a pair **needs a look** until a person has marked it, whatever the hash suggests, if the
+  answer would change something: a training photo, or two holdout photos with the same labels;
 - two holdout photos with different labels are never repeats. Nutrition5k scans a plate again
   after every added item, so its look-alikes are usually different weighed meals.
+
+One record is kept for every photo compared: its size, its MD5 (``host`` when it equals the one
+its host publishes, ``file`` when the host publishes none), its SHA-256 and its 64-bit hash. The
+photo itself can go; its record shows what was compared and lets every pair be found again.
 """
 
 import csv
+import os
 from collections import defaultdict
 from pathlib import Path
 
 MAX_DISTANCE = 6
 CONFIRM_DISTANCE = 40  # of 256 bits
 REVIEWS = ("", "same", "different")
-HASH_FIELDS = ["source", "image_ref", "dhash"]
+RECORD_FIELDS = ["source", "image_ref", "bytes", "md5", "md5_from", "sha256", "dhash"]
+HEX_LENGTHS = {"md5": 32, "sha256": 64, "dhash": 16}
 PAIR_FIELDS = [
     "holdout_ref",
     "other_ref",
@@ -38,6 +43,36 @@ def read_csv(path):
         return []
     with path.open(newline="") as f:
         return list(csv.DictReader(f))
+
+
+def write_csv(path, fields, rows):
+    """Replace the file in one step, so a crash leaves the old one and never half of a new one."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_name(path.name + ".new")
+    with new.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+        f.flush()
+        os.fsync(f.fileno())
+    new.replace(path)
+
+
+def is_record(r):
+    """Is this a whole record? A line cut short by a crash is not."""
+    if None in r.values() or None in r or set(RECORD_FIELDS) - set(r):
+        return False
+    whole = all(
+        len(r[k]) == n and not set(r[k]) - set("0123456789abcdef")
+        for k, n in HEX_LENGTHS.items()
+    )
+    return whole and r["bytes"].isdecimal() and r["md5_from"] in ("host", "file")
+
+
+def read_records(path):
+    """(source, image_ref) -> record. Broken lines do not count; a later line wins."""
+    return {(r["source"], r["image_ref"]): r for r in read_csv(path) if is_record(r)}
 
 
 def hamming(a, b):
@@ -87,11 +122,11 @@ def find(holdout, train, max_distance=MAX_DISTANCE):
 
 
 def is_copy(pair):
-    """Is this pair the same picture? A person's review overrides the hash."""
+    """Has a person said this pair is the same picture?"""
     review = pair.get("review") or ""
     if review not in REVIEWS:
         raise ValueError(f"review must be 'same', 'different' or empty, not {review!r}")
-    return review == "same" or (not review and pair.get("verdict") == "confirmed")
+    return review == "same"
 
 
 def labels(holdout_rows):
@@ -100,7 +135,7 @@ def labels(holdout_rows):
 
 
 def needs_look(pair, label):
-    if pair.get("review") or pair.get("verdict") == "confirmed":
+    if pair.get("review"):
         return False
     if pair["other_set"] == "train":
         return True

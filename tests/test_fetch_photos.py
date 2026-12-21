@@ -2,9 +2,11 @@
 
 import base64
 import csv
+import fcntl
 import hashlib
 import io
 import json
+import random
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from PIL import Image
 
-from ml import fetch_photos, unseen_holdout
+from ml import fetch_photos, near_duplicates, photo_pairs, unseen_holdout
 from ml.photo_pairs import read_csv
 from ml.sources import nutrition5k
 
@@ -358,3 +360,322 @@ def test_overhead_list_is_compared_with_the_buckets_own_listing(host, tmp_path, 
     out = capsys.readouterr().out
     assert "1 gone: dish_1" in out and "1 new: dish_9" in out and "1 changed: dish_2" in out
     assert args.file.read_bytes() == before
+
+
+# --- streaming the training photos ---------------------------------------------------------
+
+
+def art(seed):
+    """A picture whose hash is its own: 9x8 random greys, enlarged."""
+    rng = random.Random(seed)
+    small = Image.new("L", (9, 8))
+    small.putdata([rng.randrange(256) for _ in range(72)])
+    return small.resize((160, 128), Image.Resampling.BICUBIC).convert("RGB")
+
+
+def encoded(im, kind="JPEG", **options):
+    buf = io.BytesIO()
+    im.save(buf, kind, **options)
+    return buf.getvalue()
+
+
+class StreamWorld:
+    """Three holdout photos and 14 training photos: t03 copies h1, and dish_t1 copies dish_h."""
+
+    def __init__(self, host, tmp_path, monkeypatch):
+        self.host, self.tmp, self.root = host, tmp_path, tmp_path / "near-dup"
+        overhead = "/n5k/imagery/realsense_overhead/{}/rgb.png".format
+        self.path = {"h1": "/oi/test/h1.jpg", "h2": "/oi/validation/h2.jpg"}
+        self.path |= {f"t{i:02}": f"/oi/train/t{i:02}.jpg" for i in range(12)}
+        self.path |= {d: overhead(d) for d in ("dish_h", "dish_t0", "dish_t1")}
+        for n, (ref, path) in enumerate(self.path.items()):
+            host.files[path] = encoded(art(n), "PNG" if ref.startswith("dish") else "JPEG")
+        host.files[self.path["t03"]] = encoded(art(0).resize((96, 80)), quality=70)
+        host.files[self.path["dish_t1"]] = encoded(art(14).resize((120, 96)), "PNG")
+        held = [("openimages", "h1", "test"), ("openimages", "h2", "validation")]
+        held.append(("nutrition5k", "dish_h", "cafe2"))
+        chosen = [("openimages", f"t{i:02}", "train") for i in range(12)]
+        chosen += [("nutrition5k", d, "train") for d in ("dish_t0", "dish_t1")]
+        self.write("holdout.csv", "source,image_ref,split,class_ids,grams", held, ",pizza,")
+        self.write("selection.csv", "source,image_ref,split", chosen)
+        with (tmp_path / "overhead.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(nutrition5k.OVERHEAD_FIELDS)
+            for d in ("dish_h", "dish_t0", "dish_t1"):
+                data = host.files[self.path[d]]
+                w.writerow(
+                    [d, len(data), base64.b64encode(hashlib.md5(data).digest()).decode()]
+                )
+        self.approve(monkeypatch)
+
+    def write(self, name, header, found, more=""):
+        lines = [",".join(r) + more for r in found]
+        (self.tmp / name).write_text("\n".join([header, *lines]) + "\n")
+
+    def approve(self, monkeypatch):
+        training = [(r["source"], r["image_ref"]) for r in self.csv("selection.csv")]
+        digest = unseen_holdout.plan_digest(self.csv("holdout.csv"), training)
+        monkeypatch.setattr(unseen_holdout, "PLAN_SHA256", digest)
+
+    def csv(self, name):
+        return read_csv(self.tmp / name)
+
+    def run(self, *more, batch=4):
+        names = ("holdout", "selection", "overhead", "unavailable", "records", "pairs", "runs")
+        args = [x for n in names for x in (f"--{n}", str(self.tmp / f"{n}.csv"))]
+        fixed = ["--root", str(self.root), "--workers", "2", "--batch", str(batch)]
+        return near_duplicates.main(["stream", *args, *fixed, "--keep-free-gb", "0", *more])
+
+    def on_disk(self):
+        return {p.stem for p in (self.root / "train").rglob("*") if p.is_file()}
+
+    def records(self):
+        return photo_pairs.read_records(self.tmp / "records.csv")
+
+    def coverage(self):
+        """(last line, complete) of the check, for what this run left behind."""
+        overhead = nutrition5k.overhead_photos(self.tmp / "overhead.csv")
+        lost = unseen_holdout.lost_photos(self.csv("unavailable.csv"))
+        held, pairs, records = self.csv("holdout.csv"), self.csv("pairs.csv"), self.records()
+        bad = unseen_holdout.pair_problems(pairs, records, held)
+        lines, complete = unseen_holdout.near_coverage(
+            records, pairs, held, self.csv("selection.csv"), lost, overhead, blocked=bool(bad)
+        )
+        return lines[-1], complete
+
+    def asked(self, ref):
+        return sum(path == self.path[ref] for path, _ in gets(self.host))
+
+
+@pytest.fixture
+def world17(host, tmp_path, monkeypatch):
+    return StreamWorld(host, tmp_path, monkeypatch)
+
+
+def test_stream_compares_every_photo_but_keeps_only_the_look_alikes(world17, monkeypatch):
+    w, most, discard = world17, [], near_duplicates.Stream.discard
+
+    def watched(self, photos):
+        # Whatever is deleted must be on record in the file already, not only in memory.
+        before, saved = w.on_disk(), w.records()
+        most.append(len(before))
+        discard(self, photos)
+        assert all(any(k[1] == ref for k in saved) for ref in before - w.on_disk())
+
+    monkeypatch.setattr(near_duplicates.Stream, "discard", watched)
+    assert w.run("--recorded-by", "test") == 0
+    assert w.on_disk() == {"t03", "dish_t1"} and max(most) <= 4 + 1
+    assert {p.stem for p in (w.root / "holdout").rglob("*.*g")} == {"h1", "h2", "dish_h"}
+    records = w.records()
+    assert {ref for _, ref in records} == set(w.path)
+    for (_, ref), r in records.items():
+        data = w.host.files[w.path[ref]]
+        assert (int(r["bytes"]), r["md5_from"]) == (len(data), "host")
+        assert r["md5"] == hashlib.md5(data).hexdigest()
+        assert r["sha256"] == hashlib.sha256(data).hexdigest()
+        with Image.open(io.BytesIO(data)) as im:
+            assert int(r["dhash"], 16) == near_duplicates.dhash(im)
+    pairs = w.csv("pairs.csv")
+    assert list(pairs[0]) == photo_pairs.PAIR_FIELDS
+    assert [
+        (p["holdout_ref"], p["other_ref"], p["other_source"], p["review"]) for p in pairs
+    ] == [
+        ("dish_h", "dish_t1", "nutrition5k", ""),
+        ("h1", "t03", "openimages", ""),
+    ]
+    (run,) = w.csv("runs.csv")
+    counted = [run[k] for k in near_duplicates.RUN_FIELDS[1:]]
+    assert counted == ["test", "2", "1", "14", "6", "0", "2"]
+    assert w.coverage() == (
+        "cross-set near-duplicate check: NOT complete; 2 pairs waiting for a review",
+        False,
+    )
+    # Nothing is left to do: no photo is asked for again and no second run line is written.
+    w.host.log.clear()
+    assert w.run() == 0 and gets(w.host) == [] and len(w.csv("runs.csv")) == 1
+
+
+def test_stream_after_a_crash_repeats_no_recorded_photo_and_cleans_up(world17, monkeypatch):
+    w, discard, calls = world17, near_duplicates.Stream.discard, []
+
+    def crash(self, photos):
+        calls.append(1)
+        if len(calls) == 3:  # the tidy-up at the start, batch 1, then batch 2 before deleting
+            raise SystemExit("power cut")
+        discard(self, photos)
+
+    with monkeypatch.context() as m:
+        m.setattr(near_duplicates.Stream, "discard", crash)
+        with pytest.raises(SystemExit):
+            w.run()
+    assert len(w.on_disk()) == 5 and len(w.records()) == 3 + 8
+    assert not (w.tmp / "pairs.csv").exists() and not w.coverage()[1]
+    # The crash also cut the last line of the record short: only that photo is done again.
+    torn = (w.tmp / "records.csv").read_bytes()
+    (w.tmp / "records.csv").write_bytes(torn[:-20])
+    assert len(w.records()) == 10
+    assert w.run() == 0
+    assert all(w.asked(ref) == 1 for ref in w.path)
+    assert w.on_disk() == {"t03", "dish_t1"} and len(w.records()) == 17
+
+
+def test_stream_interrupted_mid_batch_keeps_what_had_arrived(world17, monkeypatch, capsys):
+    w, fetch_one = world17, fetch_photos.fetch_one
+
+    def interrupted(photo, *args):
+        if photo.ref == "t06":
+            raise KeyboardInterrupt
+        return fetch_one(photo, *args)
+
+    with monkeypatch.context() as m:
+        m.setattr(fetch_photos, "fetch_one", interrupted)
+        assert w.run("--workers", "1", batch=14) == 130
+    assert "run the same command again" in capsys.readouterr().out
+    assert {ref for _, ref in w.records()} >= {"t00", "t05"} and not w.coverage()[1]
+    assert w.asked("dish_t1") == 0  # it does not work through the rest of the batch first
+    assert w.run() == 0 and all(w.asked(ref) == 1 for ref in w.path)
+    assert w.on_disk() == {"t03", "dish_t1"}
+
+
+def test_stream_with_failures_is_not_finished_until_each_photo_arrives(
+    world17, monkeypatch, capsys
+):
+    w = world17
+    # One batch, one at a time: two failures with a good photo between them are not a dead
+    # network, so the rest of the batch still goes ahead.
+    monkeypatch.setattr(fetch_photos, "STOP_AFTER", 2)
+    w.host.etags[w.path["t08"]] = "0" * 32
+    w.host.faults[w.path["t10"]] = [503] * fetch_photos.ATTEMPTS
+    assert w.run("--workers", "1") == 1
+    out = capsys.readouterr().out
+    assert "NOT finished: 2 of 17 photos without a record, 2 failed" in out
+    failed = {r["image_ref"]: r["reason"] for r in read_csv(w.root / "failed.csv")}
+    assert set(failed) == {"t08", "t10"} and "MD5 differs" in failed["t08"]
+    assert "2 photos not processed" in w.coverage()[0]
+    w.host.log.clear()
+    w.host.etags.clear()
+    assert w.run() == 0
+    assert {path for path, _ in gets(w.host)} == {w.path["t08"], w.path["t10"]}
+    assert not (w.root / "failed.csv").exists()
+
+
+def test_a_lost_training_photo_is_recorded_then_counted_not_forgotten(world17, capsys):
+    w = world17
+
+    def lose(ref):
+        del w.host.files[w.path[ref]]
+        assert w.run() == 1
+        assert "next: ml.fetch_photos record-unavailable" in capsys.readouterr().out
+        assert fetch_photos.record_unavailable(w.root, w.tmp / "unavailable.csv", "test") == 0
+        w.host.log.clear()
+        assert w.run() == 0 and w.asked(ref) == 0  # it is not asked for again
+
+    def plan(ref):
+        chosen = [r for r in w.csv("selection.csv") if r["image_ref"] != ref]
+        photo_pairs.write_csv(w.tmp / "selection.csv", list(chosen[0]), chosen)
+
+    lose("t05")
+    assert "1 photos not processed" in w.coverage()[0]  # until plan takes it out
+    plan("t05")
+    assert "2 pairs waiting for a review" in w.coverage()[0]
+    # A look-alike that is gone here and at its host cannot be reviewed, nor trained on.
+    (w.root / "train/openimages/t03.jpg").unlink()
+    lose("t03")
+    plan("t03")
+    assert [p["other_ref"] for p in w.csv("pairs.csv")] == ["dish_t1"]
+    assert w.coverage()[0].endswith("NOT complete; 1 pairs waiting for a review")
+
+
+def test_no_training_photo_is_fetched_before_the_whole_holdout_is_there(world17, capsys):
+    w = world17
+    del w.host.files[w.path["h2"]]
+    assert w.run() == 1 and "every holdout photo comes first" in capsys.readouterr().out
+    assert not any("/train/" in path or "dish_t" in path for path, _ in gets(w.host))
+    assert w.records() == {} and not w.coverage()[1]
+    assert fetch_photos.record_unavailable(w.root, w.tmp / "unavailable.csv", "test") == 1
+
+
+def test_stream_stops_when_the_disk_is_nearly_full(world17, monkeypatch, capsys):
+    w = world17
+    free = [50e9, 50e9, 50e9, 6.0005e9]  # holdout, batch 1 before and after, batch 2
+    usage = type(
+        "U", (), {"free": property(lambda _: free.pop(0) if len(free) > 1 else free[0])}
+    )
+    with monkeypatch.context() as m:
+        m.setattr(near_duplicates.shutil, "disk_usage", lambda _: usage())
+        assert w.run("--keep-free-gb", "6") == 1
+    out = capsys.readouterr().out
+    assert "stopped because only 6.0 GB of disk is free" in out and "10 of 17" in out
+    assert len(w.records()) == 7 and not w.coverage()[1]
+    assert w.run() == 0 and all(w.asked(ref) == 1 for ref in w.path)
+
+
+def test_stream_stops_on_a_dead_network_and_carries_on_later(world17, monkeypatch, capsys):
+    w = world17
+    for ref in w.path:
+        if ref > "t03":
+            w.host.faults[w.path[ref]] = [500] * 50
+    monkeypatch.setattr(fetch_photos, "STOP_AFTER", 2)
+    assert w.run("--workers", "1") == 1
+    out = capsys.readouterr().out
+    assert "stopped answering" in out and "10 of 17" in out
+    assert w.asked("t07") == 0 and w.asked("t11") == 0
+    w.host.faults.clear()
+    assert w.run() == 0 and "2 pairs waiting for a review" in w.coverage()[0]
+
+
+def test_a_missing_or_damaged_look_alike_comes_back_and_reviews_stay(world17):
+    w = world17
+    assert w.run() == 0
+    pairs = w.csv("pairs.csv")
+    pairs[1]["review"] = "same"
+    photo_pairs.write_csv(w.tmp / "pairs.csv", photo_pairs.PAIR_FIELDS, pairs)
+    before = (w.tmp / "records.csv").read_bytes()
+    (w.root / "train/openimages/t03.jpg").unlink()
+    (w.root / "train/nutrition5k/dish_t1.png").write_bytes(b"damaged")
+    w.host.log.clear()
+    assert w.run() == 0
+    assert {path for path, _ in gets(w.host)} == {w.path["t03"], w.path["dish_t1"]}
+    assert w.on_disk() == {"t03", "dish_t1"} and w.csv("pairs.csv") == pairs
+    assert (w.tmp / "records.csv").read_bytes() == before
+    # plan takes the copy out of the selection; its record and its pair stay on file.
+    chosen = [r for r in w.csv("selection.csv") if r["image_ref"] != "t03"]
+    photo_pairs.write_csv(w.tmp / "selection.csv", list(chosen[0]), chosen)
+    assert w.run() == 0 and w.csv("pairs.csv") == pairs
+    assert "1 pairs waiting for a review" in w.coverage()[0]
+
+
+def test_stream_refuses_another_list_and_a_second_run_at_once(world17, monkeypatch, capsys):
+    w = world17
+    (w.root).mkdir()
+    with (w.root / "stream.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assert w.run() == 1 and "already running" in capsys.readouterr().out
+    chosen = w.csv("selection.csv")
+    photo_pairs.write_csv(w.tmp / "selection.csv", list(chosen[0]), chosen[1:])
+    assert w.run() == 1 and "not the approved list" in capsys.readouterr().out
+    assert w.host.log == []
+
+
+def test_reviews_saved_from_the_page_go_into_the_pairs_file(world17, capsys):
+    w = world17
+    assert w.run() == 0
+    page = (w.root / "pairs.html").read_text()
+    assert page.count("<figure ") == 2 and 'src="train/openimages/t03.jpg"' in page
+    assert 'data-holdout="h1" data-other="t03"' in page
+
+    def review(text):
+        (w.tmp / "answers.csv").write_text("holdout_ref,other_ref,review\n" + text)
+        files = ["--pairs", str(w.tmp / "pairs.csv"), "--holdout", str(w.tmp / "holdout.csv")]
+        return near_duplicates.main(["review", str(w.tmp / "answers.csv"), *files])
+
+    before = w.csv("pairs.csv")
+    for bad in ("", "h1,t03,maybe\n", "h1,t04,same\n", "h1,t03,same\nh9,t03,same\n"):
+        assert review(bad) == 1 and w.csv("pairs.csv") == before
+    assert review("h1,t03,same\n") == 0
+    assert "1 answers recorded, 1 pairs still waiting" in capsys.readouterr().out
+    assert not w.coverage()[1]
+    assert review("dish_h,dish_t1,different\n") == 0
+    assert [p["review"] for p in w.csv("pairs.csv")] == ["different", "same"]
+    assert w.coverage() == ("cross-set near-duplicate check: complete", True)
+    assert photo_pairs.training_copies(w.csv("pairs.csv")) == {"t03"}
