@@ -1,32 +1,45 @@
 """Find photos that are the same picture as a holdout photo, or nearly so.
 
-    python -m ml.near_duplicates --holdout var/plate-baseline/images \
-        --train var/datasets/openimages/images --out data/datasets/near-duplicates.csv
+    python -m ml.near_duplicates --workers 8 --recorded-by "<who, where>" \\
+        --holdout var/near-dup/holdout/openimages var/near-dup/holdout/nutrition5k \\
+        --train var/near-dup/train/openimages var/near-dup/train/nutrition5k
 
-Each photo gets a 64-bit difference hash (dHash): a 9x8 grey thumbnail, one bit per pair of
-neighbouring pixels. Resizing, recompression and light edits leave it within a few bits;
-different photos differ in about half of the 64. Pairs within MAX_DISTANCE bits are written
-with the file names (without extension) as refs. Holdout photos are also compared with each
-other, so a frozen set does not count the same plate twice.
+``ml.fetch_photos`` downloads those folders. Each photo gets a 64-bit difference hash (dHash): a
+9x8 grey thumbnail, one bit per pair of neighbouring pixels. Resizing, recompression and light
+edits leave it within a few bits; different photos differ in about half of the 64. Pairs within
+MAX_DISTANCE bits are measured again with a 256-bit hash: within CONFIRM_DISTANCE bits the pair
+is ``confirmed``, otherwise it is marked ``look`` for a person. (On 20 real Nutrition5k plates,
+which share one background, the closest of 190 pairs of different plates was 14 bits apart on
+the first hash and 65 on the second.)
 
-``ml.build_dataset plan`` drops every training ref listed against a holdout photo. Run this
-again whenever new training photos are downloaded. It needs the photos, so it never runs on
-the indexes alone. Each run adds a row to data/datasets/near-duplicate-runs.csv saying how
-many holdout photos (per source) and selected training photos it hashed, so
-``ml.unseen_holdout check`` can say what has and has not been compared.
+Written:
+  data/datasets/near-duplicate-hashes.csv   every 64-bit hash, so coverage is exact and the
+                                            pairs can be recomputed without the photos
+  data/datasets/near-duplicates.csv         the pairs; put same or different in ``review``.
+                                            Reviews are kept when this runs again
+  data/datasets/near-duplicate-runs.csv     one line per run: how many photos it hashed
+  var/near-dup/pairs.html                   the pairs side by side, those to look at first
+
+Only photos in the holdout file and the selection are hashed; anything else in the folders is
+ignored. ``ml.photo_pairs`` holds the rules for what a pair means. ``ml.build_dataset plan``
+then drops the training copies and ``ml.unseen_holdout check`` says what is still missing.
 """
 
 import argparse
 import csv
-from collections import Counter, defaultdict
+import html
+import os
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from ml import unseen_holdout
+from ml import photo_pairs, unseen_holdout
+from ml.photo_pairs import CONFIRM_DISTANCE, MAX_DISTANCE, close_pairs, find, hamming
 
-MAX_DISTANCE = 6
+__all__ = ["close_pairs", "dhash", "find", "hamming"]
 RUN_FIELDS = [
     "run_date",
     "recorded_by",
@@ -53,59 +66,88 @@ def dhash(image, size=8):
     return bits
 
 
-def hamming(a, b):
-    return (a ^ b).bit_count()
+def photo_files(folders, refs):
+    """ref -> path for the wanted photos in these folders."""
+    found = {}
+    for folder in folders:
+        for path in sorted(Path(folder).rglob("*")):
+            if path.suffix.lower() in SUFFIXES and path.stem in refs:
+                found[path.stem] = path
+    return found
 
 
-def close_pairs(left, right, max_distance=MAX_DISTANCE):
-    """(left ref, right ref, distance) for every pair within max_distance bits.
-
-    Two 64-bit hashes that differ in at most 7 bits agree exactly on at least one of their
-    eight bytes, so only photos sharing a byte in the same place are compared.
-    """
-    if not 0 <= max_distance <= 7:
-        raise ValueError("max_distance must be 0-7 for the byte index")
-    buckets = defaultdict(list)
-    for ref, h in right.items():
-        for band in range(8):
-            buckets[(band, (h >> (8 * band)) & 0xFF)].append(ref)
-    found = set()
-    for lref, lh in left.items():
-        seen = set()
-        for band in range(8):
-            for rref in buckets.get((band, (lh >> (8 * band)) & 0xFF), ()):
-                if rref in seen or rref == lref:
-                    continue
-                seen.add(rref)
-                d = hamming(lh, right[rref])
-                if d <= max_distance:
-                    found.add((lref, rref, d))
-    return sorted(found)
+def hash_file(path, size=8):
+    with Image.open(path) as im:
+        return dhash(im, size)
 
 
-def hash_folder(folder):
-    hashes = {}
-    for path in sorted(Path(folder).rglob("*")):
-        if path.suffix.lower() in SUFFIXES:
-            with Image.open(path) as im:
-                hashes[path.stem] = dhash(im)
-    return hashes
+def hash_files(files, workers=1):
+    refs = sorted(files)
+    paths = [files[r] for r in refs]
+    if workers <= 1:
+        return dict(zip(refs, map(hash_file, paths), strict=True))
+    with ProcessPoolExecutor(workers) as pool:
+        return dict(zip(refs, pool.map(hash_file, paths, chunksize=32), strict=True))
 
 
-def find(holdout, train, max_distance=MAX_DISTANCE):
-    """Rows for the CSV: holdout photo, other photo, which set it is in, distance."""
-    rows = [
-        {"holdout_ref": a, "other_ref": b, "other_set": "train", "distance": d}
-        for a, b, d in close_pairs(holdout, train, max_distance)
-    ]
-    inside = {
-        tuple(sorted((a, b))) + (d,) for a, b, d in close_pairs(holdout, holdout, max_distance)
+def confirm(rows, files, sources, previous=()):
+    """Add the finer distance, the verdict and any review a person already gave."""
+    reviews = {
+        (p["holdout_ref"], p["other_ref"], p["other_set"]): p["review"] for p in previous
     }
-    rows += [
-        {"holdout_ref": a, "other_ref": b, "other_set": "holdout", "distance": d}
-        for a, b, d in sorted(inside)
-    ]
+    fine = {}
+
+    def fine_hash(ref):
+        if ref not in fine:
+            fine[ref] = hash_file(files[ref], 16)
+        return fine[ref]
+
+    for r in rows:
+        d = hamming(fine_hash(r["holdout_ref"]), fine_hash(r["other_ref"]))
+        r["other_source"] = sources[r["other_ref"]]
+        r["distance_256"] = d
+        r["verdict"] = "confirmed" if d <= CONFIRM_DISTANCE else "look"
+        r["review"] = reviews.get((r["holdout_ref"], r["other_ref"], r["other_set"]), "")
     return rows
+
+
+def write_csv(path, fields, rows):
+    with Path(path).open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_sheet(path, pairs, files, label):
+    """Side-by-side page of every pair that matters: those needing a look come first."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shown = [
+        p
+        for p in pairs
+        if p["other_set"] == "train" or label.get(p["holdout_ref"]) == label.get(p["other_ref"])
+    ]
+    shown.sort(key=lambda p: (not photo_pairs.needs_look(p, label), p["other_set"] != "train"))
+    out = [
+        "<!doctype html><meta charset=utf-8><title>Look-alike pairs</title>",
+        "<style>body{font:14px system-ui;margin:24px}img{width:380px}"
+        "figure{margin:0 0 28px;border-top:1px solid #ccc;padding-top:8px}</style>",
+        f"<h1>{len(shown):,} pairs</h1><p>For each pair marked <b>look</b>, write same or "
+        "different in the review column of data/datasets/near-duplicates.csv.</p>",
+    ]
+    for p in shown:
+        state = p["review"] or p["verdict"]
+        title = (
+            f"{state}: holdout {p['holdout_ref']} / {p['other_set']} {p['other_ref']} "
+            f"({p['distance']} of 64 bits, {p['distance_256']} of 256)"
+        )
+        images = "".join(
+            f'<img loading=lazy src="{html.escape(os.path.relpath(files[ref], path.parent))}"> '
+            for ref in (p["holdout_ref"], p["other_ref"])
+        )
+        out.append(f"<figure><figcaption>{html.escape(title)}</figcaption>{images}</figure>")
+    path.write_text("\n".join(out))
+    return len(shown)
 
 
 def record_run(path, holdout, train, rows, max_distance, by, keys, selected):
@@ -136,36 +178,43 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--holdout", nargs="+", required=True, help="Folders of holdout photos")
     p.add_argument("--train", nargs="+", default=[], help="Folders of training photos")
-    p.add_argument("--out", default="data/datasets/near-duplicates.csv")
-    p.add_argument("--max-distance", type=int, default=MAX_DISTANCE)
-    p.add_argument("--runs", default="data/datasets/near-duplicate-runs.csv")
+    p.add_argument("--out", default=str(unseen_holdout.NEAR_PAIRS))
+    p.add_argument("--hashes", default=str(unseen_holdout.NEAR_HASHES))
+    p.add_argument("--runs", default=str(unseen_holdout.NEAR_RUNS))
+    p.add_argument("--sheet", default="var/near-dup/pairs.html")
+    p.add_argument("--workers", type=int, default=1)
     p.add_argument("--recorded-by", default="ml.near_duplicates")
-    p.add_argument("--holdout-csv", default="data/datasets/holdout-v1.csv")
-    p.add_argument("--selection", default="data/datasets/selection.csv")
+    p.add_argument("--holdout-csv", default=str(unseen_holdout.HOLDOUT))
+    p.add_argument("--selection", default=str(unseen_holdout.SELECTION))
     a = p.parse_args(argv)
-    holdout = {}
-    for folder in a.holdout:
-        holdout.update(hash_folder(folder))
-    train = {}
-    for folder in a.train:
-        train.update(hash_folder(folder))
-    rows = find(holdout, train, a.max_distance)
-    with open(a.out, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["holdout_ref", "other_ref", "other_set", "distance"])
-        w.writeheader()
-        w.writerows(rows)
-    keys = unseen_holdout.holdout_keys(a.holdout_csv)
-    selection = Path(a.selection)
-    selected = set()
-    if selection.exists():
-        with selection.open(newline="") as f:
-            selected = {r["image_ref"] for r in csv.DictReader(f)}
-    run = record_run(
-        a.runs, holdout, train, rows, a.max_distance, a.recorded_by, keys, selected
+    frozen = photo_pairs.read_csv(a.holdout_csv)
+    selection = photo_pairs.read_csv(a.selection)
+    keys = {(r["source"], r["image_ref"]) for r in frozen}
+    selected = {r["image_ref"] for r in selection}
+    sources = {r["image_ref"]: r["source"] for r in [*selection, *frozen]}
+    held_files = photo_files(a.holdout, {ref for _, ref in keys})
+    train_files = photo_files(a.train, selected)
+    holdout, train = hash_files(held_files, a.workers), hash_files(train_files, a.workers)
+    files = {**train_files, **held_files}
+    label = photo_pairs.labels(frozen)
+    rows = confirm(find(holdout, train), files, sources, photo_pairs.read_csv(a.out))
+    write_csv(
+        a.hashes,
+        photo_pairs.HASH_FIELDS,
+        (
+            {"source": sources[ref], "image_ref": ref, "dhash": f"{h:016x}"}
+            for ref, h in sorted({**train, **holdout}.items())
+        ),
     )
+    write_csv(a.out, photo_pairs.PAIR_FIELDS, rows)
+    shown = write_sheet(a.sheet, rows, files, label)
+    run = record_run(a.runs, holdout, train, rows, MAX_DISTANCE, a.recorded_by, keys, selected)
     print(
-        f"{len(holdout):,} holdout and {len(train):,} training photos hashed; recorded: {run}"
+        f"hashed {len(holdout):,} of {len(keys):,} holdout and {len(train):,} of "
+        f"{len(selected):,} training photos; recorded: {run}"
     )
+    look = sum(photo_pairs.needs_look(r, label) for r in rows)
+    print(f"{len(rows):,} pairs, {look:,} to look at; {shown:,} shown in {a.sheet}")
 
 
 if __name__ == "__main__":

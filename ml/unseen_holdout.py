@@ -1,6 +1,6 @@
 """Freeze the public holdout: photos that no training photo may share.
 
-    python -m ml.unseen_holdout freeze   # writes data/datasets/holdout-v1.csv and .json, once
+    python -m ml.unseen_holdout freeze --version v2   # writes holdout-v2.csv and .json, once
     python -m ml.unseen_holdout check    # IDs, review ledger and near-duplicate coverage
 
 Every part comes from splits the training plan never uses: ``ml.build_dataset plan`` chooses
@@ -10,17 +10,24 @@ as its near duplicate by ``ml.near_duplicates``.
 1. Open Images validation and test photos, rarest class first, at most 25 per class, seed 7.
    These are the same photos as the plate-model baseline sample, so its results carry over.
    Labels follow ``ml.label_rules``.
-2. Every Nutrition5k test dish with a visible class, with its weighed grams, kcal and oil, for
-   mixed-meal, chicken-dish and portion checks.
+2. Nutrition5k dishes with a visible class, with their weighed grams, kcal and oil, for
+   mixed-meal, chicken-dish and portion checks. Which dishes depends on the version, below.
 3. The baseline's label audit: 30 Chicken-only and 30 Fish-only photos as ``live-chicken`` and
    ``live-fish``, review=pending, and one baseline photo of a chick with eggs.
 
-A frozen version never changes: not its photos, not its rows. A person's decision on each
-pending photo goes in holdout-v1-review.csv: ``label`` with the classes the full-size photo
-shows, ``exclude`` when it should not be scored, or ``pending``, each with the evidence it
-rests on (the full-size photo, a source title). ``effective_rows`` applies those decisions;
-live animals and not-food never share a photo with a food class. Different photos mean a new
-file (holdout-v2.csv).
+A frozen version never changes: not its photos, not its rows. Different photos mean a new file.
+
+- **v1** took every Nutrition5k test dish. 186 of its 680 have side-angle video but no overhead
+  photo, so v1 can never be fetched, scored or compared in full. It stays as it was frozen.
+- **v2** is v1 without those 186 dishes, plus every Cafe 2 dish that has an overhead photo and a
+  visible class. Cafe 2 is a second cafeteria, in no official split and never used for
+  training. All other rows are the same in both versions.
+
+A person's decision on each pending photo goes in holdout-v1-review.csv: ``label`` with the
+classes the full-size photo shows, ``exclude`` when it should not be scored, or ``pending``, each
+with the evidence it rests on (the full-size photo, a source title). Those photos and rows are
+the same in v2, so the ledger serves both. ``effective_rows`` applies the decisions; live animals
+and not-food never share a photo with a food class.
 """
 
 import argparse
@@ -31,12 +38,20 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from ml import label_rules
+from ml import label_rules, photo_pairs
+from ml.photo_pairs import read_csv
+from ml.sources import nutrition5k
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/datasets"
-HOLDOUT = DATA / "holdout-v1.csv"
+VERSIONS = ("v1", "v2")
+VERSION = "v2"  # the one training avoids, ``check`` covers and models are compared on
+HOLDOUT = DATA / f"holdout-{VERSION}.csv"
 REVIEW = DATA / "holdout-v1-review.csv"
+SELECTION = DATA / "selection.csv"
+UNAVAILABLE = DATA / "unavailable-photos.csv"
+NEAR_PAIRS = DATA / "near-duplicates.csv"
+NEAR_HASHES = DATA / "near-duplicate-hashes.csv"
 NEAR_RUNS = DATA / "near-duplicate-runs.csv"
 DECISIONS = ("label", "exclude", "pending")
 FIELDS = [
@@ -57,15 +72,11 @@ FIELDS = [
 ]
 OI_SPLITS = ("validation", "test")
 N5K_SPLIT = "test"
+CAFE2 = "cafe2"  # Nutrition5k's second cafeteria: in no official split
 PER_CLASS = 25
 AUDIT_PER_LABEL = 30
 SEED = 7
 MIN_TO_MEASURE = 10
-
-
-def read_csv(path):
-    with Path(path).open(newline="") as f:
-        return list(csv.DictReader(f))
 
 
 def openimages_pairs(index_rows, splits=OI_SPLITS):
@@ -161,8 +172,18 @@ def live_animal_row(key, animals, tax, note):
     )
 
 
-def build(index_rows, n5k_rows, tax):
-    """All holdout rows, in a fixed order, and counts of what was set aside."""
+def n5k_split(r):
+    """A dish's official split, or its cafeteria when it is in none."""
+    return r["rgb_split"] or r["cafe"]
+
+
+def build(index_rows, n5k_rows, tax, photos=None):
+    """All holdout rows, in a fixed order, and counts of what was set aside.
+
+    Without ``photos`` this is v1. With the dishes that have an overhead photo it is v2: test
+    dishes that have one, then every Cafe 2 dish that has one.
+    """
+    splits = (N5K_SPLIT,) if photos is None else (N5K_SPLIT, CAFE2)
     pairs = openimages_pairs(index_rows)
     truth, left_out = baseline_view(pairs)
     rows, counts = [], Counter()
@@ -182,18 +203,22 @@ def build(index_rows, n5k_rows, tax):
         rows.append(live_animal_row(key, animals, tax, f"only Open Images label is {label}"))
     skip = label_rules.recipe_only(tax)
     for r in n5k_rows:
-        if r["rgb_split"] != N5K_SPLIT:
+        split = n5k_split(r)
+        if split not in splits:
             continue
         ingredients = json.loads(r["ingredients"])
         classes = label_rules.nutrition5k_dish(ingredients, skip)
         if not classes:
-            counts["nutrition5k_test_dishes_without_visible_class"] += 1
+            counts[f"nutrition5k_{split}_dishes_without_visible_class"] += 1
+            continue
+        if photos is not None and r["dish_id"] not in photos:
+            counts[f"nutrition5k_{split}_dishes_without_overhead_photo"] += 1
             continue
         rows.append(
             row(
                 "nutrition5k",
                 r["dish_id"],
-                N5K_SPLIT,
+                split,
                 classes,
                 label_rules.heaviest(ingredients, classes),
                 tax,
@@ -208,12 +233,12 @@ def build(index_rows, n5k_rows, tax):
     return rows, counts
 
 
-def summarize(rows, counts, tax):
+def summarize(rows, counts, tax, version=VERSION):
     scored = [r for r in rows if r["review"] != "pending"]
     per_class = Counter(c for r in scored for c in r["class_ids"].split("|"))
     foods = [c for c, v in tax.items() if v["category"] != "Not food"]
     return {
-        "version": "v1",
+        "version": version,
         "photos": len(rows),
         "scored_now": len(scored),
         "pending_review": len(rows) - len(scored),
@@ -239,6 +264,11 @@ def load_sources():
     index_rows = read_csv(DATA / "openimages-food-index.csv")
     n5k_rows = read_csv(DATA / "nutrition5k-dishes.csv")
     return index_rows, n5k_rows, tax
+
+
+def build_version(version, index_rows, n5k_rows, tax):
+    photos = None if version == "v1" else set(nutrition5k.overhead_photos())
+    return build(index_rows, n5k_rows, tax, photos)
 
 
 def write(rows, summary, out):
@@ -268,15 +298,24 @@ def problems(frozen, fresh, selection_rows, near_rows=()):
     leaked = [k for k in ((r["source"], r["image_ref"]) for r in selection_rows) if k in keys]
     if leaked:
         found.append(f"{len(leaked)} holdout photos are in selection.csv, e.g. {leaked[0]}")
-    allowed = {"openimages": set(OI_SPLITS), "nutrition5k": {N5K_SPLIT}}
+    allowed = {"openimages": set(OI_SPLITS), "nutrition5k": {N5K_SPLIT, CAFE2}}
     wrong = [r for r in frozen if r["split"] not in allowed.get(r["source"], set())]
     if wrong:
         found.append(f"{len(wrong)} holdout photos come from a training split")
     chosen = {r["image_ref"] for r in selection_rows}
-    near = [r for r in near_rows if r["other_set"] == "train" and r["other_ref"] in chosen]
+    near = photo_pairs.training_copies(near_rows) & chosen
     if near:
         found.append(f"{len(near)} training photos are near duplicates of holdout photos")
     return found
+
+
+def without_photo(rows, photos):
+    """Nutrition5k dishes in these rows that have no overhead photo to fetch."""
+    return sorted(
+        r["image_ref"]
+        for r in rows
+        if r["source"] == "nutrition5k" and r["image_ref"] not in photos
+    )
 
 
 def review_problems(frozen, decisions, tax):
@@ -346,35 +385,69 @@ def review_summary(frozen, decisions, tax):
     }
 
 
-def near_coverage(runs, frozen, selected):
-    """What the recorded near-duplicate runs compared. Complete only when one run hashed every
-    holdout photo and every selected training photo."""
-    total = Counter(r["source"] for r in frozen)
-    lines = []
-    for run in runs:
-        parts = [
-            f"{src} holdout {int(run[src + '_holdout_photos']):,} of {n:,}"
-            for src, n in sorted(total.items())
-        ]
-        lines.append(
-            f"near-duplicate run {run['run_date']} ({run['recorded_by']}): "
-            + ", ".join(parts)
-            + f", selected training {int(run['train_photos']):,} of {selected:,}; pairs within "
-            f"{run['max_distance']} bits: {run['holdout_pairs']} inside the holdout, "
-            f"{run['train_pairs']} with training"
-        )
-    complete = any(
-        int(run["train_photos"]) >= selected
-        and all(int(run[src + "_holdout_photos"]) >= n for src, n in total.items())
-        for run in runs
+def pair_problems(pairs, hash_rows, holdout_rows):
+    """Reasons the pairs file cannot be trusted: a bad review, or pairs the hashes disagree with.
+
+    ``plan`` may have dropped training photos since the run, so every hashed photo that is not in
+    the holdout counts as training here.
+    """
+    found = [
+        f"{p['holdout_ref']} / {p['other_ref']}: review must be same, different or empty"
+        for p in pairs
+        if p["review"] not in photo_pairs.REVIEWS
+    ]
+    held = {r["image_ref"] for r in holdout_rows}
+    hashes = {r["image_ref"]: int(r["dhash"], 16) for r in hash_rows}
+    fresh = photo_pairs.find(
+        {k: h for k, h in hashes.items() if k in held},
+        {k: h for k, h in hashes.items() if k not in held},
     )
+
+    def key(p):
+        return p["holdout_ref"], p["other_ref"], p["other_set"], int(p["distance"])
+
+    ours, theirs = {key(p) for p in pairs}, {key(p) for p in fresh}
+    if ours != theirs:
+        found.append(
+            f"near-duplicates.csv disagrees with the hashes: {len(theirs - ours)} pairs missing, "
+            f"{len(ours - theirs)} extra; run ml.near_duplicates again"
+        )
+    return found
+
+
+def near_coverage(hash_rows, pairs, holdout_rows, selection_rows):
+    """What has been compared, photo by photo. Complete only when every holdout photo and every
+    selected training photo has a hash and no pair still needs a person."""
+    hashed = {(r["source"], r["image_ref"]) for r in hash_rows}
+    lines, missing = [], 0
+    for name, rows in (("holdout", holdout_rows), ("training", selection_rows)):
+        keys = [(r["source"], r["image_ref"]) for r in rows]
+        total, have = Counter(k[0] for k in keys), Counter(k[0] for k in keys if k in hashed)
+        missing += len(keys) - sum(have.values())
+        lines.append(
+            f"hashed {name}: "
+            + ", ".join(f"{src} {have[src]:,} of {n:,}" for src, n in sorted(total.items()))
+        )
+    label = photo_pairs.labels(holdout_rows)
+    look = sum(photo_pairs.needs_look(p, label) for p in pairs)
+    copies = photo_pairs.training_copies(pairs)
+    sources = Counter(
+        {p["other_ref"]: p["other_source"] for p in pairs if p["other_ref"] in copies}.values()
+    )
+    cross = sum(p["other_set"] == "train" for p in pairs)
+    lines.append(
+        f"pairs: {cross:,} with training ({len(copies):,} training photos are copies"
+        + "".join(f", {src} {n:,}" for src, n in sorted(sources.items()))
+        + f"), {len(pairs) - cross:,} inside the holdout "
+        f"({len(photo_pairs.repeats(pairs, label)):,} repeats scored once), "
+        f"{look:,} waiting for a look"
+    )
+    complete = not missing and not look
+    why = [f"{missing:,} photos not hashed"] * bool(missing)
+    why += [f"{look:,} pairs waiting for a look"] * bool(look)
     lines.append(
         "cross-set near-duplicate check: "
-        + (
-            "complete"
-            if complete
-            else "NOT complete; no run has compared every holdout photo with the training photos"
-        )
+        + ("complete" if complete else f"NOT complete; {', '.join(why)}")
     )
     return lines, complete
 
@@ -383,40 +456,57 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Freeze or check the public holdout.")
     sub = p.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("freeze")
-    f.add_argument("--out", default=str(HOLDOUT))
+    f.add_argument("--version", choices=VERSIONS, default=VERSION)
+    f.add_argument("--out")
     c = sub.add_parser("check")
-    c.add_argument("--holdout", default=str(HOLDOUT))
-    c.add_argument("--selection", default=str(DATA / "selection.csv"))
-    c.add_argument("--near-duplicates", default=str(DATA / "near-duplicates.csv"))
+    c.add_argument("--selection", default=str(SELECTION))
+    c.add_argument("--near-duplicates", default=str(NEAR_PAIRS))
+    c.add_argument("--near-hashes", default=str(NEAR_HASHES))
     c.add_argument("--review", default=str(REVIEW))
-    c.add_argument("--near-runs", default=str(NEAR_RUNS))
     a = p.parse_args(argv)
     index_rows, n5k_rows, tax = load_sources()
-    rows, counts = build(index_rows, n5k_rows, tax)
-    summary = summarize(rows, counts, tax)
     if a.cmd == "freeze":
-        write(rows, summary, a.out)
+        rows, counts = build_version(a.version, index_rows, n5k_rows, tax)
+        summary = summarize(rows, counts, tax, a.version)
+        write(rows, summary, a.out or DATA / f"holdout-{a.version}.csv")
         print(json.dumps({k: v for k, v in summary.items() if k != "per_class"}, indent=1))
         return 0
-    near_path = Path(a.near_duplicates)
-    frozen, selection = read_csv(a.holdout), read_csv(a.selection)
-    decisions = read_csv(a.review) if Path(a.review).exists() else []
-    found = problems(
-        frozen, rows, selection, read_csv(near_path) if near_path.exists() else ()
-    ) + review_problems(frozen, decisions, tax)
-    for line in found:
-        print("problem:", line)
-    if not found:
-        print(
-            f"holdout IDs sound: {summary['photos']:,} photos, none in selection.csv "
-            "or a training split"
-        )
-        r = review_summary(frozen, decisions, tax)
-        print("review:", json.dumps({k: v for k, v in r.items() if not k.startswith("by_")}))
-    runs = read_csv(a.near_runs) if Path(a.near_runs).exists() else []
-    for line in near_coverage(runs, frozen, len(selection))[0]:
-        print(line)
-    return 1 if found else 0
+    photos = nutrition5k.overhead_photos()
+    selection, pairs = read_csv(a.selection), read_csv(a.near_duplicates)
+    hashes, decisions = read_csv(a.near_hashes), read_csv(a.review)
+    bad = False
+    for version in VERSIONS:
+        frozen = read_csv(DATA / f"holdout-{version}.csv")
+        fresh, _ = build_version(version, index_rows, n5k_rows, tax)
+        current = version == VERSION
+        bad_pairs = pair_problems(pairs, hashes, frozen) if current else []
+        near = pairs if current and not bad_pairs else ()
+        found = problems(frozen, fresh, selection, near) + bad_pairs
+        found += review_problems(frozen, decisions, tax)
+        lost = without_photo(frozen, photos)
+        if current:
+            if lost:
+                found.append(f"{len(lost)} holdout dishes have no overhead photo: {lost[0]}")
+            untrainable = without_photo(selection, photos)
+            if untrainable:
+                found.append(f"{len(untrainable)} selected dishes have no overhead photo")
+        for line in found:
+            print(f"problem in {version}:", line)
+        bad = bad or bool(found)
+        if not found:
+            print(
+                f"holdout {version} IDs sound: {len(frozen):,} photos, none in selection.csv "
+                "or a training split"
+            )
+        if lost and not current:
+            print(f"  superseded: {len(lost):,} of its dishes have no overhead photo to fetch")
+        if current and not found:
+            r = review_summary(frozen, decisions, tax)
+            print("review:", json.dumps({k: v for k, v in r.items() if k[:3] != "by_"}))
+        if current and not bad_pairs:
+            for line in near_coverage(hashes, pairs, frozen, selection)[0]:
+                print(line)
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

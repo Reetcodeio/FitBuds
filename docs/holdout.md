@@ -1,71 +1,125 @@
-# Public holdout v1: the test set training never sees
+# Public holdout: the test set training never sees
 
-`data/datasets/holdout-v1.csv` is frozen: its photos and rows never change. Use it to compare
-models before training is approved. Its summary at freeze time is `data/datasets/holdout-v1.json`.
-Decisions on the photos that were frozen as "review pending" live in
-`data/datasets/holdout-v1-review.csv`; `ml.unseen_holdout.effective_rows` applies them. Different
-photos mean a new file (`holdout-v2.csv`), never an edit.
+`data/datasets/holdout-v2.csv` is the current version. Use it to compare models before training is
+approved. A version is frozen: its photos and rows never change, and different photos mean a new
+file. Each has a summary at freeze time beside it (`.json`). Decisions on the photos that were
+frozen as "review pending" live in `data/datasets/holdout-v1-review.csv`, which serves both
+versions; `ml.unseen_holdout.effective_rows` applies them.
 
 ```sh
-python -m ml.unseen_holdout check   # IDs, review ledger, and what near-duplicate runs covered
+python -m ml.unseen_holdout check   # both versions' IDs, the review ledger, and what was compared
 ```
 
-## What is in it
+## Why there is a v2
+
+186 of the 680 Nutrition5k dishes in v1 have no overhead photo anywhere in the dataset. The index
+took the official `rgb_*_ids.txt` splits for a list of photos; they list the dishes with
+side-angle *videos*. The dataset's own files say so: its README offers overhead images "when
+available", and `dish_ids/README` says depth, from the same overhead camera, covers a subset of the
+dishes. Checked against the bucket's listing on 21 December 2026:
+
+| Dishes | Total | With `imagery/realsense_overhead/<dish>/rgb.png` | Without |
+|---|---:|---:|---:|
+| All | 5,006 | 3,490 | 1,516 |
+| `rgb_test` split | 709 | 507 | 202 |
+| `rgb_train` split | 4,059 | 2,755 | 1,304 |
+| Cafe 2, in no split | 238 | 228 | 10 |
+| Holdout v1 | 680 | 494 | **186** |
+| Training selection until then | 3,896 | 2,679 | **1,217** |
+
+No dish before `dish_1556572657` has an overhead photo; that accounts for 157 of the 186 and 1,042
+of the 1,217. The `depth_*_ids.txt` splits are close but not exact: three training dishes in them
+(`dish_1557862384`, `dish_1558109511`, `dish_1558109714`) have no photo either. So
+`data/datasets/nutrition5k-overhead.csv` lists the 3,490 photos themselves, with the size and MD5
+the bucket publishes, and everything that needs a photo goes by that list.
+`python -m ml.sources.nutrition5k overhead --check` compares it with the bucket.
+
+**v2 is v1 with two changes; every other row is identical.**
+
+- Out: the 186 dishes without a photo. v1 can never be scored or compared in full; it stays in the
+  repo exactly as it was frozen, and `check` still verifies it.
+- In: all 204 Cafe 2 dishes that have an overhead photo and a visible class. Cafe 2 is a second
+  cafeteria, photographed from the same overhead view. It is in no official split and was never used for
+  training. Nobody picked among its dishes. Its published dish totals say 0 kcal, so kcal is the sum
+  of the published kcal of each ingredient.
+
+Frames from the side-angle videos could have kept the 186 dishes, but they show another view (30° and
+60°, not overhead), need video decoding, and are about 20 MB per camera and dish.
+
+The Open Images photos did not change, so the plate-model baseline carries over. Scores on Nutrition5k
+photos from v1 and v2 are not comparable. Three classes fall under the 10 photos needed to measure
+them: tofu (17 to 8), oatmeal (17 to 7) and orange (23 to 9).
+
+## What is in v2
 
 | Part | Photos | Comes from | Labels | Measures |
 |---|---:|---|---|---|
 | Open Images | 1,520 | validation and test splits | `ml/label_rules.py` | international, healthy and junk food, mixed photos |
-| Nutrition5k | 680 | test split | ingredients of at least 5 g, no oil or spices | mixed meals, chicken dishes, weighed portions, oil |
+| Nutrition5k, Cafe 1 | 494 | test split | ingredients of at least 5 g, no oil or spices | mixed meals, chicken dishes, weighed portions, oil |
+| Nutrition5k, Cafe 2 | 204 | no official split | the same | the same, in a cafeteria training never saw |
 | Live-animal review | 61 | Open Images validation and test | reviewed at full size, see below | not-food answers, plus 3 fish dishes |
 
 The Open Images part is the plate-model baseline sample (seed 7, at most 25 photos per class).
 One baseline photo, labelled only Chicken and Egg, moved to the review group (it is a newly
-hatched chick in an incubator); the labels of the other 1,520 are unchanged, so the baseline
-results carry over.
+hatched chick in an incubator); the labels of the other 1,520 are unchanged.
 
-After review, 2,245 photos are scored and 16 are excluded; none is pending. Scored slices,
-from the class tags in `data/fitness_taxonomy.json`: healthy 1,487, mixed 868, weighed 680, junk
-328, international dishes 309, Indian 117, chicken dishes 92 and live animals 33; 42 photos are
-not food. 100 of the 179 food classes have at least 10 photos, the least that can be measured.
+After review, 2,263 photos are scored and 16 are excluded; none is pending. Scored slices,
+from the class tags in `data/fitness_taxonomy.json`: healthy 1,457, mixed 888, weighed 698, junk
+339, international dishes 314, Indian 121, chicken dishes 87 and live animals 33; 42 photos are
+not food. 97 of the 179 food classes have at least 10 photos, the least that can be measured.
 A photo whose classes are all in the "Not food" category is scored as "no food expected".
 
 ## Rules that keep it unseen
 
 1. `ml.build_dataset plan` trains on `train` splits only. Every other Open Images and
-   Nutrition5k photo is set aside: 2,200 holdout photos and 11,227 more that can serve as a
+   Nutrition5k photo is set aside: 2,218 holdout photos and 11,227 more that can serve as a
    validation set later.
 2. Every holdout photo is excluded from `selection.csv` by source and ID, whatever its split or
    review decision. Excluded and pending photos stay out of training too.
-3. Near duplicates are excluded once a run has compared the photos (next section).
-4. `ml.unseen_holdout check` fails if the frozen file no longer matches the rules or indexes, if
-   a holdout photo is in `selection.csv` or comes from a training split, if a listed near
-   duplicate is still in training, or if the review ledger is invalid: a decision on a photo
+3. Copies of holdout photos are excluded once a run has compared the photos (next section).
+4. `ml.unseen_holdout check` fails if a frozen file no longer matches the rules or indexes, if
+   a holdout photo is in `selection.csv` or comes from a training split, if a confirmed copy is
+   still in training, if the pairs file disagrees with the hashes, if a photo in v2 or the
+   selection does not exist, or if the review ledger is invalid: a decision on a photo
    that was not pending, a photo decided twice, a decision without evidence, an unknown class,
    or a live animal or not-food class on the same photo as a food class.
 
 ## Near duplicates
 
-They need the photos, so they cannot be found from the indexes alone. On a machine with the
-holdout and training photos:
+They need the photos, so they cannot be found from the indexes alone. On a machine that can reach
+both hosts, with 20 GB free:
 
 ```sh
-python -m ml.near_duplicates --holdout var/plate-baseline/images var/datasets/nutrition5k/holdout \
-    --train var/datasets/openimages/images var/datasets/nutrition5k/train \
-    --out data/datasets/near-duplicates.csv --recorded-by "<who, where>"
-python -m ml.build_dataset plan       # drops training photos paired with a holdout photo
-python -m ml.unseen_holdout check
+python -m ml.sources.nutrition5k overhead --check   # the photo list still matches the bucket
+python -m ml.fetch_photos plan                      # 47,260 photos
+python -m ml.fetch_photos estimate --workers 32     # exact size; lists anything unavailable
+python -m ml.fetch_photos fetch --workers 16        # rerun until it says "all there"
+python -m ml.fetch_photos verify --workers 8
+python -m ml.near_duplicates --workers 8 --recorded-by "<who, where>" \
+    --holdout var/near-dup/holdout/openimages var/near-dup/holdout/nutrition5k \
+    --train var/near-dup/train/openimages var/near-dup/train/nutrition5k
+python -m ml.build_dataset plan       # drops training copies
+python -m ml.unseen_holdout check     # must end "cross-set near-duplicate check: complete"
 ```
 
-Each run appends to `data/datasets/near-duplicate-runs.csv` how many holdout photos (per source)
-and selected training photos it hashed. Pairs inside the holdout are listed with `other_set` =
-`holdout`; score only the first photo of each pair.
+- **A pair** is two photos within 6 of 64 hash bits. A finer 256-bit hash confirms it within 40
+  bits; otherwise it is marked `look`. Open `var/near-dup/pairs.html` and write `same` or `different`
+  in the `review` column of `data/datasets/near-duplicates.csv`; a review overrides the hash and
+  survives a rerun.
+- **With training:** the training photo is dropped. The holdout never changes.
+- **Inside the holdout:** a repeat is scored once only when both photos carry the same classes and
+  grams. Nutrition5k scans a plate again after every added item, so most of its look-alikes are
+  different weighed meals and stay scored.
+- **A lost training photo** (404) goes through `python -m ml.fetch_photos record-unavailable`, then
+  `plan`. A lost holdout photo means a new version: stop and report it.
+- `check` counts coverage photo by photo from `data/datasets/near-duplicate-hashes.csv`, so it says
+  "complete" only when every holdout photo and every selected training photo was hashed and no pair
+  is waiting for a look.
 
-**Checked so far (one run, Codex on the Mac, 21 December 2026):** the 1,581 downloaded Open
-Images holdout photos (all 1,520 scored ones and the 61 review photos) were compared with each
-other and no pair was within 6 bits. That run had no training photos and none of the 680
-Nutrition5k holdout photos. So near duplicates between the holdout and the training photos,
-and any involving Nutrition5k photos, are **not ruled out**: the cross-set check is not done.
-`check` says so until one run has hashed every holdout photo and every selected training photo.
+**Checked so far (one run, Codex on the Mac, 21 December 2026):** the 1,581 Open Images holdout
+photos were compared with each other and no pair was within 6 bits. That run had no training photos
+and no Nutrition5k photos, and kept no hashes. So near duplicates between the holdout and the training
+photos are **not ruled out**: the cross-set check is not done, and `check` says so.
 
 ## Live animals, chicken dishes and hens
 

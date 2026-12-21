@@ -1,6 +1,7 @@
 """Label rules, the frozen public holdout and the training split stay apart."""
 
 import csv
+import hashlib
 import io
 import json
 import random
@@ -10,7 +11,8 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from ml import build_dataset, label_rules, near_duplicates, unseen_holdout
+from ml import build_dataset, label_rules, near_duplicates, photo_pairs, unseen_holdout
+from ml.sources import nutrition5k
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/datasets"
@@ -123,20 +125,62 @@ def test_reporting_tags_are_consistent(tax):
 
 
 @pytest.fixture(scope="module")
-def holdout():
-    index_rows, n5k_rows, tax = unseen_holdout.load_sources()
-    fresh, counts = unseen_holdout.build(index_rows, n5k_rows, tax)
-    return rows(DATA / "holdout-v1.csv"), fresh, counts
+def built():
+    sources = unseen_holdout.load_sources()
+    return {v: unseen_holdout.build_version(v, *sources) for v in unseen_holdout.VERSIONS}
+
+
+@pytest.fixture(scope="module", params=unseen_holdout.VERSIONS)
+def holdout(request, built):
+    fresh, counts = built[request.param]
+    return rows(DATA / f"holdout-{request.param}.csv"), fresh, counts
+
+
+@pytest.fixture(scope="module")
+def photos():
+    return nutrition5k.overhead_photos()
+
+
+def test_holdout_v1_is_still_the_file_that_was_frozen():
+    frozen = {
+        "holdout-v1.csv": "aedbf7b13f2b4d206c95864e3ec2a6a73c3d49723fed7b93a8b3ffc927d0473a",
+        "holdout-v1.json": "eb24fe3d44eb2ffc86ff1550e0dcea7b6014fb0c830e3f502cc9108691ecdc82",
+        "holdout-v1-review.csv": (
+            "237a594b4636456221d62f2e812480d9b32dac683bfcad537007669485e84b83"
+        ),
+    }
+    for name, sha in frozen.items():
+        assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == sha, name
+
+
+def test_holdout_v2_is_v1_without_the_missing_photos_plus_cafe_2(photos, tax):
+    v1 = {r["image_ref"]: r for r in rows(DATA / "holdout-v1.csv")}
+    v2 = {r["image_ref"]: r for r in rows(DATA / "holdout-v2.csv")}
+    gone, new = v1.keys() - v2.keys(), v2.keys() - v1.keys()
+    assert gone == set(unseen_holdout.without_photo(v1.values(), photos)) and len(gone) == 186
+    assert unseen_holdout.without_photo(v2.values(), photos) == []
+    assert all(v1[k] == v2[k] for k in v1.keys() & v2.keys())
+    # Every Cafe 2 dish with a photo and a visible class, so nobody picked among them.
+    skip = label_rules.recipe_only(tax)
+    cafe2 = {
+        r["dish_id"]
+        for r in rows(DATA / "nutrition5k-dishes.csv")
+        if r["cafe"] == "cafe2"
+        and r["dish_id"] in photos
+        and label_rules.nutrition5k_dish(json.loads(r["ingredients"]), skip)
+    }
+    assert new == cafe2 and len(new) == 204
+    assert {v2[k]["split"] for k in new} == {"cafe2"}
+    assert all(float(v2[k]["kcal"]) > 0 and float(v2[k]["grams"]) > 0 for k in new)
 
 
 def test_frozen_holdout_matches_the_rules_and_shares_nothing_with_training(holdout):
     frozen, fresh, _ = holdout
-    selection = rows(DATA / "selection.csv")
-    near = DATA / "near-duplicates.csv"
-    assert (
-        unseen_holdout.problems(frozen, fresh, selection, rows(near) if near.exists() else ())
-        == []
+    selection, pairs = (
+        rows(DATA / "selection.csv"),
+        photo_pairs.read_csv(unseen_holdout.NEAR_PAIRS),
     )
+    assert unseen_holdout.problems(frozen, fresh, selection, pairs) == []
 
 
 def test_holdout_comes_only_from_evaluation_splits(holdout, index_pairs):
@@ -145,7 +189,7 @@ def test_holdout_comes_only_from_evaluation_splits(holdout, index_pairs):
         if r["source"] == "openimages":
             assert r["split"] in ("validation", "test")
         else:
-            assert (r["source"], r["split"]) == ("nutrition5k", "test")
+            assert r["source"] == "nutrition5k" and r["split"] in ("test", "cafe2")
     for r in frozen:
         classes = set(r["class_ids"].split("|"))
         live = {"live-chicken", "live-fish"}
@@ -159,7 +203,7 @@ def test_holdout_comes_only_from_evaluation_splits(holdout, index_pairs):
 
 
 def test_holdout_covers_the_slices_we_report(holdout):
-    frozen, _, counts = holdout
+    frozen, fresh, counts = holdout
     scored = [r for r in frozen if r["review"] != "pending"]
     tags = {}
     for r in scored:
@@ -170,7 +214,9 @@ def test_holdout_covers_the_slices_we_report(holdout):
     pending = [r for r in frozen if r["review"] == "pending"]
     assert {r["class_ids"] for r in pending} == {"live-chicken", "live-fish"}
     assert len(pending) == 61 and counts["baseline_photos_now_live_animal"] == 1
-    summary = json.loads((DATA / "holdout-v1.json").read_text())
+    version = "v2" if any(r["split"] == "cafe2" for r in frozen) else "v1"
+    summary = json.loads((DATA / f"holdout-{version}.json").read_text())
+    assert summary["version"] == version
     assert summary["photos"] == len(frozen) and summary["pending_review"] == len(pending)
 
 
@@ -183,7 +229,9 @@ def test_holdout_checks_catch_leaks_training_splits_and_near_duplicates():
         {"source": "openimages", "image_ref": "a1"},
         {"source": "openimages", "image_ref": "t9"},
     ]
-    near = [{"holdout_ref": "a1", "other_ref": "t9", "other_set": "train", "distance": "3"}]
+    near = [
+        {"holdout_ref": "a1", "other_ref": "t9", "other_set": "train", "verdict": "confirmed"}
+    ]
     found = unseen_holdout.problems(frozen, frozen, selection, near)
     assert len(found) == 3
     assert any("selection.csv" in f for f in found)
@@ -220,11 +268,8 @@ def test_every_pending_photo_has_one_valid_decision(holdout, review, tax):
         "live-fish": 13,
         "not-food": 9,
     }
-    assert (summary["scored_now"], summary["still_pending"], summary["excluded"]) == (
-        2245,
-        0,
-        16,
-    )
+    assert (summary["still_pending"], summary["excluded"]) == (0, 16)
+    assert summary["scored_now"] == len(frozen) - 16
 
 
 TURKEY_SOURCES = {
@@ -319,60 +364,139 @@ def test_review_checks_catch_bad_decisions(tax):
         assert len(found) == 1 and expected in found[0], (decisions, found)
 
 
-def test_plan_counts_follow_the_review(holdout, review, tax):
-    frozen, _, _ = holdout
+def test_plan_counts_follow_the_review(review, tax):
+    frozen = rows(unseen_holdout.HOLDOUT)
+    pairs = photo_pairs.read_csv(unseen_holdout.NEAR_PAIRS)
     held, keys = build_dataset.holdout_counts(
-        DATA / "holdout-v1.csv", DATA / "holdout-v1-review.csv"
+        unseen_holdout.HOLDOUT, unseen_holdout.REVIEW, pairs
     )
     effective = unseen_holdout.effective_rows(frozen, review, tax)
+    skip = photo_pairs.repeats(pairs, photo_pairs.labels(effective))
     assert held == Counter(
-        c for r in effective if r["review"] != "pending" for c in r["class_ids"].split("|")
+        c
+        for r in effective
+        if r["review"] != "pending" and r["image_ref"] not in skip
+        for c in r["class_ids"].split("|")
     )
     assert keys == {(r["source"], r["image_ref"]) for r in frozen}
     plan = json.loads((DATA / "plan.json").read_text())
+    assert plan["holdout"] == unseen_holdout.HOLDOUT.name
     assert plan["holdout_per_class"] == {c: held.get(c, 0) for c in plan["holdout_per_class"]}
 
 
-def test_near_duplicate_coverage_is_complete_only_when_everything_was_compared():
-    frozen = [{"source": "openimages"}] * 3 + [{"source": "nutrition5k"}] * 2
-    run = {
-        "run_date": "2026-12-21",
-        "recorded_by": "t",
-        "openimages_holdout_photos": "3",
-        "nutrition5k_holdout_photos": "0",
-        "train_photos": "0",
-        "max_distance": "6",
-        "holdout_pairs": "0",
-        "train_pairs": "0",
+# --- what has been compared ----------------------------------------------------------------
+
+
+def pair(a, b, which="train", verdict="confirmed", review="", distance=0):
+    return {
+        "holdout_ref": a,
+        "other_ref": b,
+        "other_set": which,
+        "other_source": "nutrition5k",
+        "distance": distance,
+        "distance_256": 0,
+        "verdict": verdict,
+        "review": review,
     }
-    lines, complete = unseen_holdout.near_coverage([run], frozen, 10)
-    assert not complete and "NOT complete" in lines[-1]
-    assert "nutrition5k holdout 0 of 2" in lines[0] and "training 0 of 10" in lines[0]
-    assert not unseen_holdout.near_coverage([], frozen, 10)[1]
-    no_train = dict(run, nutrition5k_holdout_photos="2")
-    assert not unseen_holdout.near_coverage([no_train], frozen, 10)[1]
-    assert unseen_holdout.near_coverage([run, dict(no_train, train_photos="10")], frozen, 10)[1]
 
 
-def test_recorded_runs_and_reports_agree_on_near_duplicate_coverage(holdout):
-    frozen, _, _ = holdout
-    runs = rows(DATA / "near-duplicate-runs.csv")
+def held_row(ref, classes="pizza", grams="100.0"):
+    return {
+        "source": "nutrition5k",
+        "image_ref": ref,
+        "class_ids": classes,
+        "grams": grams,
+    }
+
+
+def test_coverage_is_complete_only_when_every_photo_is_hashed_and_no_pair_waits():
+    held = [held_row("h1"), held_row("h2", "pasta")]
+    chosen = [{"source": "openimages", "image_ref": "t1"}]
+    hashes = [
+        {"source": s, "image_ref": r, "dhash": "0" * 16}
+        for s, r in (("nutrition5k", "h1"), ("nutrition5k", "h2"), ("openimages", "t1"))
+    ]
+
+    def coverage(hash_rows, pairs=()):
+        return unseen_holdout.near_coverage(hash_rows, pairs, held, chosen)
+
+    assert coverage(hashes)[1] and coverage(hashes)[0][-1].endswith("check: complete")
+    for i in range(3):
+        lines, complete = coverage(hashes[:i] + hashes[i + 1 :])
+        assert not complete and "NOT complete; 1 photos not hashed" in lines[-1]
+    # The right number of hashes is not enough: they must be of these photos.
+    other = [*hashes[:2], {"source": "openimages", "image_ref": "t9", "dhash": "0" * 16}]
+    assert not coverage(other)[1]
+    assert not coverage(hashes, [pair("h1", "t1", verdict="look")])[1]
+    assert coverage(hashes, [pair("h1", "t1", verdict="look", review="different")])[1]
+    # Two holdout plates with different labels are both scored whatever they look like.
+    assert coverage(hashes, [pair("h1", "h2", "holdout", "look")])[1]
+
+
+def test_a_review_overrides_the_hash_and_only_real_copies_leave_training():
+    pairs = [
+        pair("h1", "copy"),
+        pair("h1", "not-a-copy", review="different"),
+        pair("h1", "unsure", verdict="look"),
+        pair("h1", "seen-same", verdict="look", review="same"),
+        pair("h1", "h2", "holdout"),
+    ]
+    assert photo_pairs.training_copies(pairs) == {"copy", "seen-same"}
+    with pytest.raises(ValueError):
+        photo_pairs.is_copy(pair("h1", "t", review="maybe"))
+
+
+def test_repeats_inside_the_holdout_need_the_same_labels():
+    label = photo_pairs.labels(
+        [held_row("a"), held_row("b"), held_row("c", grams="140.0"), held_row("d")]
+    )
+    pairs = [
+        pair("a", "b", "holdout"),
+        pair("a", "c", "holdout"),  # the same plate, weighed again with more food
+        pair("b", "d", "holdout"),  # b is already left out, so d still counts
+    ]
+    assert photo_pairs.repeats(pairs, label) == {"b"}
+
+
+def test_pairs_file_must_agree_with_the_hashes():
+    held = [held_row("h1")]
+    hashes = [
+        {"source": "nutrition5k", "image_ref": "h1", "dhash": f"{0:016x}"},
+        {"source": "openimages", "image_ref": "t1", "dhash": f"{7:016x}"},
+        {"source": "openimages", "image_ref": "t2", "dhash": f"{2**40 - 1:016x}"},
+    ]
+    good = pair("h1", "t1", distance="3")
+    assert unseen_holdout.pair_problems([good], hashes, held) == []
+    assert "1 pairs missing" in unseen_holdout.pair_problems([], hashes, held)[0]
+    extra = [good, pair("h1", "t2", distance="5")]
+    assert "1 extra" in unseen_holdout.pair_problems(extra, hashes, held)[0]
+    assert (
+        "disagrees" in unseen_holdout.pair_problems([dict(good, distance="2")], hashes, held)[0]
+    )
+    assert (
+        "review must" in unseen_holdout.pair_problems([dict(good, review="x")], hashes, held)[0]
+    )
+
+
+def test_reports_agree_on_near_duplicate_coverage():
     plan = json.loads((DATA / "plan.json").read_text())
-    assert plan["near_duplicate_runs"] == len(runs)
-    checked = max((int(r["train_photos"]) for r in runs), default=0)
-    assert plan["training_photos_checked_for_near_duplicates"] == checked
-    _, complete = unseen_holdout.near_coverage(runs, frozen, plan["selected_images"])
+    hashed = {
+        (r["source"], r["image_ref"]) for r in photo_pairs.read_csv(unseen_holdout.NEAR_HASHES)
+    }
+    chosen = {(r["source"], r["image_ref"]) for r in rows(DATA / "selection.csv")}
+    checked = plan["training_photos_checked_for_near_duplicates"]
+    assert checked == len(chosen & hashed)
     report = (ROOT / "docs/dataset-coverage.md").read_text()
-    if checked < plan["selected_images"]:
-        assert not complete and "not ruled out yet" in report
+    assert ("not ruled out yet" in report) == (checked < plan["selected_images"])
 
 
 # --- training selection ------------------------------------------------------------------
 
 
-def test_selection_holds_only_training_photos_with_food_labels(index_pairs, tax):
+def test_selection_holds_only_training_photos_with_food_labels(index_pairs, tax, photos):
     selection = rows(DATA / "selection.csv")
     keys = unseen_holdout.holdout_keys()
+    keys |= unseen_holdout.holdout_keys(DATA / "holdout-v1.csv")
     skip = label_rules.recipe_only(tax)
     for r in selection:
         assert r["split"] == "train", r
@@ -382,11 +506,12 @@ def test_selection_holds_only_training_photos_with_food_labels(index_pairs, tax)
         if r["source"] == "openimages":
             assert classes == label_rules.openimages_photo(index_pairs[r["image_ref"]])[0]
         if r["source"] == "nutrition5k":
-            assert not classes & skip
+            assert not classes & skip and r["image_ref"] in photos
     plan = json.loads((DATA / "plan.json").read_text())
     assert plan["selected_images"] == len(selection)
-    scored = [r for r in rows(DATA / "holdout-v1.csv") if r["review"] != "pending"]
+    scored = [r for r in rows(unseen_holdout.HOLDOUT) if r["review"] != "pending"]
     assert plan["set_aside"]["holdout"] == len(scored)
+    assert plan["set_aside"]["nutrition5k_without_overhead_photo"] == 1217
 
 
 def test_plan_orders_counts_by_size_then_name_never_by_hash():
@@ -396,7 +521,7 @@ def test_plan_orders_counts_by_size_then_name_never_by_hash():
         assert items == sorted(items, key=lambda kv: (-kv[1], kv[0])), key
 
 
-def test_training_pool_sets_aside_holdout_other_splits_and_near_duplicates():
+def test_training_pool_sets_aside_the_holdout_and_other_splits():
     def item(split):
         return {"classes": {"pizza"}, "split": split, "weighed": False, "boxes": False}
 
@@ -404,17 +529,24 @@ def test_training_pool_sets_aside_holdout_other_splits_and_near_duplicates():
         ("openimages", "keep"): item("train"),
         ("openimages", "held"): item("test"),
         ("openimages", "val"): item("validation"),
-        ("openimages", "dupe"): item("train"),
         ("extra", "nosplit"): item(""),
     }
-    pool, aside = build_dataset.training_pool(
-        items, {("openimages", "held")}, {"dupe"}, ("train",)
-    )
+    pool, aside = build_dataset.training_pool(items, {("openimages", "held")}, ("train",))
     assert set(pool) == {("openimages", "keep"), ("extra", "nosplit")}
-    assert dict(aside) == {
-        "holdout": 1,
-        "validation_or_test_split": 1,
+    assert dict(aside) == {"holdout": 1, "validation_or_test_split": 1}
+
+
+def test_copies_lost_photos_and_missing_photos_are_only_ever_taken_out():
+    keep, copy, lost, video = (("nutrition5k", x) for x in ("keep", "copy", "lost", "video"))
+    chosen = {keep, copy, lost, video}
+    left, why = build_dataset.leave_out(
+        chosen, {"copy", "video", "elsewhere"}, {lost, copy, ("openimages", "x")}, {video}
+    )
+    assert left == {keep}
+    assert why == {
+        "nutrition5k_without_overhead_photo": 1,
         "near_duplicate_of_holdout": 1,
+        "lost_by_host": 1,
     }
 
 
@@ -496,43 +628,54 @@ def test_close_pairs_equals_brute_force():
     assert found == brute and found
 
 
-def test_find_reports_holdout_pairs_once_and_folders_hash(tmp_path):
+def test_run_writes_hashes_pairs_and_sheet_and_keeps_reviews(tmp_path):
     for name, seed, scale in (("h1", 1, 1.0), ("h2", 1, 0.6), ("h3", 5, 1.0), ("t1", 5, 0.5)):
         folder = tmp_path / ("train" if name.startswith("t") else "holdout")
         folder.mkdir(exist_ok=True)
         reencoded(picture(seed), scale, 85).save(folder / f"{name}.jpg")
+    # Left over from an older selection: not listed, so not compared.
+    reencoded(picture(1), 0.5, 85).save(tmp_path / "train/old.jpg")
     (tmp_path / "holdout.csv").write_text(
-        "source,image_ref\nopenimages,h1\nopenimages,h2\nnutrition5k,h3\n"
+        "source,image_ref,class_ids,grams\n"
+        "openimages,h1,pizza,\nopenimages,h2,pizza,\nnutrition5k,h3,pasta,90.0\n"
     )
     (tmp_path / "selection.csv").write_text("source,image_ref\nopenimages,t1\n")
-    holdout = near_duplicates.hash_folder(tmp_path / "holdout")
-    train = near_duplicates.hash_folder(tmp_path / "train")
-    found = near_duplicates.find(holdout, train)
-    assert [(r["holdout_ref"], r["other_ref"], r["other_set"]) for r in found] == [
-        ("h3", "t1", "train"),
-        ("h1", "h2", "holdout"),
+    names = ("holdout", "train", "out", "hashes", "runs", "sheet", "holdout-csv", "selection")
+    files = {
+        "out": "pairs.csv",
+        "hashes": "hashes.csv",
+        "runs": "runs.csv",
+        "sheet": "sheet/pairs.html",
+        "holdout-csv": "holdout.csv",
+        "selection": "selection.csv",
+    }
+    args = [x for n in names for x in (f"--{n}", str(tmp_path / files.get(n, n)))]
+    near_duplicates.main([*args, "--recorded-by", "test"])
+    found = rows(tmp_path / "pairs.csv")
+    assert list(found[0]) == photo_pairs.PAIR_FIELDS
+    assert [
+        (p["holdout_ref"], p["other_ref"], p["other_set"], p["verdict"]) for p in found
+    ] == [
+        ("h3", "t1", "train", "confirmed"),
+        ("h1", "h2", "holdout", "confirmed"),
     ]
-    assert build_dataset.near_duplicate_refs(tmp_path / "missing.csv") == set()
-    out = tmp_path / "pairs.csv"
-    near_duplicates.main(
-        [
-            "--holdout",
-            str(tmp_path / "holdout"),
-            "--train",
-            str(tmp_path / "train"),
-            "--out",
-            str(out),
-            "--runs",
-            str(tmp_path / "runs.csv"),
-            "--holdout-csv",
-            str(tmp_path / "holdout.csv"),
-            "--selection",
-            str(tmp_path / "selection.csv"),
-            "--recorded-by",
-            "test",
-        ]
-    )
-    assert build_dataset.near_duplicate_refs(out) == {"t1"}
+    hashes = rows(tmp_path / "hashes.csv")
+    assert [h["image_ref"] for h in hashes] == ["h1", "h2", "h3", "t1"]
+    frozen, chosen = rows(tmp_path / "holdout.csv"), rows(tmp_path / "selection.csv")
+    assert unseen_holdout.pair_problems(found, hashes, frozen) == []
+    lines, complete = unseen_holdout.near_coverage(hashes, found, frozen, chosen)
+    assert complete and "1 training photos are copies, openimages 1" in lines[2]
+    assert "1 repeats scored once" in lines[2]
     (run,) = rows(tmp_path / "runs.csv")
     counted = [run[k] for k in near_duplicates.RUN_FIELDS[2:]]
     assert counted == ["2", "1", "1", "6", "1", "1"] and run["recorded_by"] == "test"
+    sheet = (tmp_path / "sheet/pairs.html").read_text()
+    assert sheet.count("<figure>") == 2 and 'src="../train/t1.jpg"' in sheet
+    # A person says otherwise; running again must not lose that.
+    assert build_dataset.near_duplicate_refs(tmp_path / "pairs.csv") == {"t1"}
+    found[0]["review"] = "different"
+    near_duplicates.write_csv(tmp_path / "pairs.csv", photo_pairs.PAIR_FIELDS, found)
+    near_duplicates.main([*args, "--workers", "2"])
+    assert rows(tmp_path / "pairs.csv") == found and rows(tmp_path / "hashes.csv") == hashes
+    assert build_dataset.near_duplicate_refs(tmp_path / "pairs.csv") == set()
+    assert build_dataset.near_duplicate_refs(tmp_path / "missing.csv") == set()
