@@ -12,7 +12,7 @@
  "set_aside": {
   "holdout": 2218,
   "lost_by_host": 0,
-  "near_duplicate_of_holdout": 0,
+  "near_duplicate_of_holdout": 34,
   "nutrition5k_without_overhead_photo": 1217,
   "validation_or_test_split": 11227
  },
@@ -76,13 +76,13 @@
   "water": 1
  },
  "min_visible_grams": 5.0,
- "selected_images": 44981,
+ "selected_images": 44947,
  "meets_minimum": false,
- "weighed_images": 2679,
+ "weighed_images": 2645,
  "images_with_boxes_or_masks": 37438,
  "per_source": {
   "openimages": 42302,
-  "nutrition5k": 2679
+  "nutrition5k": 2645
  },
  "classes": 179,
  "classes_at_or_above_minimum": 65,
@@ -167,22 +167,22 @@
   "quinoa": 113,
   "potato": 573,
   "sweet-potato": 189,
-  "corn": 254,
+  "corn": 249,
   "sandwich": 1101,
   "wrap": 167,
   "pancake": 379,
-  "apple": 1313,
+  "apple": 1288,
   "banana": 862,
-  "orange": 39,
+  "orange": 38,
   "mango": 169,
-  "grapes": 997,
+  "grapes": 995,
   "watermelon": 548,
   "papaya": 26,
   "pineapple": 469,
   "pomegranate": 245,
   "guava": 10,
-  "strawberry": 1437,
-  "berries": 255,
+  "strawberry": 1436,
+  "berries": 254,
   "kiwi": 22,
   "pear": 333,
   "peach": 248,
@@ -195,7 +195,7 @@
   "tomato": 1931,
   "onion": 449,
   "cucumber": 786,
-  "carrot": 978,
+  "carrot": 977,
   "cauliflower": 250,
   "cabbage": 422,
   "broccoli": 798,
@@ -365,7 +365,7 @@
    "id": "orange",
    "name": "Orange",
    "category": "Fruits",
-   "have": 39,
+   "have": 38,
    "available": 39
   },
   {
@@ -1251,7 +1251,7 @@
   "packaged-food": 0
  },
  "holdout": "holdout-v2.csv",
- "training_photos_checked_for_near_duplicates": 0,
+ "training_photos_checked_for_near_duplicates": 44947,
  "min_holdout_photos_to_measure": 10,
  "recipe_only_classes": [
   "black-pepper",
@@ -1721,7 +1721,7 @@
    {
     "id": "orange",
     "name": "Orange",
-    "train": 39,
+    "train": 38,
     "holdout": 9,
     "for": "training and evaluation"
    },
