@@ -298,8 +298,21 @@ export function Logger({
   }, [allFoods]);
   useEffect(() => {
     if (stage !== "search" || tab !== "All") return;
+    // Today loads the food list in the background. Reuse it when opening Add food
+    // instead of making the same hosted search request again.
+    if (!q.trim() && !group && allFoods.length) {
+      found(allFoods);
+      setOffline(false);
+      setSearching(false);
+      return;
+    }
     let active = true;
     setSearching(true);
+    const needle = q.trim().toLowerCase();
+    found(allFoods.filter((v) =>
+      (!group || v.group === group) &&
+      [v.name, v.hindi, ...(v.aliases || [])].join(" ").toLowerCase().includes(needle)
+    ));
     const timer = setTimeout(async () => {
       try {
         const list = await api<Food[]>(
@@ -333,7 +346,7 @@ export function Logger({
       active = false;
       clearTimeout(timer);
     };
-  }, [q, group, stage, tab, publicItems]);
+  }, [q, group, stage, tab, publicItems, allFoods]);
   useEffect(() => {
     if (stage !== "search" || tab !== "My meals" || savedMeals || !loadSavedMeals) return;
     let active = true;

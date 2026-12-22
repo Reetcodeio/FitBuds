@@ -22,6 +22,7 @@ import {
 } from "./src/client";
 import { canRememberDiary, closeDiarySession, isDiaryRemembered, openDiarySession, rememberDiary } from "./src/diarySession";
 import { loadToday, restLoader, type SavedMeal } from "./src/startup";
+import { readFoodCache, writeFoodCache } from "./src/foodCache";
 import { Library } from "./src/tracker/Library";
 import {
   Banner,
@@ -225,11 +226,14 @@ function Tracker() {
   const [rest] = useState(() =>
     restLoader(api, (r) => {
       if (r.saved) setSaved(r.saved);
-      if (r.foods) setFoods(r.foods);
+      if (r.foods) {
+        setFoods(r.foods);
+        writeFoodCache(r.foods);
+      }
     }),
   );
   const refresh = useCallback(
-    async (on: string, andRest = true) => {
+    async (on: string) => {
       const n = ++seq.current;
       const [pr, v, wl] = await loadToday<Profile, DayData, any[]>(api, on);
       if (n === seq.current) {
@@ -239,10 +243,9 @@ function Tracker() {
       profile(pr);
       allergies(pr.allergies.join(", "));
       setWeights(wl);
-      if (andRest) rest.reload().catch((e) => error(e.message));
       return pr;
     },
-    [rest],
+    [],
   );
   const boot = useCallback(async () => {
     if (opening.current) return;
@@ -254,8 +257,10 @@ function Tracker() {
         screenSet("setup");
         return;
       }
+      const cachedFoods = await readFoodCache();
+      if (cachedFoods.length) setFoods(cachedFoods);
       // Today's data only. Saved meals and the food list follow once Today is on screen.
-      const pr = await refresh(day(), false);
+      const pr = await refresh(day());
       setRemembered(isDiaryRemembered());
       if (pr.onboarded) {
         setFirstGuide(false);
@@ -915,6 +920,8 @@ function Tracker() {
                   entries: items.map((e) => e.id),
                   name: name.trim(),
                 });
+                const updatedSaved = await api<SavedMeal[]>("/saved-meals").catch(() => null);
+                if (updatedSaved) setSaved(updatedSaved);
                 setName("");
                 await show("Diary", date, "Saved “" + name.trim() + "”. Find it under My meals when you add food.");
               })
