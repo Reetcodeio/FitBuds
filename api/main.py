@@ -96,7 +96,15 @@ async def protect(req: Request, next_call):
             throttle((req.client.host if req.client else "", req.url.path.split("/")[2]), 90)
     except HTTPException as e:
         return JSONResponse({"detail": e.detail}, e.status_code)
-    resp = await next_call(req)
+    # Diagnostics: one line per API request in the Render log. No query, body or account.
+    began, status = time.monotonic(), 500
+    try:
+        resp = await next_call(req)
+        status = resp.status_code
+    finally:
+        if req.url.path.startswith("/v1"):
+            print(f"[req] {req.method} {req.url.path} {status} {time.monotonic() - began:.2f}s "
+                  f"commit={os.getenv('RENDER_GIT_COMMIT', '')[:7]}", flush=True)
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -136,23 +144,30 @@ DEFAULT = {
 
 def context(request: Request, uid=Depends(identity)):
     with transaction(uid) as db:
+        # Hosted writes run one at a time per account. Reads take no lock: a food search can last
+        # seconds, and anything queued behind it, such as saving a food, would time out in the app.
+        row = None
         if not store.LOCAL:
-            db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))", (uid,))
+            if request.method == "GET":
+                row = db.one("select data from profiles where user_id=?", (uid,))
+            if row is None:
+                db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))", (uid,))
             if db.one("select user_id from deletion_requests where user_id=?", (uid,)) and not (
                 request.method == "DELETE" and request.url.path == "/v1/account"
             ):
                 raise HTTPException(410, "Account deletion is in progress.")
         if store.LOCAL and not db.one("select user_id from dev_tokens where user_id=?", (uid,)):
             raise HTTPException(401)
-        db.sql(
-            "insert into profiles values (?,?) on conflict do nothing",
-            (uid, dump(DEFAULT)),
-        )
-        row = db.one(
-            "select data from profiles where user_id=?"
-            + ("" if store.LOCAL else " for update"),
-            (uid,),
-        )
+        if row is None:
+            db.sql(
+                "insert into profiles values (?,?) on conflict do nothing",
+                (uid, dump(DEFAULT)),
+            )
+            row = db.one(
+                "select data from profiles where user_id=?"
+                + ("" if store.LOCAL else " for update"),
+                (uid,),
+            )
         yield db, uid, {**DEFAULT, **json.loads(row["data"])}
 
 

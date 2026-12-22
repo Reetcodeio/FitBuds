@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 import { createClient } from "@supabase/supabase-js";
+import { resendIfDropped } from "./resend";
 
 export const base = (
   process.env.EXPO_PUBLIC_API_URL ||
@@ -186,20 +187,31 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     msg: string,
+    public timedOut = false,
   ) {
     super(msg);
   }
 }
+export const UNREACHABLE =
+  "You’re offline or the service is unreachable. Check the connection and try again.";
+/* The hosted service can take a minute to wake. Giving up sooner on a diary change reports it as
+   failed although the service then completes it. */
+const PATIENT = /^\/(diary|nutrition)\b/;
 export async function api<T = any>(
   path: string,
   method = "GET",
   data?: unknown,
-  timeoutMs = sb && method.toUpperCase() === "GET" ? 75000 : 18000,
+  timeoutMs = sb && (method.toUpperCase() === "GET" || PATIENT.test(path)) ? 75000 : 18000,
 ): Promise<T> {
+  const send = () => request<T>(path, method, data, timeoutMs);
+  return method.toUpperCase() === "GET" ? resendIfDropped(send) : send();
+}
+async function request<T>(path: string, method: string, data: unknown, timeoutMs: number): Promise<T> {
   const session = sb ? (await sb.auth.getSession()).data.session : null;
   const token = sb ? session?.access_token : active?.access_token;
   const form = data instanceof FormData;
   const ctrl = new AbortController();
+  const began = Date.now();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(base + "/v1" + path, {
@@ -226,10 +238,10 @@ export async function api<T = any>(
     return json;
   } catch (e) {
     if (e instanceof ApiError) throw e;
-    throw new ApiError(
-      0,
-      "You’re offline or the service is unreachable. Check the connection and try again.",
-    );
+    // Diagnostics: why the phone shows the offline message.
+    console.error("[req] no answer", method, path.split("?")[0], Date.now() - began + "ms",
+      ctrl.signal.aborted ? "app time limit" : String(e));
+    throw new ApiError(0, UNREACHABLE, ctrl.signal.aborted);
   } finally {
     clearTimeout(timer);
   }

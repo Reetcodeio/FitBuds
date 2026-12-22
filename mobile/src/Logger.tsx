@@ -7,6 +7,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Crypto from "expo-crypto";
 import { photoVision, suggestFromDevice } from "./deviceFoodPhoto";
+import { afterPause, matching, PAUSE_MS } from "./foodSearch";
 import { api, ApiError, day, fmt, Food, longDate, mealNow, num, Profile, sb } from "./client";
 import {
   Banner,
@@ -45,6 +46,7 @@ export const mealName = (m: string) => m[0].toUpperCase() + m.slice(1);
 const mealOptions = meals.map((m) => ({ value: m, label: mealName(m) }));
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+export type NewEntry = { id: string; date: string; meal: string };
 type ReadCode = { data: string; type: string };
 // A glass, a can, a small bottle and a large bottle.
 const WATER_AMOUNTS = [250, 330, 500, 750];
@@ -126,6 +128,8 @@ export function Logger({
   profile,
   initial,
   edit,
+  onAdd,
+  onLogged,
   onDone,
   start = "search",
   meal: startMeal,
@@ -139,7 +143,11 @@ export function Logger({
   profile: Profile;
   initial?: Food;
   edit?: any;
-  onDone: (msg: string) => void;
+  // Takes over saving a new entry: what to send, and the same entry as the diary shows it.
+  onAdd?: (body: NewEntry, shown: any) => void;
+  // An entry the server has saved while this screen stays open.
+  onLogged?: (entry: any) => void;
+  onDone: (msg: string, saved?: any) => void;
   start?: string;
   meal?: string;
   date: string;
@@ -233,6 +241,8 @@ export function Logger({
     reading = useRef(false),
     // Idempotency keys: a retried quick add or new food never creates a second one.
     quickKey = useRef<string>(edit?.id || Crypto.randomUUID()),
+    // The same for one-tap adds, by food and meal, until the server confirms each.
+    logKeys = useRef<Record<string, string>>({}),
     madeKey = useRef<string>(Crypto.randomUUID());
   useEffect(() => {
     mounted.current = true;
@@ -296,57 +306,44 @@ export function Logger({
   useEffect(() => {
     offlineFoods.current = allFoods;
   }, [allFoods]);
+  const blank = !q.trim() && !group;
+  // Today loads the food list in the background. Reuse it when opening Add food
+  // instead of making the same hosted search request again.
   useEffect(() => {
-    if (stage !== "search" || tab !== "All") return;
-    // Today loads the food list in the background. Reuse it when opening Add food
-    // instead of making the same hosted search request again.
-    if (!q.trim() && !group && allFoods.length) {
-      found(allFoods);
-      setOffline(false);
-      setSearching(false);
+    if (stage !== "search" || tab !== "All" || !allFoods.length) return;
+    if (!blank) {
+      // The list arrived after the typing: show its matches until the server answers.
+      found((v) => (v.length ? v : matching(allFoods, q, group)));
       return;
     }
-    let active = true;
+    found(allFoods);
+    setOffline(false);
+    setSearching(false);
+  }, [q, group, blank, stage, tab, allFoods]);
+  useEffect(() => {
+    if (stage !== "search" || tab !== "All" || (blank && offlineFoods.current.length)) return;
     setSearching(true);
-    const needle = q.trim().toLowerCase();
-    found(allFoods.filter((v) =>
-      (!group || v.group === group) &&
-      [v.name, v.hindi, ...(v.aliases || [])].join(" ").toLowerCase().includes(needle)
-    ));
-    const timer = setTimeout(async () => {
-      try {
-        const list = await api<Food[]>(
+    found(matching(offlineFoods.current, q, group));
+    return afterPause(
+      () =>
+        api<Food[]>(
           "/foods/search?q=" +
             encodeURIComponent(q) +
             (group ? "&group=" + encodeURIComponent(group) : ""),
-        );
-        if (active) {
-          found(list);
-          setOffline(false);
-        }
-      } catch {
-        if (active) {
-          setOffline(true);
-          found(
-            (sb ? offlineFoods.current : (publicItems() as unknown as Food[])).filter(
-              (v) =>
-                (!group || v.group === group) &&
-                [v.name, v.hindi, ...(v.aliases || [])]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(q.toLowerCase()),
-            ),
-          );
-        }
-      } finally {
-        if (active) setSearching(false);
-      }
-    }, 150);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [q, group, stage, tab, publicItems, allFoods]);
+        ),
+      (list) => {
+        found(list);
+        setOffline(false);
+        setSearching(false);
+      },
+      () => {
+        setOffline(true);
+        found(matching(sb ? offlineFoods.current : (publicItems() as unknown as Food[]), q, group));
+        setSearching(false);
+      },
+      q.trim() ? PAUSE_MS : 0,
+    );
+  }, [q, group, blank, stage, tab, publicItems]);
   useEffect(() => {
     if (stage !== "search" || tab !== "My meals" || savedMeals || !loadSavedMeals) return;
     let active = true;
@@ -559,15 +556,23 @@ export function Logger({
       feedback.current = key;
     }
     const b = { ...payload, id: entryId, date: edit?.date || date, meal };
-    await api("/diary" + (edit ? "/" + entryId : ""), edit ? "PATCH" : "POST", b);
+    if (!edit && onAdd) {
+      setImg(undefined);
+      // The preview is the server's own calculation for exactly this food and amount.
+      onAdd(b, { ...b, ...preview });
+      return;
+    }
+    const saved = await api("/diary" + (edit ? "/" + entryId : ""), edit ? "PATCH" : "POST", b);
     setImg(undefined);
-    onDone(edit ? "Saved " + f.name : "Added " + f.name + " to " + mealName(meal));
+    onDone(edit ? "Saved " + f.name : "Added " + f.name + " to " + mealName(meal), saved);
   };
   /* One tap on + logs the default serving, like MyFitnessPal's quick log in search. */
   const quickLog = (v: Food) =>
     run(async () => {
-      await api("/diary", "POST", {
-        id: Crypto.randomUUID(),
+      const key = meal + "/" + v.id;
+      logKeys.current[key] ||= Crypto.randomUUID();
+      const saved = await api("/diary", "POST", {
+        id: logKeys.current[key],
         date,
         meal,
         food_id: v.id,
@@ -576,6 +581,8 @@ export function Logger({
         milk: profile.chai_milk,
         sugar: profile.chai_sugar,
       });
+      delete logKeys.current[key];
+      onLogged?.(saved);
       setAdded((a) => ({ ...a, [v.id]: true }));
       setNote("Added " + v.name + " to " + mealName(meal) + ".");
     });
@@ -605,6 +612,7 @@ export function Logger({
         fmt(r.nutrients.kcal) +
         " kcal" +
         (quickEdit ? "" : " to " + mealName(meal)),
+      r,
     );
   };
   const saveMade = async () => {

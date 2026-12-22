@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, StatusBar, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
@@ -19,7 +19,10 @@ import {
   Profile,
   sb,
   shift,
+  UNREACHABLE,
 } from "./src/client";
+import { type Ahead, drop, loaded, put, withAhead } from "./src/ahead";
+import { resendIfDropped } from "./src/resend";
 import { canRememberDiary, closeDiarySession, isDiaryRemembered, openDiarySession, rememberDiary } from "./src/diarySession";
 import { loadToday, restLoader, type SavedMeal } from "./src/startup";
 import { readFoodCache, writeFoodCache } from "./src/foodCache";
@@ -54,7 +57,7 @@ import { TodayDashboard } from "./src/TodayDashboard";
 import { forgetSteps } from "./src/TodaySteps";
 import { MacroCards, MealCard, SCAN_BG, ScanCTA, StatCard } from "./src/premium";
 import { Calibration, Setup } from "./src/Setup";
-import { Logger, mealName, meals } from "./src/Logger";
+import { Logger, mealName, meals, type NewEntry } from "./src/Logger";
 import { Addons, openAddons } from "./src/Addons";
 import { Cook } from "./src/Cook";
 
@@ -92,6 +95,8 @@ type DayData = {
   day_goals?: { kcal?: number };
   activity?: { provider: string; steps: number | null; active_kcal: number | null };
 };
+// A new food whose save failed, kept so it can be sent again under the same ID.
+type Unsaved = { body: NewEntry; shown: any; text: string };
 const EMPTY_DAY: DayData = { entries: [], totals: {}, exercise: [], exercise_kcal: 0, water_ml: 0 };
 
 /* Goal − Food + Exercise = Remaining, the MyFitnessPal line. */
@@ -160,7 +165,9 @@ function Tracker() {
     [p, profile] = useState<Profile | null>(null),
     [foods, setFoods] = useState<Food[]>([]),
     [date, setDate] = useState(day()),
-    [d, setDay] = useState<DayData>(EMPTY_DAY),
+    [stored, setDay] = useState<DayData>(EMPTY_DAY),
+    [ahead, setAhead] = useState<Ahead<any>[]>([]),
+    [unsaved, setUnsaved] = useState<Unsaved[]>([]),
     [ideas, setIdeas] = useState<any>(null),
     [limit, minutes] = useState("60"),
     // null until loaded: saved meals arrive after Today.
@@ -186,6 +193,8 @@ function Tracker() {
     [menuMeal, setMenuMeal] = useState(""),
     [deleting, confirmDelete] = useState(false),
     [busy, working] = useState(false);
+  // The day as loaded, plus entries added since (see src/ahead.ts).
+  const d = useMemo(() => withAhead(stored, date, ahead), [stored, date, ahead]);
   const opening = useRef(false),
     running = useRef(false),
     mealKey = useRef(""),
@@ -215,13 +224,17 @@ function Tracker() {
   };
   // Only the newest load may update the screen, so a slow older reply can't show the wrong day.
   const seq = useRef(0);
-  const loadDay = useCallback(async (on: string) => {
-    const n = ++seq.current;
-    const v = await api<DayData>("/diary?date=" + on);
+  const showDay = useCallback((n: number, v: DayData, on: string) => {
     if (n !== seq.current) return;
     setDay(v);
     setDate(on);
+    setAhead((l) => loaded(l, n));
+    setUnsaved((l) => l.filter((u) => !v.entries.some((e) => e.id === u.body.id)));
   }, []);
+  const loadDay = useCallback(async (on: string) => {
+    const n = ++seq.current;
+    showDay(n, await api<DayData>("/diary?date=" + on), on);
+  }, [showDay]);
   // Saved meals and the food list load after Today's data (see src/startup.ts).
   const [rest] = useState(() =>
     restLoader(api, (r) => {
@@ -236,16 +249,13 @@ function Tracker() {
     async (on: string) => {
       const n = ++seq.current;
       const [pr, v, wl] = await loadToday<Profile, DayData, any[]>(api, on);
-      if (n === seq.current) {
-        setDay(v);
-        setDate(on);
-      }
+      showDay(n, v, on);
       profile(pr);
       allergies(pr.allergies.join(", "));
       setWeights(wl);
       return pr;
     },
-    [],
+    [showDay],
   );
   const boot = useCallback(async () => {
     if (opening.current) return;
@@ -293,7 +303,12 @@ function Tracker() {
   // Keep Today current across midnight; a selected historical diary stays on its date.
   useEffect(() => {
     if (!p) return;
-    const reload = () => refresh(screen === "Today" ? day() : date).catch((e) => error(e.message));
+    const reload = () =>
+      refresh(screen === "Today" ? day() : date).then(
+        // The connection is back, so an earlier message that it was gone no longer applies.
+        () => error((v) => (v === UNREACHABLE ? "" : v)),
+        (e) => error(e.message),
+      );
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") void reload();
     });
@@ -341,11 +356,45 @@ function Tracker() {
     if (p && saved === null && (screen === "More" || screen === "Meals"))
       rest.ensure().catch((e) => error(e.message));
   }, [p, saved, screen, rest]);
-  /* Go to a screen with fresh data for a day, then say what happened. */
-  const show = async (s: string, on: string, msg = "") => {
+  /* Go to a screen with fresh data for a day, then say what happened. Entries the server has just
+     saved show at once; reloading the day behind them can't undo that, so its failure isn't news. */
+  const show = async (s: string, on: string, msg = "", saved: any[] = []) => {
     nav(s);
+    if (saved.length) {
+      const n = seq.current;
+      setAhead((l) => saved.reduce((list, e) => put(list, e, n), l));
+      notice(msg);
+      refresh(on).catch(() => undefined);
+      return;
+    }
     await refresh(on);
     notice(msg);
+  };
+  /* Show a new entry at once and save it behind the screen. The server's copy then replaces it. If
+     the save fails, the entry comes off again and can be resent under the same ID, never twice. */
+  const addEntry = async (body: NewEntry, shown: any) => {
+    const owner = current()?.user_id;
+    const before = seq.current;
+    setUnsaved((l) => l.filter((u) => u.body.id !== body.id));
+    setAhead((l) => put(l, shown));
+    try {
+      const entry = await resendIfDropped(() => api("/diary", "POST", body));
+      if (current()?.user_id !== owner) return;
+      const n = seq.current;
+      setAhead((l) => put(l, entry, n));
+      notice("Added " + shown.name + " to " + mealName(body.meal));
+      // Unless another day is being opened, whose load this would replace.
+      if (n === before) refresh(body.date).catch(() => undefined);
+    } catch (e) {
+      if (current()?.user_id !== owner) return;
+      setAhead((l) => drop(l, body.id));
+      setUnsaved((l) => [...l, { body, shown, text: shown.name + " isn’t saved yet. " + (e as Error).message }]);
+    }
+  };
+  /* Opening an entry or saving a meal from it needs the server's copy. */
+  const needSaved = (ids: string[]) => {
+    if (ahead.some((a) => a.saved === undefined && ids.includes(a.entry.id)))
+      throw Error("Still saving. Try again in a moment.");
   };
   const log = (s = "search", f?: Food, e?: any, meal?: string) => {
     setLogSession((n) => n + 1);
@@ -362,6 +411,8 @@ function Tracker() {
     profile(null);
     setFoods([]);
     setDay(EMPTY_DAY);
+    setAhead([]);
+    setUnsaved([]);
     setDate(day());
     rest.cancel();
     setSaved(null);
@@ -378,13 +429,13 @@ function Tracker() {
   };
   const logSaved = async (id: string, meal: string) => {
     mealKey.current ||= Crypto.randomUUID();
-    await api("/saved-meals/" + id + "/log", "POST", {
+    const r = await api<any[]>("/saved-meals/" + id + "/log", "POST", {
       id: mealKey.current,
       date,
       meal,
     });
     mealKey.current = "";
-    await show("Diary", date, "Added to " + mealName(meal));
+    await show("Diary", date, "Added to " + mealName(meal), r);
   };
   const copyYesterday = async (meal: string) => {
     copyKey.current ||= Crypto.randomUUID();
@@ -395,13 +446,14 @@ function Tracker() {
       meal,
     });
     copyKey.current = "";
-    await show("Diary", date, `Copied ${r.length} ${r.length === 1 ? "item" : "items"} to ${mealName(meal)}`);
+    await show("Diary", date, `Copied ${r.length} ${r.length === 1 ? "item" : "items"} to ${mealName(meal)}`, r);
   };
   const setWater = async (ml: number) => {
     const r = await api<any>("/water", "PUT", { date, ml: Math.max(0, ml) });
     setDay((v) => ({ ...v, water_ml: r.water_ml }));
   };
   const reopen = async (id: string) => {
+    needSaved([id]);
     const e = await api("/diary/" + id);
     // Cooks, quick adds and package labels are not in the dish list, so ask for the exact food.
     const f =
@@ -457,6 +509,15 @@ function Tracker() {
     <>
       {!!note && <Banner text={note} onClose={() => notice("")} />}
       {!!err && <Banner error text={err} onClose={() => error("")} />}
+      {unsaved.map((u) => (
+        <Banner
+          key={u.body.id}
+          error
+          text={u.text}
+          action={{ label: "Try again", onPress: () => void addEntry(u.body, u.shown) }}
+          onClose={() => setUnsaved((l) => l.filter((v) => v !== u))}
+        />
+      ))}
     </>
   );
   const hide = !!p?.hide_numbers;
@@ -841,7 +902,15 @@ function Tracker() {
         savedMeals={saved}
         loadSavedMeals={rest.ensure}
         onLogSaved={(id, m) => run(() => logSaved(id, m))}
-        onDone={(s) => run(() => show("Diary", date, s))}
+        onAdd={(body, shown) => {
+          nav("Diary");
+          void addEntry(body, shown);
+        }}
+        onLogged={(entry) => {
+          const n = seq.current;
+          setAhead((l) => put(l, entry, n));
+        }}
+        onDone={(s, entry) => run(() => show("Diary", date, s, entry ? [entry] : []))}
         onImmersive={setImmersive}
       />
     );
@@ -915,6 +984,7 @@ function Tracker() {
             disabled={!items.length || !name.trim()}
             onPress={() =>
               run(async () => {
+                needSaved(items.map((e) => e.id));
                 await api("/saved-meals", "POST", {
                   id: Crypto.randomUUID(),
                   entries: items.map((e) => e.id),
