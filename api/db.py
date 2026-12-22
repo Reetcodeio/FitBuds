@@ -56,7 +56,12 @@ def transaction(user=None):
         import psycopg
         from psycopg.rows import dict_row
 
-        c = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
+        # Supabase's transaction pooler can hand the next transaction a different
+        # server session. Psycopg's named prepared statements are session-bound and
+        # otherwise fail intermittently with DuplicatePreparedStatement.
+        c = psycopg.connect(
+            os.environ["DATABASE_URL"], row_factory=dict_row, prepare_threshold=None
+        )
         c.execute("set local search_path=tracker,public,extensions")
         if user:
             c.execute("set local role tracker_api")
