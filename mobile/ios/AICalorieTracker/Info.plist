@@ -52,7 +52,7 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to the diary and development tools on your Mac while testing on this iPhone.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record your voice while cooking, such as "two tablespoons of ghee", so amounts are more accurate.</string>
+	<string>Record what you ate, or what you add while cooking, such as "two tablespoons of ghee".</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a food photo or a cooking video to analyze.</string>
 	<key>RCTNewArchEnabled</key>

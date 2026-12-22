@@ -254,6 +254,9 @@ const FIELDS: Record<string, string> = {
   grams: "Grams",
   katori: "Katori size",
   roti: "Roti size",
+  tsp_ml: "Teaspoon",
+  tbsp_ml: "Tablespoon",
+  cup_ml: "Cup",
   serving: "Serving size",
   name: "Name",
   override: "Daily energy",
@@ -339,8 +342,17 @@ export type Profile = {
   share_photos: boolean;
   diet: string;
   allergies: string[];
-  portions: { katori: number; roti: number };
+  // Spoon and cup sizes are there once the person has set them.
+  portions: { katori: number; roti: number; tsp_ml?: number; tbsp_ml?: number; cup_ml?: number };
   onboarded: boolean;
+  // Whether this server can analyze a cooking video. Without it, ingredients are typed in.
+  cook_video?: boolean;
+  // This server has no video AI: whatever is filmed, it answers with the same made-up dal.
+  cook_demo?: boolean;
+  // Which company's video analysis this person agreed to, and when.
+  cook_consent?: { version: string; at: string };
+  // Which wording about sending voice entries to outside AI companies they agreed to, and when.
+  voice_consent?: { version: string; at: string };
   targets: Record<string, any> | null;
   body: any;
   chai_milk: boolean;

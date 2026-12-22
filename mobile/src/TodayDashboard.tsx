@@ -18,6 +18,8 @@ type Props = {
   onDay: (date: string) => void;
   onExercise: () => void;
   onIdeas: () => void;
+  // Shown right under the calorie card: the app's main action.
+  action?: React.ReactNode;
 };
 
 function SymbolDisc({ kind }: { kind: "sun" | "steps" | "exercise" | "apple" }) {
@@ -136,7 +138,7 @@ function TotalPill({ label, value, icon }: { label: string; value: number | null
   );
 }
 
-export function TodayDashboard({ today, syncedActivity, logged, goal, food, exercise, minutes, hidden, onDay, onExercise, onIdeas }: Props) {
+export function TodayDashboard({ today, syncedActivity, logged, goal, food, exercise, minutes, hidden, onDay, onExercise, onIdeas, action }: Props) {
   const { c, dark, reduceMotion } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const hour = new Date().getHours();
@@ -199,6 +201,8 @@ export function TodayDashboard({ today, syncedActivity, logged, goal, food, exer
           </View>
         </>}
       </View>
+
+      {action}
 
       <Pressable accessibilityRole="button" accessibilityLabel={`Meal ideas. ${ideasDetail}`}
         onPress={onIdeas} style={({ pressed }) => [styles.habit, { backgroundColor: c.surface }, pressed && styles.pressed, pressScale(pressed, reduceMotion, 0.98)]}>

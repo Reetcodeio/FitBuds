@@ -24,25 +24,44 @@ const KATORI = [
 ];
 const ROTI: Record<string, number> = { small: 30, medium: 40, large: 60 };
 
+// Level US measures, which the API uses until a person sets their own.
+const MEASURES = { tbsp_ml: 14.79, tsp_ml: 4.93, cup_ml: 236.59 };
+const MEASURE_NAMES = [
+  ["tbsp_ml", "Your oil spoon (tablespoon)"],
+  ["tsp_ml", "Your teaspoon"],
+  ["cup_ml", "Your cup"],
+] as const;
+
 export function Calibration({
   initial,
   done,
   back,
 }: {
-  initial: { katori: number; roti: number };
+  initial: Profile["portions"];
   done: () => void;
   back?: Back;
 }) {
   const { c } = useTheme();
   const [k, setK] = useState(String(initial.katori)),
     [r, setR] = useState(String(initial.roti)),
+    [ml, setMl] = useState<Partial<Record<keyof typeof MEASURES, string>>>({}),
     [err, error] = useState(""),
     [busy, setBusy] = useState(false);
+  const shown = (key: keyof typeof MEASURES) =>
+    ml[key] ?? String(Math.round(initial[key] ?? MEASURES[key]));
   const save = async () => {
     setBusy(true);
     error("");
     try {
       await api("/portions", "PUT", { katori: +k, roti: +r });
+      // Only what was typed changes; the rest keeps its exact size.
+      if (Object.keys(ml).length)
+        await api("/portions/spoons", "PUT", {
+          tsp_ml: initial.tsp_ml ?? MEASURES.tsp_ml,
+          tbsp_ml: initial.tbsp_ml ?? MEASURES.tbsp_ml,
+          cup_ml: initial.cup_ml ?? null,
+          ...Object.fromEntries(Object.entries(ml).map(([key, v]) => [key, Number(v)])),
+        });
       done();
     } catch (e) {
       error((e as Error).message);
@@ -122,6 +141,21 @@ export function Calibration({
           />
         </View>
         <Field label="One roti" numeric unit="g" value={r} set={setR} />
+      </Section>
+      <Section
+        header="For cooking videos"
+        footer="The size is often printed on the spoon or cup. Otherwise count how many fill a marked bottle."
+      >
+        {MEASURE_NAMES.map(([key, label]) => (
+          <Field
+            key={key}
+            label={label}
+            numeric
+            unit="ml"
+            value={shown(key)}
+            set={(v) => setMl((s) => ({ ...s, [key]: v }))}
+          />
+        ))}
       </Section>
       {!!err && <Banner error text={err} />}
     </Screen>

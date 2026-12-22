@@ -4,12 +4,13 @@ import base64
 import json
 import os
 import re
+from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import Field
 
-from . import db, main, reference_library, catalog_store, plate_vision
+from . import db, main, reference_library, catalog_store, plate_vision, voice_entry, voice_guard
 from .addon_access import check_scan
 from .food import CAT
 from .recognition import upload
@@ -175,30 +176,35 @@ class Transcript(Input):
 
 @router.post("/voice")
 def voice(b: Transcript, ctx: main.Ctx):
-    parts = re.split(r"\s+and\s+|[,;\n]", b.text, flags=re.I)[:10]
-    items = []
-    for part in parts:
-        match = re.search(r"(\d+(?:\.\d+)?)\s*(?:g\b|grams?\b)", part, re.I)
-        grams = float(match.group(1)) if match else None
-        term = (part[: match.start()] + " " + part[match.end() :] if match else part).strip()
-        term = re.sub(r"^(?:of|some)\s+", "", term, flags=re.I)
-        if term:
-            items.append(
-                {
-                    "label": term,
-                    "grams": grams if grams and grams <= 5000 else None,
-                    "options": choices(ctx, term),
-                }
-            )
-    return {"items": items}
+    """Foods, grams and a meal from the words of one entry, for a person to check. Nothing is saved.
+
+    Plain rules read the words (api/voice_entry.py). Nothing sends them to an outside AI from here:
+    that is a separate route the person has to choose and agree to (api/voice.py).
+    """
+    entry = voice_entry.read(b.text)
+    items = [{**item, "options": choices(ctx, item["label"])} for item in entry["items"]]
+    return {"engine": voice_entry.ENGINE, "meal": entry["meal"], "items": items}
+
+
+class Reviewed(Input):
+    """The AI proposal the person checked, and the exact words it was read from."""
+
+    id: UUID
+    text: str = Field(min_length=1, max_length=1200)
 
 
 class Plate(Input):
     entries: list[main.Entry] = Field(min_length=1, max_length=12)
+    review: Reviewed | None = None
 
 
 @router.post("/log")
 def log_plate(b: Plate, ctx: main.Ctx):
     if len({e.id for e in b.entries}) != len(b.entries):
         raise HTTPException(422, "Each selected food needs a different entry ID.")
-    return [main.save(ctx, e) for e in b.entries]
+    if b.review:
+        voice_guard.reviewed(ctx, b.review.id, b.review.text, b.entries)
+    saved = [main.save(ctx, e) for e in b.entries]
+    if b.review:
+        voice_guard.saved(ctx, b.review.id)
+    return saved

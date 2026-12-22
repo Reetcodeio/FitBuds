@@ -34,4 +34,11 @@ CREATE TABLE IF NOT EXISTS health_daily (user_id text REFERENCES profiles ON DEL
 CREATE TABLE IF NOT EXISTS health_secrets (user_id text REFERENCES profiles ON DELETE CASCADE, provider text NOT NULL, secret text NOT NULL, PRIMARY KEY(user_id,provider));
 CREATE TABLE IF NOT EXISTS app_tokens (hash text PRIMARY KEY, user_id text NOT NULL REFERENCES profiles ON DELETE CASCADE, purpose text NOT NULL, expires bigint NOT NULL, data text NOT NULL);
 CREATE TABLE IF NOT EXISTS catalog_cache (id text PRIMARY KEY, data text NOT NULL);
+CREATE TABLE IF NOT EXISTS cook_days (user_id text NOT NULL REFERENCES profiles ON DELETE CASCADE, day text NOT NULL, analyses integer NOT NULL CHECK(analyses>=0), seconds integer NOT NULL CHECK(seconds>=0), PRIMARY KEY(user_id,day));
+CREATE TABLE IF NOT EXISTS cook_analyses (user_id text NOT NULL REFERENCES profiles ON DELETE CASCADE, id text NOT NULL, state text NOT NULL CHECK(state IN ('running','done','failed')), created bigint NOT NULL, data text NOT NULL, PRIMARY KEY(user_id,id));
+CREATE TABLE IF NOT EXISTS cook_spend (day text PRIMARY KEY, micros bigint NOT NULL CHECK(micros>=0));
+CREATE TABLE IF NOT EXISTS cook_uploads (remote text NOT NULL, provider text NOT NULL, created bigint NOT NULL, attempts integer NOT NULL, PRIMARY KEY(provider,remote));
+CREATE TABLE IF NOT EXISTS voice_days (user_id text NOT NULL REFERENCES profiles ON DELETE CASCADE, day text NOT NULL, clips integer NOT NULL CHECK(clips>=0), seconds integer NOT NULL CHECK(seconds>=0), reads integer NOT NULL CHECK(reads>=0), PRIMARY KEY(user_id,day));
+CREATE TABLE IF NOT EXISTS voice_requests (user_id text NOT NULL REFERENCES profiles ON DELETE CASCADE, id text NOT NULL, kind text NOT NULL CHECK(kind IN ('hear','read')), state text NOT NULL CHECK(state IN ('running','done','failed','saved')), created bigint NOT NULL, digest text NOT NULL, data text NOT NULL, PRIMARY KEY(user_id,id));
+CREATE TABLE IF NOT EXISTS voice_spend (day text PRIMARY KEY, micros bigint NOT NULL CHECK(micros>=0));
 CREATE TABLE IF NOT EXISTS app_access (user_id text PRIMARY KEY REFERENCES profiles ON DELETE CASCADE, tier text NOT NULL, expires bigint);

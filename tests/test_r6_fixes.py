@@ -13,23 +13,25 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from api import cooking, db, photo_scan
+from api import cook_guard, db, photo_scan, video_ai
 from api.main import buckets
 from api.tracker import app
+from tests.videos import allow, mp4, path, plain_settings
 
 
 class SlowProvider:
-    name, model = "stub", "stub"
+    name, model, max_clips, paid, demo = "stub", "stub", 1, False, False
+    notice = video_ai.SampleProvider.notice
 
     def __init__(self, seconds=0.0):
         self.seconds = seconds
         self.closed = False
 
-    def analyze(self, video, mime, hint=None):
+    def analyze(self, clips, prompt, schema, sending):
         time.sleep(self.seconds)
-        return {"dish_name": "Test", "events": [{"t": 1, "ingredient": "ghee", "name": "ghee",
-                                                  "amount": 1, "unit": "tbsp", "grams": 13,
-                                                  "evidence": "spoken", "confidence": 0.9}]}
+        ghee = {"t": 1, "ingredient": "ghee", "name": "ghee", "amount": 1, "unit": "tbsp",
+                "grams": 13, "evidence": "spoken", "confidence": 0.9}
+        return video_ai.Answer({"dish_name": "Test", "events": [ghee]})
 
     def close(self):
         self.closed = True
@@ -46,17 +48,20 @@ class R6FixesTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.enterContext(patch.object(db, "DB_PATH", str(Path(self.tmp.name) / "test.sqlite3")))
+        for p in plain_settings():
+            self.enterContext(p)
         self.enterContext(patch.dict(os.environ, {"OFF_LOOKUP": "0"}))
         buckets.clear()
         self.c = self.enterContext(TestClient(app))
         self.a = self.user()
 
     def user(self):
-        return {"Authorization": "Bearer " + self.c.post("/v1/dev/session").json()["access_token"]}
+        headers = {"Authorization": "Bearer " + self.c.post("/v1/dev/session").json()["access_token"]}
+        allow(self.c, headers)
+        return headers
 
     def video(self, headers):
-        return self.c.post("/v1/cook/analyze", headers=headers,
-                           files={"video": ("v.mp4", b"\x00" * 2048, "video/mp4")})
+        return self.c.post(path(), headers=headers, files={"video": ("v.mp4", mp4(), "video/mp4")})
 
     def test_food_from_photo_suggestion_can_be_logged(self):
         with patch.object(photo_scan, "observations", return_value=([("banana", .8)], [], "apple-vision")):
@@ -73,7 +78,7 @@ class R6FixesTest(unittest.TestCase):
         other = self.user()
         stub = SlowProvider(2.5)
         result = {}
-        with patch.object(cooking, "provider", return_value=stub):
+        with patch.object(video_ai, "for_server", return_value=stub):
             worker = threading.Thread(target=lambda: result.update(r=self.video(self.a)))
             worker.start()
             time.sleep(0.5)
@@ -100,7 +105,10 @@ class R6FixesTest(unittest.TestCase):
 
     def test_local_video_analyses_are_capped_for_the_whole_server(self):
         other = self.user()
-        with patch.object(cooking, "provider", return_value=SlowProvider()):
+        with (
+            patch.object(video_ai, "for_server", return_value=SlowProvider()),
+            patch.multiple(cook_guard, ANALYSES=99, SECONDS=9999),
+        ):
             for _ in range(10):
                 self.assertEqual(self.video(self.a).status_code, 200)
             self.assertEqual(self.video(other).status_code, 429)

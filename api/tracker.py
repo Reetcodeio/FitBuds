@@ -8,7 +8,7 @@ from fastapi import FastAPI, Query
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from . import db, main, reference_library, catalog_store
-from . import addon_access, diary_addons, health_links, meal_capture, food_search, billing
+from . import addon_access, diary_addons, health_links, meal_capture, food_search, billing, voice, voice_guard
 
 
 @asynccontextmanager
@@ -23,7 +23,11 @@ async def lifespan(app):
         async with main.app.router.lifespan_context(main.app):
             if db.LOCAL:
                 reference_library.seed()
-            yield
+            stop = voice_guard.start_tidying()
+            try:
+                yield
+            finally:
+                stop()
     finally:
         for k, v in provided.items():
             if os.environ.get(k) == v:
@@ -123,7 +127,7 @@ app.router.routes.extend(
 # These modules attach routes to diary_addons.router and health_links.router on import.
 for name in ("planning", "diary_extras", "fitbit_foods"):
     import_module(f".{name}", __package__)
-for addition in (addon_access, diary_addons, health_links, meal_capture, food_search, billing):
+for addition in (addon_access, diary_addons, health_links, meal_capture, food_search, billing, voice):
     app.include_router(addition.router)
 app.mount("/addons", StaticFiles(directory=main.store.ROOT / "addons_web", html=True), name="addons")
 app.mount("/", StaticFiles(directory=main.store.ROOT / "preview", html=True), name="diary")

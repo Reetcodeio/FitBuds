@@ -1,7 +1,7 @@
 import json
-import os
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
@@ -9,10 +9,23 @@ from uuid import uuid4
 import httpx
 from fastapi.testclient import TestClient
 
-from api import cooking, db, recognition
-from api.cooking import Event, GeminiProvider, match, resolve
+from api import db, recognition, video_ai, video_ai_gemini
+from api.cooking import Event, match, resolve
 from api.food import ING, ROOT
 from api.main import app, buckets
+from api.video_ai_gemini import GeminiProvider
+from tests.videos import allow, mp4, path, plain_settings
+
+
+@contextmanager
+def running(gem):
+    """Google's class as if it had been chosen, priced and agreed to. Nothing here reaches Google."""
+    with (
+        patch.object(gem, "ceiling", lambda *a: 0.01, create=True),
+        patch.object(gem, "notice", video_ai.SampleProvider.notice),
+        patch.object(video_ai, "for_server", return_value=gem),
+    ):
+        yield
 
 
 def kcal(key, grams):
@@ -79,7 +92,7 @@ class CookApiTest(unittest.TestCase):
         for p in (
             patch.multiple(db, DB_PATH=self.tmp.name + "/db"),
             patch.object(recognition, "PHOTO_ROOT", Path(self.tmp.name) / "private"),
-            patch.dict(os.environ, {"VIDEO_AI_PROVIDER": "sample"}),
+            *plain_settings(),
         ):
             p.start()
             self.addCleanup(p.stop)
@@ -88,6 +101,7 @@ class CookApiTest(unittest.TestCase):
         self.c.__enter__()
         self.addCleanup(self.c.__exit__, None, None, None)
         self.login(self.c.post("/v1/dev/session").json()["access_token"])
+        allow(self.c)
 
     def login(self, t):
         self.c.headers["Authorization"] = "Bearer " + t
@@ -163,14 +177,14 @@ class CookApiTest(unittest.TestCase):
         )
 
     def test_upload_type_check(self):
-        r = self.c.post("/v1/cook/analyze", files={"video": ("a.txt", b"hi", "text/plain")})
+        r = self.c.post(path(), files={"video": ("a.txt", b"hi", "text/plain")})
         self.assertEqual(r.status_code, 415)
-        r = self.c.post("/v1/cook/analyze", files={"video": ("a.mp4", b"x" * 100, "video/mp4")})
+        r = self.c.post(path(), files={"video": ("a.mp4", mp4(), "video/mp4")})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["provider"], "sample")
 
     def test_gemini_request_flow(self):
-        calls = []
+        calls, named = [], []
         answer = {
             "dish_name": "Egg bhurji",
             "events": [
@@ -209,6 +223,8 @@ class CookApiTest(unittest.TestCase):
         def handler(req):
             calls.append((req.method, req.url.path, dict(req.headers)))
             if req.url.path == "/upload/v1beta/files":
+                named.append(json.loads(req.content)["file"]["name"])
+                self.assertEqual(self.pending(), named)
                 return httpx.Response(
                     200, headers={"x-goog-upload-url": "https://up.example/x"}
                 )
@@ -241,20 +257,53 @@ class CookApiTest(unittest.TestCase):
             "k", "test-model", httpx.Client(transport=httpx.MockTransport(handler))
         )
         with (
-            patch.object(cooking, "provider", return_value=gem),
-            patch.object(cooking.time, "sleep"),
+            running(gem),
+            patch.object(video_ai_gemini.time, "sleep"),
         ):
-            r = self.c.post(
-                "/v1/cook/analyze", files={"video": ("c.mov", b"v" * 64, "video/quicktime")}
-            )
+            r = self.c.post(path(), files={"video": ("c.mov", mp4(), "video/quicktime")})
         self.assertEqual(r.status_code, 200, r.text)
         out = r.json()
         self.assertEqual(out["dropped_events"], 1)
         self.assertEqual([x["ingredient"] for x in out["lines"]], ["oil", "egg", "mustard_oil"])
         self.assertEqual(out["lines"][0]["grams"], 14.0)
         self.assertTrue(out["lines"][2]["needs_review"])
-        self.assertEqual(calls[-1][0], "DELETE")  # uploaded video copy is removed
+        # The copy that was named before the upload is the one that is removed after it.
+        self.assertEqual(calls[-1][:2], ("DELETE", "/v1beta/" + named[0]))
+        self.assertEqual(self.pending(), [])
         self.assertEqual(calls[0][2]["x-goog-upload-header-content-type"], "video/quicktime")
+
+    def pending(self):
+        with db.transaction() as t:
+            return [r["remote"] for r in t.rows("select remote from cook_uploads")]
+
+    def test_gemini_says_a_copy_is_gone_only_when_google_does(self):
+        for code, gone in ((200, True), (404, True), (403, False), (500, False), (429, False)):
+            http = httpx.Client(transport=httpx.MockTransport(lambda req, code=code: httpx.Response(code)))
+            self.assertIs(GeminiProvider("k", "m", http).delete("files/x"), gone, code)
+
+    def test_gemini_copy_is_removed_when_the_connection_drops_as_the_upload_ends(self):
+        deleted = []
+
+        def handler(req):
+            if req.method == "DELETE":
+                deleted.append(req.url.path)
+                return httpx.Response(200)
+            if req.url.host == "up.example":
+                raise httpx.ReadTimeout("cut off")
+            return httpx.Response(200, headers={"x-goog-upload-url": "https://up.example/x"})
+
+        gem = GeminiProvider("k", "m", httpx.Client(transport=httpx.MockTransport(handler)))
+        with running(gem):
+            r = self.c.post(path(), files={"video": ("c.mp4", mp4(), "video/mp4")})
+        self.assertEqual((r.status_code, len(deleted), self.pending()), (502, 1, []))
+
+    def test_gemini_cannot_run_without_a_known_most_it_can_cost(self):
+        http = httpx.Client(transport=httpx.MockTransport(lambda req: self.fail("Google was called")))
+        gem = GeminiProvider("k", "m", http)
+        gem.notice = video_ai.SampleProvider.notice
+        with patch.object(video_ai, "for_server", return_value=gem):
+            r = self.c.post(path(), files={"video": ("c.mp4", mp4(), "video/mp4")})
+        self.assertEqual(r.status_code, 503)
 
     def test_gemini_garbage_is_502(self):
         def handler(req):
@@ -273,8 +322,8 @@ class CookApiTest(unittest.TestCase):
             )
 
         gem = GeminiProvider("k", "m", httpx.Client(transport=httpx.MockTransport(handler)))
-        with patch.object(cooking, "provider", return_value=gem):
-            r = self.c.post("/v1/cook/analyze", files={"video": ("c.mp4", b"v", "video/mp4")})
+        with running(gem):
+            r = self.c.post(path(), files={"video": ("c.mp4", mp4(), "video/mp4")})
         self.assertEqual(r.status_code, 502)
 
 

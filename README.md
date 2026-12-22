@@ -12,7 +12,7 @@ For the current tracker, see [TRACKER-EDITION.md](TRACKER-EDITION.md). To instal
 
 **v8:** a full interface rebuild on Apple's design principles in two colors (steel and haldi), with light and dark appearance, plus fixes for 19 bugs found in a security and reliability pass. See [CHANGES-v8.md](CHANGES-v8.md).
 
-**New: Cook mode.** Record yourself cooking and the AI lists each ingredient and amount, then the app totals the pot and each serving. See [docs/cook-mode.md](docs/cook-mode.md). The 80,000–100,000 photo training dataset plan is in [docs/dataset.md](docs/dataset.md).
+**New: Cook mode.** List what went into the pot and the app totals it and each serving. Recording yourself cooking is built but has no video AI yet: a local test server shows a labelled demo instead. See [docs/cook-mode.md](docs/cook-mode.md). The 80,000–100,000 photo training dataset plan is in [docs/dataset.md](docs/dataset.md).
 
 **Building on iPhone or Simulator?** Start with [XCODE-START.md](XCODE-START.md). The Xcode workspace and Mac launcher are included.
 

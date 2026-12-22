@@ -6,26 +6,32 @@ calculated here from USDA ingredient data, so each number can be traced.
 
 import json
 import os
-import time
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from difflib import SequenceMatcher
 from typing import Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import Depends, File, Form, HTTPException, Query, Request, UploadFile
 from pydantic import Field
 
+from . import cook_guard
 from . import db as store
+from . import video_ai
 from .db import dump, identity
 from .food import ING, KEYS, ROOT, norm
-from .main import Ctx, app, context, throttle
+from .main import Ctx, app, context, kitchen, throttle
 from .targets import Input
+from .video_length import seconds as length_of
 
 PORTIONS = json.loads((ROOT / "data/ingredient_portions.json").read_text())["portions"]
-VIDEO_TYPES = {"video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/x-m4v"}
+# The kinds whose length can be read from the file. See video_length.py.
+VIDEO_TYPES = {"video/mp4", "video/quicktime", "video/3gpp", "video/x-m4v"}
 VIDEO_LIMIT = int(os.getenv("COOK_VIDEO_LIMIT_MB", "200")) * 1024 * 1024
+# A cook is filmed in short clips, so nobody has to record the pot simmering.
+MAX_CLIPS = 6
+EVIDENCE = ("scale", "label", "spoken", "visual")
 UNITS = ("g", "kg", "ml", "l", "tsp", "tbsp", "cup", "katori", "piece", "pinch")
 # Standard US volume measures, used only to scale a user's own calibrated spoons.
 STANDARD_ML = {"tsp": 4.93, "tbsp": 14.79}
@@ -295,7 +301,11 @@ def grams_per(key, unit, spoons):
         factor = spoons.get(unit, STANDARD_ML[unit]) / STANDARD_ML[unit]
         return units[unit] * factor, "USDA measure" + (" · your spoon" if factor != 1 else "")
     if unit == "cup" and "cup" in units:
-        return units["cup"], "USDA measure"
+        factor = spoons.get("cup", CUP_ML) / CUP_ML
+        return units["cup"] * factor, "USDA measure" + (" · your cup" if factor != 1 else "")
+    if unit == "katori" and "cup" in units and spoons.get("katori"):
+        ml = spoons["katori"]
+        return units["cup"] / CUP_ML * ml, f"USDA density · your {ml:g} ml katori"
     if unit in ("ml", "l") and "cup" in units:
         return units["cup"] / CUP_ML * (1000 if unit == "l" else 1), "USDA density"
     return None, None
@@ -303,12 +313,13 @@ def grams_per(key, unit, spoons):
 
 class Event(Input):
     t: float | None = Field(None, ge=0, le=86400)
+    clip: int | None = Field(None, ge=1, le=MAX_CLIPS)
     ingredient: str = Field(min_length=1, max_length=60)
     name: str | None = Field(None, max_length=100)
     amount: float | None = Field(None, ge=0, le=100000)
     unit: Literal[UNITS] | None = None
     grams: float | None = Field(None, ge=0, le=20000)
-    evidence: Literal["scale", "spoken", "visual", "user"] = "visual"
+    evidence: Literal["scale", "label", "spoken", "visual", "user"] = "visual"
     confidence: float = Field(0.5, ge=0, le=1)
     note: str | None = Field(None, max_length=300)
 
@@ -319,7 +330,7 @@ def resolve(e, spoons=None):
     key, warnings = e.ingredient, []
     label = e.name or e.ingredient
     if norm(label) in ZERO or key == "water":
-        ml = {"g": 1, "ml": 1, "kg": 1000, "l": 1000, "cup": CUP_ML, **STANDARD_ML}
+        ml = {"g": 1, "ml": 1, "kg": 1000, "l": 1000, "cup": spoons.get("cup", CUP_ML), **STANDARD_ML}
         grams = (
             e.amount * ml[e.unit]
             if e.amount is not None and e.unit in ml and e.evidence != "user"
@@ -354,7 +365,7 @@ def resolve(e, spoons=None):
         grams, basis = e.grams, "Your entry"
     elif e.unit in ("g", "kg") and e.amount is not None:
         grams = e.amount * (1000 if e.unit == "kg" else 1)
-        basis = "Scale reading" if e.evidence == "scale" else "Stated grams"
+        basis = {"scale": "Scale reading", "label": "Pack label"}.get(e.evidence, "Stated grams")
     elif e.unit and e.amount is not None:
         per, how = grams_per(key, e.unit, spoons)
         if per:
@@ -372,9 +383,13 @@ def resolve(e, spoons=None):
         warnings.append(NOTES[key])
     kcal100 = food_of(key)["per100"]["kcal"]
     fatty = kcal100 is not None and kcal100 > 600
+    # A shaky guess at ginger or one onion can't move the total, so it isn't worth a person's time.
+    minor = (
+        grams is not None and kcal100 is not None and kcal100 * grams / 100 / 2 < ASK_KCAL
+    )
     review = (
         grams is None
-        or e.confidence < 0.6
+        or (e.confidence < 0.6 and not minor)
         or (basis == "AI estimate" and fatty)
         or cooked
         or key.startswith("usda-")
@@ -392,6 +407,7 @@ def resolve(e, spoons=None):
 def line_base(e, key, name, grams):
     return {
         "t": e.t,
+        "clip": e.clip,
         "ingredient": key,
         "name": name,
         "label": e.name or e.ingredient,
@@ -407,6 +423,71 @@ def line_base(e, key, name, grams):
 def nutrition(key, grams):
     vals = food_of(key)["per100"]
     return {n: None if vals[n] is None else round(vals[n] * grams / 100, 3) for n in KEYS}
+
+
+# ---------- which amounts are worth asking about ----------
+
+ASK_KCAL = 40  # Ask only when the doubt about an amount is worth at least this much energy.
+ASK_MOST = 2
+# Dry goods and pourables that people measure with a cup.
+SCOOPED = {
+    "atta", "besan", "maida", "suji", "riceflour", "jowar_flour", "bajra_flour", "dalia_raw",
+    "quinoa_raw", "oats", "murmura", "rice", "sugar", "peanut", "milk", "curd", "cream",
+}  # fmt: skip
+
+
+def doubt(line):
+    """How far off the amount may be, as a share of it. Never ask what the cook already said."""
+    if line["evidence"] in ("scale", "label", "user"):
+        return 0
+    if line["evidence"] == "spoken":
+        return 0 if line["amount"] else 0.4
+    if line["unit"] == "piece" and line["amount"]:
+        return 0.15  # Counted, then a typical weight each.
+    return 0.5 if line["basis"] == "AI estimate" else 0.25
+
+
+def answers(key, grams, spoons):
+    """Amounts to choose from: the cook's own spoon or cup where one is used, otherwise grams."""
+    per100 = food_of(key)["per100"]
+    if (per100["fat"] or 0) > 80:
+        spoon, _ = grams_per(key, "tbsp", spoons)
+        if spoon:
+            return [{"label": f"{n} tbsp", "grams": round(n * spoon, 1)} for n in (1, 2, 3, 4)]
+    if key in SCOOPED or key.endswith("_raw"):
+        cup, _ = grams_per(key, "cup", spoons)
+        if cup:
+            return [
+                {"label": label, "grams": round(n * cup, 1)}
+                for n, label in ((0.5, "½ cup"), (1, "1 cup"), (1.5, "1½ cups"), (2, "2 cups"))
+            ]
+    base = max(25 * round((grams or 250) / 25), 50)
+    steps = [5 * round(base * n / 5) for n in (0.5, 1, 1.5, 2)]
+    return [{"label": f"{g} g", "grams": float(g)} for g in steps]
+
+
+def questions(lines, spoons=None):
+    """At most two amounts to confirm: the ones that could change the calories most."""
+    found = []
+    for i, x in enumerate(lines):
+        if not x["ingredient"] or x["ingredient"] == "water":
+            continue
+        kcal100 = food_of(x["ingredient"])["per100"]["kcal"] or 0
+        if x["grams"] is None:
+            worth = float("inf") if kcal100 >= 100 else 0
+        else:
+            worth = kcal100 * x["grams"] / 100 * doubt(x)
+        if worth >= ASK_KCAL:
+            found.append((worth, i, x))
+    found.sort(key=lambda f: (-f[0], f[1]))
+    return [
+        {
+            "line": i,
+            "ask": f"How much {x['label']} went in?",
+            "options": answers(x["ingredient"], x["grams"], spoons or {}),
+        }
+        for _, i, x in found[:ASK_MOST]
+    ]
 
 
 def total(lines):
@@ -445,13 +526,19 @@ def summary(lines, cooked_weight=None, servings=None):
 def spoons_of(ctx):
     db, uid, _ = ctx
     rows = db.rows(
-        "select label,grams from user_portions where user_id=? and label in ('tsp_ml','tbsp_ml')",
+        "select label,grams from user_portions where user_id=?"
+        " and label in ('tsp_ml','tbsp_ml','cup_ml')",
         (uid,),
     )
     return {r["label"][:-3]: r["grams"] for r in rows}
 
 
-# ---------- AI providers ----------
+def measures_of(ctx):
+    """The cook's own spoons, cup and katori. A katori of dal weighs about 1 g per ml."""
+    return {**spoons_of(ctx), "katori": kitchen(ctx)["katori"]}
+
+
+# ---------- what the video AI is asked ----------
 
 PROMPT = """You are watching a home cooking video, usually Indian home cooking.
 List every ingredient that goes INTO the pot, pan, cooker or bowl, in the order it is added.
@@ -462,7 +549,7 @@ For each addition give:
 - name: what the cook calls it, or what it looks like
 - amount and unit: one of g, kg, ml, l, tsp, tbsp, cup, katori, piece, pinch
 - grams: your best estimate of the weight in grams, always
-- evidence: "scale" if a kitchen-scale display is readable (use that exact number), "spoken" if the cook says the amount out loud, otherwise "visual"
+- evidence: "scale" if a kitchen-scale display is readable (use that exact number), "label" if the amount comes from a weight printed on the pack, "spoken" if the cook says the amount out loud, otherwise "visual"
 - confidence: 0 to 1, how sure you are of the amount (not the identity)
 
 Rules:
@@ -470,7 +557,9 @@ Rules:
 - If the same ingredient is added twice, list it twice.
 - Do not list things that are removed, discarded or only used for greasing a tawa unless it stays in the food.
 - Include water as ingredient "water".
-- Prefer spoken and scale amounts over visual guesses. Spoon sizes: level unless clearly heaped.
+- If a pack weight is readable, use it with the share of the pack that goes in: half of a 500 g pack is 250 g. If only part goes in and nobody says how much, estimate the share and use "visual".
+- Count things that come in pieces (eggs, onions, tomatoes) and use unit "piece". Count every spoon, cup and katori you see go in.
+- Prefer spoken, label and scale amounts over visual guesses. Spoon sizes: level unless clearly heaped.
 - If the cook weighs the finished dish, give cooked_weight_g. If they say how many servings, give servings.
 Return only JSON that matches the schema.
 
@@ -478,25 +567,26 @@ Catalog (key: USDA description):
 """
 
 SCHEMA = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
-        "dish_name": {"type": "STRING"},
-        "cooked_weight_g": {"type": "NUMBER", "nullable": True},
-        "servings": {"type": "INTEGER", "nullable": True},
+        "dish_name": {"type": "string"},
+        "cooked_weight_g": {"type": ["number", "null"]},
+        "servings": {"type": ["integer", "null"]},
         "events": {
-            "type": "ARRAY",
+            "type": "array",
             "items": {
-                "type": "OBJECT",
+                "type": "object",
                 "properties": {
-                    "t": {"type": "NUMBER"},
-                    "ingredient": {"type": "STRING"},
-                    "name": {"type": "STRING"},
-                    "amount": {"type": "NUMBER", "nullable": True},
-                    "unit": {"type": "STRING", "enum": list(UNITS), "nullable": True},
-                    "grams": {"type": "NUMBER", "nullable": True},
-                    "evidence": {"type": "STRING", "enum": ["scale", "spoken", "visual"]},
-                    "confidence": {"type": "NUMBER"},
-                    "note": {"type": "STRING", "nullable": True},
+                    "t": {"type": "number"},
+                    "ingredient": {"type": "string"},
+                    "name": {"type": "string"},
+                    "amount": {"type": ["number", "null"]},
+                    "unit": {"type": ["string", "null"], "enum": [*UNITS, None]},
+                    "grams": {"type": ["number", "null"]},
+                    "evidence": {"type": "string", "enum": list(EVIDENCE)},
+                    "clip": {"type": ["integer", "null"]},
+                    "confidence": {"type": "number"},
+                    "note": {"type": ["string", "null"]},
                 },
                 "required": ["t", "ingredient", "name", "grams", "evidence", "confidence"],
             },
@@ -517,122 +607,22 @@ def catalog_text():
     )
 
 
-class SampleProvider:
-    """Fixed timeline for demos and tests. It does not look at the video."""
-
-    name, model = "sample", "fixed timeline"
-
-    def analyze(self, video, mime, hint=None):
-        return json.loads((ROOT / "data/cook-sample.json").read_text())
+def instructions(count, hint=None):
+    text = PROMPT + catalog_text()
+    if count > 1:
+        text += clips_text(count)
+    return text + (f"\n\nThe cook says this dish is: {hint}" if hint else "")
 
 
-class GeminiProvider:
-    base = "https://generativelanguage.googleapis.com"
-
-    def __init__(self, key, model, client=None):
-        self.key, self.model = key, model
-        self.name = "gemini"
-        self.owned = client is None
-        self.http = client or httpx.Client(timeout=httpx.Timeout(300, connect=20))
-
-    def close(self):
-        if self.owned:
-            self.http.close()
-
-    def analyze(self, video, mime, hint=None):
-        head = {"x-goog-api-key": self.key}
-        start = self.http.post(
-            f"{self.base}/upload/v1beta/files",
-            headers={
-                **head,
-                "X-Goog-Upload-Protocol": "resumable",
-                "X-Goog-Upload-Command": "start",
-                "X-Goog-Upload-Header-Content-Length": str(len(video)),
-                "X-Goog-Upload-Header-Content-Type": mime,
-                "Content-Type": "application/json",
-            },
-            json={"file": {"display_name": "cook-" + uuid4().hex[:8]}},
-        )
-        start.raise_for_status()
-        url = start.headers["x-goog-upload-url"]
-        up = self.http.post(
-            url,
-            headers={
-                "Content-Length": str(len(video)),
-                "X-Goog-Upload-Offset": "0",
-                "X-Goog-Upload-Command": "upload, finalize",
-            },
-            content=video,
-        )
-        up.raise_for_status()
-        file = up.json()["file"]
-        try:
-            deadline = time.monotonic() + 300
-            while file.get("state") == "PROCESSING":
-                if time.monotonic() > deadline:
-                    raise HTTPException(
-                        504, "The video took too long to process. Try a shorter clip."
-                    )
-                time.sleep(2)
-                r = self.http.get(f"{self.base}/v1beta/{file['name']}", headers=head)
-                r.raise_for_status()
-                file = r.json()
-            if file.get("state") == "FAILED":
-                raise HTTPException(422, "The AI could not read this video. Try MP4 or MOV.")
-            text = (
-                PROMPT
-                + catalog_text()
-                + (f"\n\nThe cook says this dish is: {hint}" if hint else "")
-            )
-            r = self.http.post(
-                f"{self.base}/v1beta/models/{self.model}:generateContent",
-                headers=head,
-                json={
-                    "contents": [
-                        {
-                            "role": "user",
-                            "parts": [
-                                {"file_data": {"mime_type": mime, "file_uri": file["uri"]}},
-                                {"text": text},
-                            ],
-                        }
-                    ],
-                    "generationConfig": {
-                        "temperature": 0.1,
-                        "responseMimeType": "application/json",
-                        "responseSchema": SCHEMA,
-                    },
-                },
-            )
-            r.raise_for_status()
-            parts = r.json()["candidates"][0]["content"]["parts"]
-            return json.loads("".join(p.get("text", "") for p in parts))
-        finally:
-            # Videos are not kept: delete the uploaded copy right away.
-            try:
-                self.http.delete(f"{self.base}/v1beta/{file['name']}", headers=head)
-            except httpx.HTTPError:
-                pass
-
-
-def provider():
-    choice = os.getenv(
-        "VIDEO_AI_PROVIDER", "gemini" if os.getenv("GEMINI_API_KEY") else "sample"
+def clips_text(count):
+    return (
+        f"\n\nThere are {count} clips of the same cook, in order. Time passes between them. "
+        f'For each addition give "clip" (1 to {count}) and count t from the start of that clip. '
+        "List an addition once, even if it shows in two clips."
     )
-    if choice == "gemini":
-        if not os.getenv("GEMINI_API_KEY"):
-            raise HTTPException(
-                503, "Video AI is not configured. Set GEMINI_API_KEY on the server."
-            )
-        return GeminiProvider(
-            os.environ["GEMINI_API_KEY"], os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-        )
-    if choice == "sample" and store.MODE != "production":
-        return SampleProvider()
-    raise HTTPException(503, "Video AI is not configured.")
 
 
-def interpret(raw, spoons, provider_name, model):
+def interpret(raw, spoons, provider_name, model, demo=False):
     if not isinstance(raw, dict) or not isinstance(raw.get("events", []), list):
         raise HTTPException(502, "The video AI returned an unreadable answer. Try again.")
     lines, dropped = [], 0
@@ -644,11 +634,9 @@ def interpret(raw, spoons, provider_name, model):
             ev = {k: v for k, v in ev.items() if v is not None}
             if ev.get("unit") not in UNITS:
                 ev.pop("unit", None)
-            ev["evidence"] = (
-                ev.get("evidence")
-                if ev.get("evidence") in ("scale", "spoken", "visual")
-                else "visual"
-            )
+            if ev.get("clip") not in range(1, MAX_CLIPS + 1):
+                ev.pop("clip", None)
+            ev["evidence"] = ev.get("evidence") if ev.get("evidence") in EVIDENCE else "visual"
             lines.append(resolve(Event(**ev), spoons))
         except (ValueError, TypeError):
             dropped += 1
@@ -667,8 +655,10 @@ def interpret(raw, spoons, provider_name, model):
     return {
         "provider": provider_name,
         "model": model,
+        "demo": demo,
         "dish_name": str(raw.get("dish_name") or "My cook")[:100],
         "dropped_events": dropped,
+        "questions": questions(lines, spoons),
         **out,
     }
 
@@ -676,33 +666,85 @@ def interpret(raw, spoons, provider_name, model):
 # ---------- endpoints ----------
 
 
+@app.get("/v1/cook/status")
+def cook_status(ctx: Ctx):
+    return cook_guard.status(ctx)
+
+
+class Consent(Input):
+    version: str = Field(min_length=1, max_length=60)
+
+
+@app.put("/v1/cook/consent")
+def allow_video(b: Consent, ctx: Ctx):
+    return {"cook_consent": cook_guard.agree(ctx, b.version)}
+
+
+@app.delete("/v1/cook/consent")
+def stop_video(ctx: Ctx):
+    cook_guard.withdraw(*ctx)
+    return {"cook_consent": None}
+
+
+@app.get("/v1/cook/analyses/{key}")
+def analysis(key: UUID, ctx: Ctx):
+    """How a request ended, for a phone that lost the connection before it heard."""
+    db, uid, _ = ctx
+    found = cook_guard.find(db, uid, key)
+    if not found:
+        raise HTTPException(404)
+    return found
+
+
 @app.post("/v1/cook/analyze")
 def analyze(
     request: Request,
-    video: UploadFile = File(...),
+    id: UUID = Query(),
+    video: list[UploadFile] = File(...),
     hint: str | None = Form(None, max_length=100),
     uid: str = Depends(identity),
 ):
-    # Check the account and read spoon sizes in a short transaction, then release it. The
-    # provider call can take minutes and must not hold the diary's database lock meanwhile.
-    with contextmanager(context)(request, uid) as ctx:
-        # Local sessions are free to create, so a local server caps paid analyses as a whole.
-        throttle(("cook", "local server") if store.LOCAL else ("cook", uid), 10)
-        spoons = spoons_of(ctx)
-    mime = (video.content_type or "").split(";")[0].strip().lower()
-    if mime not in VIDEO_TYPES:
-        raise HTTPException(415, "Upload an MP4, MOV, WebM or 3GP video.")
-    data = video.file.read(VIDEO_LIMIT + 1)
-    if len(data) > VIDEO_LIMIT:
+    ai = video_ai.for_server()
+    if len(video) > MAX_CLIPS:
+        raise HTTPException(422, f"Send up to {MAX_CLIPS} clips for one cook.")
+    if len(video) > ai.max_clips:
+        raise HTTPException(422, "This video service takes one clip at a time.")
+    clips, total = [], 0
+    for v in video:
+        mime = (v.content_type or "").split(";")[0].strip().lower()
+        if mime not in VIDEO_TYPES:
+            raise HTTPException(415, "Upload an MP4, MOV or 3GP video.")
+        size = v.file.seek(0, os.SEEK_END)
+        v.file.seek(0)
+        if not size:
+            raise HTTPException(422, "The video is empty.")
+        lasts = length_of(v.file)
+        if lasts is None:
+            raise HTTPException(422, "The length of this video can’t be read. Record it with the phone’s camera.")
+        clips.append(video_ai.Clip(v.file, mime, size))
+        total += max(1, round(lasts))
+    if sum(c.size for c in clips) > VIDEO_LIMIT:
         raise HTTPException(
             413, "This video is too large. Record at a lower quality or trim it."
         )
-    if not data:
-        raise HTTPException(422, "The video is empty.")
-    ai = provider()
+    # Take the day's allowance and read spoon sizes in a short transaction, then release it. The
+    # provider call can take minutes and must not hold the diary's database lock meanwhile.
+    with contextmanager(context)(request, uid) as ctx:
+        # Local sessions are free to create, so a local server caps analyses as a whole.
+        throttle(("cook", "local server") if store.LOCAL else ("cook", uid), 10)
+        if done := cook_guard.earlier(ctx[0], uid, id):
+            return done
+        claim = cook_guard.reserve(ctx, id, total, len(clips), ai)
+        spoons = measures_of(ctx)
+    copies = cook_guard.Uploads(ai)
+    end = {}
     try:
-        raw = ai.analyze(data, mime, hint)
+        answer = ai.analyze(clips, instructions(len(clips), hint), SCHEMA, copies)
+        end["usd"] = answer.usd
+        end["result"] = interpret(answer.raw, spoons, ai.name, ai.model, ai.demo)
+        return end["result"]
     except httpx.HTTPStatusError as e:
+        end["unused"] = cook_guard.never_started(e)
         code = e.response.status_code
         raise HTTPException(
             429 if code == 429 else 502,
@@ -710,23 +752,29 @@ def analyze(
             if code == 429
             else "The video AI failed. Try again.",
         ) from None
-    except (httpx.HTTPError, KeyError, ValueError, IndexError):
+    except (video_ai.NotStarted, httpx.HTTPError, KeyError, ValueError, IndexError) as e:
+        end["unused"] = cook_guard.never_started(e)
         raise HTTPException(
             502, "The video AI returned an unreadable answer. Try again."
         ) from None
     finally:
-        del data
-        if hasattr(ai, "close"):
-            ai.close()
-    return interpret(raw, spoons, ai.name, ai.model)
+        # The answer is recorded first: a phone that gave up waiting can still ask for it.
+        try:
+            cook_guard.finish(uid, id, claim, **end)
+        finally:
+            try:
+                copies.clear()
+            finally:
+                if hasattr(ai, "close"):
+                    ai.close()
 
 
 @app.post("/v1/cook/sample")
 def sample(ctx: Ctx):
-    if store.MODE == "production":
+    if not video_ai.demo():
         raise HTTPException(404)
-    s = SampleProvider()
-    return interpret(s.analyze(b"", "video/mp4"), spoons_of(ctx), s.name, s.model)
+    s = video_ai.SampleProvider()
+    return interpret(s.analyze([], "", SCHEMA, None).raw, measures_of(ctx), s.name, s.model, s.demo)
 
 
 class Line(Input):
@@ -741,7 +789,7 @@ class Batch(Input):
     lines: list[Line] = Field(min_length=1, max_length=200)
     cooked_weight_g: float | None = Field(None, gt=0, le=50000)
     servings: int | None = Field(None, ge=1, le=100)
-    source: Literal["video", "manual"] = "video"
+    source: Literal["video", "manual", "demo"] = "video"
 
 
 def batch_summary(b):
@@ -804,6 +852,13 @@ def ingredients(ctx: Ctx, q: str = Query("", max_length=100)):
     ]
 
 
+def demo_name(name):
+    """A made-up cook says so in its name, because the name is what lists and the diary show."""
+    mark = "DEMO · "
+    own = name[len(mark.strip()):].strip() if name.upper().startswith(mark.strip()) else name
+    return (mark + (own or "My cook"))[:100]
+
+
 @app.post("/v1/cooks")
 def save_cook(b: Batch, ctx: Ctx):
     db, uid, _ = ctx
@@ -814,17 +869,20 @@ def save_cook(b: Batch, ctx: Ctx):
     if not weight:
         raise HTTPException(422, "The cook has no weight.")
     cid = uuid4().hex
+    demo = b.source == "demo"
     food = {
         "id": "cook-" + cid,
         "kind": "cook",
         "group": "My cooks",
-        "name": b.name,
+        "name": demo_name(b.name) if demo else b.name,
         "hindi": "",
         "aliases": [],
         "per100": s["per100"],
         "oil": False,
         "review": "your recipe",
-        "source": "Your cooking video" if b.source == "video" else "Your recipe",
+        "source": {"video": "Your cooking video", "manual": "Your recipe", "demo": "fitbuds demo"}[b.source],
+        # The diary shows this instead of "Your cook".
+        **({"demo": True, "basis": "Demo, not your cooking"} if demo else {}),
         "source_id": cid,
         "version": "1",
         "updated_at": datetime.now(UTC).date().isoformat(),
@@ -841,6 +899,8 @@ def save_cook(b: Batch, ctx: Ctx):
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     db.sql("insert into cooks values (?,?,?)", (uid, cid, dump(food)))
+    # The list has been checked and saved, so the AI's own copy of it is no longer needed.
+    db.sql("delete from cook_analyses where user_id=? and state='done'", (uid,))
     return food
 
 
@@ -865,12 +925,13 @@ def delete_cook(key: str, ctx: Ctx):
 class Spoons(Input):
     tsp_ml: float = Field(ge=2, le=10)
     tbsp_ml: float = Field(ge=7, le=30)
+    cup_ml: float | None = Field(None, ge=80, le=500)
 
 
 @app.put("/v1/portions/spoons")
 def calibrate_spoons(s: Spoons, ctx: Ctx):
     db, uid, _ = ctx
-    for k, v in s.model_dump().items():
+    for k, v in s.model_dump(exclude_none=True).items():
         db.sql(
             "insert into user_portions values (?,?,?) on conflict(user_id,label) do update set grams=excluded.grams",
             (uid, k, v),

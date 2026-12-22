@@ -60,6 +60,7 @@ import { Calibration, Setup } from "./src/Setup";
 import { Logger, mealName, meals, type NewEntry } from "./src/Logger";
 import { Addons, openAddons } from "./src/Addons";
 import { Cook } from "./src/Cook";
+import { forgetClips, sweepClips } from "./src/cookClips";
 
 const DIETS: Record<string, string> = {
   vegetarian: "Vegetarian",
@@ -300,6 +301,9 @@ function Tracker() {
   useEffect(() => {
     boot();
   }, [boot]);
+  useEffect(() => {
+    void sweepClips();
+  }, []);
   // Keep Today current across midnight; a selected historical diary stays on its date.
   useEffect(() => {
     if (!p) return;
@@ -599,6 +603,7 @@ function Tracker() {
             onDay={(on) => run(() => show("Diary", on))}
             onExercise={() => nav("Exercise")}
             onIdeas={() => nav("Ideas")}
+            action={p.cook_video ? <Button kind="filled" icon="video" label={p.cook_demo ? "Record my cooking (demo)" : "Record my cooking"} onPress={() => nav("Cook")} /> : undefined}
           />
         ) : <Working text="Loading today’s diary…" />}
         <MacroCards totals={d.totals} goals={goal ? p.targets : null} hidden={hide} />
@@ -915,7 +920,15 @@ function Tracker() {
       />
     );
   else if (p && screen === "Cook")
-    body = <Cook profile={p} onDone={(s) => run(() => show("Diary", day(), s))} />;
+    body = (
+      <Cook
+        profile={p}
+        onDone={(s) => run(() => show("Diary", day(), s))}
+        onSizes={() => nav("Calibration")}
+        onAge={() => nav("Targets")}
+        onConsent={(cook_consent) => profile({ ...p, cook_consent })}
+      />
+    );
   else if (p && screen === "Ideas")
     body = (
       <Screen
@@ -1026,7 +1039,7 @@ function Tracker() {
   } else if (p && screen === "Library")
     body = <Library back={() => nav("More")} select={(f) => log("portion", f)} />;
   else if (p && ["Connections","PhotoPlus","Voice"].includes(screen))
-    body = <Addons key={screen} mode={screen} date={date} back={() => run(() => show("Diary",date))} done={() => run(() => show("Diary",date,"Foods added"))}/>;
+    body = <Addons key={screen} mode={screen} date={date} onAge={() => nav("Targets")} onVoiceConsent={(voice_consent) => profile({ ...p, voice_consent })} back={() => run(() => show("Diary",date))} done={() => run(() => show("Diary",date,"Foods added"))}/>;
   else if (p && screen === "More")
     body = (
       <Screen large title="More">
@@ -1038,8 +1051,8 @@ function Tracker() {
           <Row title="Premium meal scan" onPress={() => nav("PhotoPlus")} chevron/>
           <Row title="Voice log" onPress={() => nav("Voice")} chevron/>
           <Row
-            title="Record my cooking"
-            subtitle="Film the pot; the app lists what went in"
+            title={!p.cook_video ? "Home cooking" : p.cook_demo ? "Record my cooking (demo)" : "Record my cooking"}
+            subtitle={!p.cook_video ? "List what went in the pot" : p.cook_demo ? "Try the screens; no AI looks at the video" : "Film the pot; the app lists what went in"}
             leading={<Icon name="cook" color={c.accentInk} weight={2} />}
             onPress={() => nav("Cook")}
           />
@@ -1135,6 +1148,33 @@ function Tracker() {
             value={p.memory}
             set={(v) => run(() => prefs({ memory: v }))}
           />
+          {!!p.cook_consent && (
+            <SwitchRow
+              label="Analyze my cooking videos"
+              detail="Turning it off stops uploads and deletes clips waiting on this phone. You’re asked again before the next one."
+              value
+              set={() =>
+                run(async () => {
+                  await api("/cook/consent", "DELETE");
+                  await forgetClips();
+                  profile({ ...p, cook_consent: undefined });
+                })
+              }
+            />
+          )}
+          {!!p.voice_consent && (
+            <SwitchRow
+              label="Voice entries with AI"
+              detail="Turning it off stops sending your voice and words to ElevenLabs and Anthropic. You’re asked again before the next one."
+              value
+              set={() =>
+                run(async () => {
+                  await api("/voice/consent", "DELETE");
+                  profile({ ...p, voice_consent: undefined });
+                })
+              }
+            />
+          )}
         </Section>
         <Section header="Your data">
           <Row action title="Export my data" onPress={() => run(exportData)} />
@@ -1143,6 +1183,7 @@ function Tracker() {
             title="Sign out"
             onPress={() =>
               run(async () => {
+                await forgetClips();
                 await closeDiarySession();
                 clear();
               })
@@ -1168,6 +1209,7 @@ function Tracker() {
                   const owner = current()?.user_id;
                   await api("/account", "DELETE");
                   if (owner) await forgetSteps(owner).catch(() => undefined);
+                  await forgetClips();
                   await closeDiarySession();
                   clear();
                 })
@@ -1378,6 +1420,7 @@ function Tracker() {
         title={"Add to " + dayName(date).toLowerCase().replace(/^\w/, (s) => s.toUpperCase())}
         onClose={() => setAdding(false)}
         actions={[
+          ...(p?.cook_video ? [{ label: p.cook_demo ? "Record my cooking (demo)" : "Record my cooking", icon: "video" as const, detail: p.cook_demo ? "Try the screens. No AI looks at the video" : "Film it. The app lists what went in", onPress: () => nav("Cook") }] : []),
           { label: "Log food", icon: "search", onPress: () => log("search") },
           { label: "Premium meal scan", icon: "scan", onPress: () => nav("PhotoPlus") },
           { label: "Voice log", icon: "search", onPress: () => nav("Voice") },
@@ -1389,7 +1432,7 @@ function Tracker() {
           { label: "Exercise", icon: "flame", onPress: () => nav("Exercise") },
           { label: "Water", icon: "water", detail: "Add a " + GLASS_ML + " ml glass", onPress: () => run(() => setWater(d.water_ml + GLASS_ML).then(() => notice("Added a glass of water"))) },
           { label: "Weight", icon: "scale", onPress: () => nav("Progress") },
-          { label: "Record my cooking", icon: "cook", onPress: () => nav("Cook") },
+          ...(p?.cook_video ? [] : [{ label: "Home cooking", icon: "cook" as const, detail: "List what went in the pot", onPress: () => nav("Cook") }]),
         ]}
       />
       <Sheet

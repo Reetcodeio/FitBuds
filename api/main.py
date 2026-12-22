@@ -18,7 +18,9 @@ from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from pydantic import Field
 
+from . import cook_guard
 from . import db as store
+from . import video_ai
 from .db import dump, identity, transaction
 from .food import KEYS, flags, matches, nutrients
 from .targets import Body, Input, targets
@@ -27,7 +29,11 @@ from .targets import Body, Input, targets
 @asynccontextmanager
 async def lifespan(app):
     store.initialize()
-    yield
+    stop = cook_guard.start_sweeping()
+    try:
+        yield
+    finally:
+        stop()
 
 
 app = FastAPI(title="AI Calorie Tracker API", version="0.1.0", lifespan=lifespan)
@@ -66,28 +72,62 @@ def throttle(key, count):
         queue.append(now)
 
 
+def note(req, status, began):
+    """Diagnostics: one line per API request in the Render log. No query, body or account."""
+    if req.url.path.startswith("/v1"):
+        print(f"[req] {req.method} {req.url.path} {status} {time.monotonic() - began:.2f}s "
+              f"commit={os.getenv('RENDER_GIT_COMMIT', '')[:7]}", flush=True)
+
+
 @app.middleware("http")
 async def protect(req: Request, next_call):
+    too_large, began = False, time.monotonic()
     if req.method in ("POST", "PUT", "PATCH"):
         video = req.url.path == "/v1/cook/analyze"
         if video:
-            # Check the sign-in before accepting a video-sized body into memory.
+            # Check everything that can be known before accepting a video-sized body.
             try:
-                await run_in_threadpool(identity, req.headers.get("authorization", ""))
+                uid = await run_in_threadpool(identity, req.headers.get("authorization", ""))
+                try:
+                    key = UUID(req.query_params.get("id", ""))
+                except ValueError:
+                    raise HTTPException(400, "Update the app to analyze cooking videos.") from None
+                done = await run_in_threadpool(cook_guard.before_upload, uid, key)
             except HTTPException as e:
+                note(req, e.status_code, began)
                 return JSONResponse({"detail": e.detail}, e.status_code)
+            if done:
+                note(req, 200, began)
+                return JSONResponse(done, headers={"Cache-Control": "no-store"})
         cap = COOK_LIMIT if video else LIMIT
         try:
             if int(req.headers.get("content-length", "0")) > cap:
                 return JSONResponse({"detail": "Upload is too large."}, 413)
         except ValueError:
             return JSONResponse({"detail": "Invalid length."}, 400)
-        parts = bytearray()
-        async for chunk in req.stream():
-            if len(parts) + len(chunk) > cap:
-                return JSONResponse({"detail": "Upload is too large."}, 413)
-            parts.extend(chunk)
-        req._body = bytes(parts)
+        if video:
+            # The form parser writes files to disk as they arrive. Count the bytes on the way
+            # past instead of holding the whole video in memory.
+            arrive, seen = req._receive, 0
+
+            async def counted():
+                nonlocal seen, too_large
+                message = await arrive()
+                seen += len(message.get("body", b""))
+                if seen > cap:
+                    # Stops the form parser, so a cut-off video never reaches the AI.
+                    too_large = True
+                    raise HTTPException(413)
+                return message
+
+            req._receive = counted
+        else:
+            parts = bytearray()
+            async for chunk in req.stream():
+                if len(parts) + len(chunk) > cap:
+                    return JSONResponse({"detail": "Upload is too large."}, 413)
+                parts.extend(chunk)
+            req._body = bytes(parts)
     try:
         # Only routes that work without signing in are limited by network address. Signed-in
         # routes are limited per account after authentication, so anonymous traffic (or users
@@ -96,15 +136,14 @@ async def protect(req: Request, next_call):
             throttle((req.client.host if req.client else "", req.url.path.split("/")[2]), 90)
     except HTTPException as e:
         return JSONResponse({"detail": e.detail}, e.status_code)
-    # Diagnostics: one line per API request in the Render log. No query, body or account.
     began, status = time.monotonic(), 500
     try:
         resp = await next_call(req)
+        if too_large:
+            resp = JSONResponse({"detail": "Upload is too large."}, 413)
         status = resp.status_code
     finally:
-        if req.url.path.startswith("/v1"):
-            print(f"[req] {req.method} {req.url.path} {status} {time.monotonic() - began:.2f}s "
-                  f"commit={os.getenv('RENDER_GIT_COMMIT', '')[:7]}", flush=True)
+        note(req, status, began)
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -432,9 +471,14 @@ def calc(body: Body):
     return targets(body)
 
 
+def shown(ctx, data):
+    """The profile as the app sees it: the saved part, kitchen sizes and what this server can do."""
+    return {**data, "portions": kitchen(ctx), "cook_video": cook_guard.offered(data), "cook_demo": video_ai.demo()}
+
+
 @app.get("/v1/profile")
 def profile(ctx: Ctx):
-    return {**ctx[2], "portions": kitchen(ctx)}
+    return shown(ctx, ctx[2])
 
 
 @app.post("/v1/profile/first-visit")
@@ -466,7 +510,7 @@ def update(p: Profile, ctx: Ctx):
     if p.allergies is not None:
         new["allergies"] = [s.strip().casefold() for s in p.allergies if s.strip()]
     db.sql("update profiles set data=? where user_id=?", (dump(new), uid))
-    return {**new, "portions": kitchen(ctx)}
+    return shown(ctx, new)
 
 
 @app.get("/v1/targets")
@@ -860,6 +904,10 @@ def export(ctx: Ctx):
         "diary_entries",
         "labels",
         "cooks",
+        "cook_days",
+        "cook_analyses",
+        "voice_days",
+        "voice_requests",
         "saved_meals",
         "saved_meal_items",
         "favorites",

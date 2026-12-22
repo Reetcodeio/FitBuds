@@ -32,7 +32,7 @@ module.exports = {
           cameraPermission:
             "Photograph a dish, or record yourself cooking so the app can list the ingredients and their amounts.",
           microphonePermission:
-            'Record your voice while cooking, such as "two tablespoons of ghee", so amounts are more accurate.',
+            'Record what you ate, or what you add while cooking, such as "two tablespoons of ghee".',
         },
       ],
       [
