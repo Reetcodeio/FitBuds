@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { current, fmt, longDate, shift } from "./client";
 import { useTheme } from "./theme";
 import { Icon, pressScale, Txt } from "./ui";
@@ -12,6 +12,7 @@ type Props = {
   goal: number;
   syncedActivity?: { provider: string; steps: number | null };
   food: number | null;
+  nutrients: Record<"protein" | "carbs" | "fiber", number | null>;
   exercise: number;
   minutes: number;
   hidden: boolean;
@@ -70,58 +71,56 @@ function OrangeBackdrop() {
   );
 }
 
-function arcPoint(fraction: number, radius: number) {
-  const angle = Math.PI * (1 - fraction);
-  return { x: 160 + radius * Math.cos(angle), y: 154 - radius * Math.sin(angle) };
-}
+const ringParts = [
+  { key: "protein", label: "Protein", color: "#FFE4A3" },
+  { key: "carbs", label: "Carbs", color: "#A8DDF9" },
+  { key: "fiber", label: "Fiber", color: "#B9E8B3" },
+] as const;
 
-function RemainingGauge({ food, budget, onPress }: {
+function RemainingGauge({ food, budget, nutrients, onPress }: {
   food: number | null;
   budget: number;
+  nutrients: Record<"protein" | "carbs" | "fiber", number | null>;
   onPress: () => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const { reduceMotion } = useTheme();
   const remaining = budget > 0 && food !== null ? budget - food : null;
-  const fraction = remaining === null || budget <= 0 ? null : Math.min(1, Math.max(0, remaining / budget));
-  const end = arcPoint(fraction ?? 0, 130);
-  const inner = arcPoint(fraction ?? 0, 112);
-  const outer = arcPoint(fraction ?? 0, 148);
   const value = fmt(remaining === null ? food : Math.abs(remaining));
   const title = budget > 0 ? "Daily calorie goal" : "Calories logged";
   const label = remaining !== null && remaining < 0 ? "over budget" : "remaining";
   const caption = budget > 0 ? `${label} of ${fmt(budget)} kcal` : "No goal yet. Set one in More.";
-  const separate = fontScale > 1.35 || width < 320;
-  const reading = (
-    <View style={[styles.reading, !separate && styles.insideGauge]}>
-      <Txt v="caption" style={styles.white}>{title}</Txt>
-      <Txt v="hero" style={[styles.number, { fontSize: width < 365 ? 36 : 46 }]}>{value}</Txt>
-      <Txt v="footnote" center style={styles.white}>{caption}</Txt>
-    </View>
-  );
+  const size = Math.min(244, width - 92);
+  const circumference = 2 * Math.PI * 88;
+  const arc = circumference / 3 - 10;
+  const nutrition = ringParts.map(({ key, label: name }) =>
+    `${name} ${nutrients[key] == null ? "unknown" : `${Math.round(nutrients[key] * 10) / 10} grams`}`,
+  ).join(", ");
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}. ${caption}. Open the diary`}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${value}. ${caption}. ${nutrition}. Open the diary`}
       onPress={onPress} style={({ pressed }) => [styles.gaugeButton, pressed && styles.pressed, pressScale(pressed, reduceMotion, 0.98)]}>
-      <View style={styles.gauge}>
-        <Svg width="100%" height="100%" viewBox="0 0 320 160" accessible={false}>
-          <Path d="M30 154 A130 130 0 0 1 290 154" fill="none" stroke="rgba(255,255,255,.26)" strokeWidth="27" />
-          {fraction !== null && Array.from({ length: 76 }, (_, i) => {
-            const a = arcPoint((i + .25) / 76, 117);
-            const b = arcPoint((i + .75) / 76, 143);
-            return <Line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="rgba(255,255,255,.47)" strokeWidth="1.45" />;
-          })}
-          {fraction !== null && fraction > 0 && (
-            <Path d={`M30 154 A130 130 0 0 1 ${end.x} ${end.y}`} fill="none" stroke="#FFFEFB" strokeWidth="27" />
-          )}
-          {fraction !== null && <>
-            <Line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="#FFFFFF" strokeWidth="2.5" />
-            <Circle cx={inner.x} cy={inner.y} r="3.8" fill="#FFFFFF" />
-            <Circle cx={outer.x} cy={outer.y} r="3.8" fill="#FFFFFF" />
-          </>}
+      <View style={[styles.gauge, { width: size, height: size }]}>
+        <Svg width={size} height={size} viewBox="0 0 220 220" accessible={false}>
+          <Circle cx="110" cy="110" r="88" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="19" />
+          {ringParts.map(({ key, color }, i) => (
+            <Circle key={key} cx="110" cy="110" r="88" fill="none" stroke={color} strokeWidth="19"
+              strokeDasharray={[arc, circumference - arc]} rotation={-90 + i * 120} origin="110, 110" />
+          ))}
         </Svg>
-        {!separate && reading}
+        <View style={styles.reading}>
+          <Txt v="caption" center style={styles.white}>{title}</Txt>
+          <Txt v="hero" style={[styles.number, { fontSize: fontScale > 1.35 || width < 365 ? 34 : 46 }]}>{value}</Txt>
+          <Txt v="footnote" center style={styles.white}>{caption}</Txt>
+        </View>
       </View>
-      {separate && reading}
+      <View style={styles.legend}>
+        {ringParts.map(({ key, label: name, color }) => (
+          <View key={key} style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: color }]} />
+            <Txt v="footnote" style={styles.white}>{name} {nutrients[key] == null ? "—" : `${Math.round(nutrients[key] * 10) / 10} g`}</Txt>
+          </View>
+        ))}
+      </View>
     </Pressable>
   );
 }
@@ -138,7 +137,7 @@ function TotalPill({ label, value, icon }: { label: string; value: number | null
   );
 }
 
-export function TodayDashboard({ today, syncedActivity, logged, goal, food, exercise, minutes, hidden, onDay, onExercise, onIdeas, action }: Props) {
+export function TodayDashboard({ today, syncedActivity, logged, goal, food, nutrients, exercise, minutes, hidden, onDay, onExercise, onIdeas, action }: Props) {
   const { c, dark, reduceMotion } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const hour = new Date().getHours();
@@ -194,7 +193,7 @@ export function TodayDashboard({ today, syncedActivity, logged, goal, food, exer
             <Txt v="footnote" center style={styles.white}>You can keep logging in your diary.</Txt>
           </View>
         ) : <>
-          <RemainingGauge food={food} budget={budget} onPress={() => onDay(today)} />
+          <RemainingGauge food={food} budget={budget} nutrients={nutrients} onPress={() => onDay(today)} />
           <View style={[styles.totals, stack && styles.column]}>
             <TotalPill label="Food" value={food} icon="grain" />
             <TotalPill label="Exercise" value={exercise} icon="flame" />
@@ -251,9 +250,11 @@ const styles = StyleSheet.create({
   dot: { position: "absolute", width: 3, height: 3, borderRadius: 2, bottom: 4 },
   white: { color: "#FFFCFA" },
   gaugeButton: { alignItems: "center", paddingVertical: 2 },
-  gauge: { width: "100%", maxWidth: 370, aspectRatio: 2 },
-  reading: { alignItems: "center", alignSelf: "center" },
-  insideGauge: { position: "absolute", left: 15, right: 15, bottom: 3 },
+  gauge: { alignItems: "center", justifyContent: "center" },
+  reading: { position: "absolute", left: 31, right: 31, alignItems: "center" },
+  legend: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 2 },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 4 },
+  legendDot: { width: 9, height: 9, borderRadius: 5 },
   number: { lineHeight: 53, fontWeight: "600", letterSpacing: -1.8, color: "#FFFDFB", fontVariant: ["tabular-nums"] },
   totals: { flexDirection: "row", gap: 8, marginTop: 6 },
   total: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, padding: 9, borderRadius: 16, backgroundColor: "rgba(120,44,15,.30)" },

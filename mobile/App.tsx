@@ -600,6 +600,7 @@ function Tracker() {
             logged={logged7}
             goal={goal}
             food={eaten}
+            nutrients={{ protein: d.totals.protein, carbs: d.totals.carbs, fiber: d.totals.fiber }}
             exercise={d.exercise_kcal}
             minutes={d.exercise.reduce((total, entry) => total + entry.minutes, 0)}
             hidden={hide}
