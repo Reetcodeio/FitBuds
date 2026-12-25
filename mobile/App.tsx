@@ -54,6 +54,8 @@ import {
 import { space, useTheme } from "./src/theme";
 import { UserGuide } from "./src/UserGuide";
 import { TodayDashboard } from "./src/TodayDashboard";
+import { Micronutrients } from "./src/Micronutrients";
+import { listedTotal } from "./src/micros";
 import { forgetSteps } from "./src/TodaySteps";
 import { MacroCards, MealCard, SCAN_BG, ScanCTA, StatCard } from "./src/premium";
 import { Calibration, Setup } from "./src/Setup";
@@ -72,6 +74,7 @@ const DIETS: Record<string, string> = {
 const SECTION_OF: Record<string, string> = {
   Log: "Diary",
   Nutrition: "Diary",
+  Micronutrients: "Diary",
   Exercise: "Diary",
   SaveMeal: "Diary",
   Cook: "More",
@@ -775,9 +778,24 @@ function Tracker() {
         </Txt>
       </Screen>
     );
+  } else if (p && screen === "Micronutrients") {
+    body = (
+      <Micronutrients
+        date={date}
+        hide={hide}
+        changed={d.entries.map((e: any) => e.id + e.grams + e.oil + e.food_id).join()}
+        back={{ label: "Nutrition", onPress: () => nav("Nutrition") }}
+      />
+    );
   } else if (p && screen === "Nutrition") {
     const t = d.totals;
     const energy = 4 * (t.protein || 0) + 4 * (t.carbs || 0) + 9 * (t.fat || 0);
+    // One food that leaves a nutrient out shouldn't hide what the others list.
+    const listed = (k: string, unit: string) => {
+      if (t[k] != null) return num(t[k]) + " " + unit;
+      const some = listedTotal(d.entries, k);
+      return some == null ? "Unknown" : "at least " + num(some) + " " + unit;
+    };
     body = (
       <Screen title="Nutrition" back={{ label: "Diary", onPress: () => nav("Diary") }}>
         <Txt v="headline" center>
@@ -832,10 +850,11 @@ function Tracker() {
                 </View>
               ))}
             </Section>
-            <Section header="Nutrients" footer="Totals from logged foods. Unknown means a logged food doesn’t list it.">
-              <Row title="Fibre" value={num(t.fiber) + (t.fiber == null ? "" : " g")} />
-              <Row title="Sugars" value={num(t.sugar) + (t.sugar == null ? "" : " g")} />
-              <Row title="Sodium" value={num(t.sodium) + (t.sodium == null ? "" : " mg")} />
+            <Section header="Nutrients" footer="Totals from logged foods. “At least” means some of them don’t list it. Many recipes leave out added salt, so sodium is often higher.">
+              <Row title="Fibre" value={listed("fiber", "g")} />
+              <Row title="Sugars" value={listed("sugar", "g")} />
+              <Row title="Sodium" value={listed("sodium", "mg")} />
+              <Row title="Micronutrients" subtitle="Vitamins, minerals and daily limits" onPress={() => nav("Micronutrients")} />
             </Section>
           </>
         )}

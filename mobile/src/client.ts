@@ -330,6 +330,8 @@ export type Food = {
   serving_label?: string;
   // Packaged drinks listed per 100 ml: what the source gives and what it leaves out.
   basis_note?: string;
+  // An older saved copy, used because the product couldn't be checked again just now.
+  stale?: boolean;
   brand?: string;
   // USDA reference foods (kind "food") only.
   usda_name?: string;

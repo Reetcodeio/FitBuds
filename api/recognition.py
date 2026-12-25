@@ -11,13 +11,13 @@ from uuid import UUID, uuid4
 
 import httpx
 import numpy as np
-from fastapi import File, Form, HTTPException, UploadFile
+from fastapi import Depends, File, Form, HTTPException, Request, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from . import db as store
-from .db import dump
+from .db import dump, identity
 from .food import CAT, LABELS, ROOT
-from .main import Ctx, app, getfood, kitchen, listed, throttle
+from .main import Ctx, app, getfood, kitchen, listed, opened, throttle
 
 MODE = os.getenv("RECOGNIZER", "fixture" if store.LOCAL else "off")
 if MODE not in ("fixture", "onnx", "off") or MODE == "fixture" and not store.LOCAL:
@@ -185,15 +185,15 @@ def ticket(uid, sid, exp, blob):
     return hmac.new(KEY, f"{uid}/{sid}/{exp}/".encode() + blob, hashlib.sha256).hexdigest()
 
 
-def recognize(blob, ctx, scenario=None):
-    throttle((ctx[1], "recognition"), 30)
+def read_photo(blob, uid, scenario=None):
+    """Everything that only needs the photo. It can take most of a minute, so it never uses the database."""
     version = None
     registry = os.getenv("MODEL_REGISTRY")
     if registry and MODE == "onnx":
         from ml.registry import selected
 
         state = json.loads(Path(registry).read_text())
-        version = selected(state, ctx[1])
+        version = selected(state, uid)
         trial = state.get("trial")
         if trial and state["candidates"][trial]["stage"] == "shadow":
             # Log only aggregate course agreement, never identity, photos, or scores.
@@ -210,15 +210,24 @@ def recognize(blob, ctx, scenario=None):
             pred = infer(blob, scenario, version) if version else None
     else:
         pred = infer(blob, scenario)
+    if pred is not None or scenario is not None:
+        return pred, None
+    from .photo_scan import observations
+
+    return None, observations(blob)
+
+
+def recognize(blob, ctx, read):
+    pred, noticed = read
     res = result(pred, ctx)
-    if pred is None and scenario is None:
+    if noticed is not None:
         # The hosted service has no approved 45-class classifier. Use the
         # bundled zero-shot food encoder as suggestions, never as an exact ID.
         from . import plate_vision
         from .meal_capture import choices
-        from .photo_scan import match_photo, observations
+        from .photo_scan import match_photo
 
-        labels, lines, engine = observations(blob)
+        labels, lines, engine = noticed
         observed = match_photo(labels, lines, engine)
         matches = []
         seen = set()
@@ -270,22 +279,30 @@ def recognize(blob, ctx, scenario=None):
 
 
 @app.post("/v1/scanner/barcode-photo")
-def barcode_photo(ctx: Ctx, photo: UploadFile = File(...)):
+def barcode_photo(request: Request, uid=Depends(identity), photo: UploadFile = File(...)):
     from .photo_scan import read_barcodes
-    throttle((ctx[1], "barcode-photo"), 30)
+    with opened(request, uid):
+        throttle((uid, "barcode-photo"), 30)
     return {"codes": read_barcodes(upload(photo))}
 
 
 @app.post("/v1/recognize")
-def recognize_upload(ctx: Ctx, photo: UploadFile = File(...)):
-    return recognize(upload(photo), ctx)
+def recognize_upload(request: Request, uid=Depends(identity), photo: UploadFile = File(...)):
+    with opened(request, uid):
+        throttle((uid, "recognition"), 30)
+    blob = upload(photo)
+    read = read_photo(blob, uid)
+    with opened(request, uid) as ctx:
+        return recognize(blob, ctx, read)
 
 
 @app.post("/v1/dev/sample")
 def sample(ctx: Ctx, scenario: str = "dish"):
     if MODE != "fixture":
         raise HTTPException(404)
-    return recognize(sanitize(SAMPLE.read_bytes()), ctx, scenario)
+    throttle((ctx[1], "recognition"), 30)
+    blob = sanitize(SAMPLE.read_bytes())
+    return recognize(blob, ctx, read_photo(blob, ctx[1], scenario))
 
 
 def storage(method, key, blob=None):

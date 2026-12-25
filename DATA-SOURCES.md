@@ -44,3 +44,15 @@ The local photo encoder is OpenAI CLIP ViT-B/32, distributed under MIT. The quan
 
 - [OpenAI CLIP](https://github.com/openai/CLIP)
 - [Pinned ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523)
+
+## Vitamins and minerals
+
+- `data/micronutrients.json` holds 19 vitamins, minerals and fats for the same 7,793 USDA SR Legacy
+  foods, plus cooking losses from the USDA Table of Nutrient Retention Factors, Release 6 (2007).
+  Both are US government works in the public domain. Rebuild it with
+  `scripts/import_micronutrients.py`.
+- `data/cooking-retention.tsv` says which USDA food and which cooking loss each ingredient uses.
+  Rice, white flour and milk use USDA's unfortified versions for vitamins and minerals only.
+  Calories and macros are unchanged.
+- Daily needs: ICMR-NIN, Recommended Dietary Allowances 2020. Saturated fat and cholesterol limits:
+  US FDA Daily Values.

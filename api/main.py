@@ -3,7 +3,7 @@ import json
 import os
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import date as Day
 from datetime import timedelta
 from threading import Lock
@@ -211,6 +211,9 @@ def context(request: Request, uid=Depends(identity)):
 
 
 Ctx = Annotated[tuple, Depends(context, scope="function")]
+# The same checks and transaction for a route that opens them itself, so that slow work such as
+# reading a photo happens with the database free. A local database lets one request in at a time.
+opened = contextmanager(context)
 Meal = Literal["breakfast", "lunch", "dinner", "snacks"]
 Diet = Literal["vegetarian", "eggetarian", "Jain", "non-vegetarian"]
 
@@ -852,7 +855,10 @@ def suggestions(
             "note": note,
             "reason": "A logged food has unknown energy.",
         }
-    rem = t["kcal"] - used["kcal"]
+    # The same sum Today shows: this day's goal, plus exercise, less food.
+    day = extras(ctx, date)
+    goals = day["day_goals"]
+    rem = goals["kcal"] + day["exercise_kcal"] - used["kcal"]
     counts = defaultdict(int)
     for r in ctx[0].rows(
         "select food_id,count(*) as n from diary_entries where user_id=? group by food_id",
@@ -880,7 +886,7 @@ def suggestions(
         n = nutrients(f, f["default_g"])
         if n["kcal"] is None or n["kcal"] > 1.1 * rem:
             continue
-        gap = max(0, t["protein"] - (used["protein"] or 0))
+        gap = max(0, goals["protein"] - (used["protein"] or 0))
         score = (
             min(gap, n["protein"] or 0) / max(1, gap)
             + (n["fiber"] or 0) / 20
@@ -965,4 +971,4 @@ def delete(ctx: Ctx):
     return {"deleted": True}
 
 
-from . import cooking, logbook, packages, recognition  # noqa: E402, F401
+from . import cooking, logbook, micronutrients, packages, recognition  # noqa: E402, F401

@@ -46,9 +46,10 @@ def quick(ctx, b: QuickAdd, edit: bool):
         "protein": p,
         "carbs": c,
         "fat": f,
-        "fiber": 0,
-        "sugar": 0,
-        "sodium": 0,
+        # Nobody is asked for these, so they are unknown rather than zero.
+        "fiber": None,
+        "sugar": None,
+        "sodium": None,
     }
     food = dict(
         id="label-" + code,

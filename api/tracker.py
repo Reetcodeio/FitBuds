@@ -8,6 +8,7 @@ from fastapi import FastAPI, Query
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from . import db, main, reference_library, catalog_store
+from .food import norm
 from . import addon_access, diary_addons, health_links, meal_capture, food_search, billing, voice, voice_guard
 
 
@@ -83,8 +84,21 @@ def search(
                     main.listed(f, ports, favorite=f["id"] in fav, recent=f["id"] in recent)
                 )
                 ids.add(f["id"])
-    branded = [main.listed(f, ports) for f in catalog_store.search(q)] if not group else []
-    return direct + additions[:3] + branded + additions[3:] + [f for f in local if f["id"] not in ids]
+    home = direct + additions + [f for f in local if f["id"] not in ids]
+    # The bundled catalog is ranked by its own FTS index. Keep every local and
+    # reference result ahead of it, and avoid repeating the same product.
+    seen_ids = {f["id"] for f in home}
+    seen_names = {(norm(f["name"]), norm(f.get("brand", ""))) for f in home}
+    branded = []
+    if not group:
+        for f in catalog_store.search(q):
+            name = (norm(f["name"]), norm(f.get("brand", "")))
+            if f["id"] in seen_ids or name in seen_names:
+                continue
+            seen_ids.add(f["id"])
+            seen_names.add(name)
+            branded.append(main.listed(f, ports))
+    return home + branded
 
 
 @app.get("/v1/groups")

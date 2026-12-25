@@ -7,7 +7,10 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Crypto from "expo-crypto";
 import { photoVision, suggestFromDevice } from "./deviceFoodPhoto";
-import { afterPause, matching, PAUSE_MS } from "./foodSearch";
+import { isRetail, type LookupIssue, lookupIssue, retailDigits } from "./barcode";
+import { BarcodeStatus } from "./BarcodeStatus";
+import { PortionMicros } from "./Micronutrients";
+import { afterPause, matching, PAUSE_MS, searchIssue, splitPackaged } from "./foodSearch";
 import { api, ApiError, day, fmt, Food, longDate, mealNow, num, Profile, sb } from "./client";
 import {
   Banner,
@@ -50,8 +53,6 @@ export type NewEntry = { id: string; date: string; meal: string };
 type ReadCode = { data: string; type: string };
 // A glass, a can, a small bottle and a large bottle.
 const WATER_AMOUNTS = [250, 330, 500, 750];
-const retailDigits = (value: string) => value.replace(/[\s-]/g, "");
-const isRetail = (value: string) => /^(?:[0-9]{8}|[0-9]{12,14})$/.test(value);
 
 type Asset = { uri: string; mimeType?: string | null; file?: File };
 export async function preparePhoto(asset: Picker.ImagePickerAsset): Promise<Asset> {
@@ -123,6 +124,8 @@ const LABEL_FIELDS = [
 ] as const;
 const OFFLINE =
   "You’re offline. Search by name now, or try again when you’re connected.";
+const SLOW_PHOTO =
+  "The photo took too long to check. Try again, search by name, or type the barcode.";
 
 export function Logger({
   profile,
@@ -186,7 +189,11 @@ export function Logger({
     [note, setNote] = useState(""),
     [busy, setBusy] = useState(false),
     [err, error] = useState(""),
-    [offline, setOffline] = useState(false),
+    // Why the last food search failed, or "". Counting attempts lets Try again ask once more.
+    [searchFailed, setSearchFailed] = useState(""),
+    [attempt, setAttempt] = useState(0),
+    // My meals or My foods didn't load. Kept apart from the message, which can be dismissed.
+    [listFailed, setListFailed] = useState(false),
     [meal, setMeal] = useState<string>(edit?.meal || startMeal || mealNow()),
     [size, setSize] = useState(
       edit?.source === "weighed" ? "grams" : initial?.unit || "serving",
@@ -206,6 +213,8 @@ export function Logger({
     [sugar, setSugar] = useState(edit?.sugar ?? profile.chai_sugar),
     [code, setCode] = useState(""),
     [symbology, setSymbology] = useState(""),
+    [looking, setLooking] = useState(false),
+    [issue, setIssue] = useState<LookupIssue | null>(null),
     [cameraReady, setCameraReady] = useState(false),
     [cameraIssue, setCameraIssue] = useState(""),
     [waterName, setWaterName] = useState(""),
@@ -239,6 +248,10 @@ export function Logger({
     feedback = useRef(""),
     // The barcode camera reports the same code many times a second. Read it once.
     reading = useRef(false),
+    // Counts lookups, so an answer to a cancelled or replaced one is ignored.
+    lookups = useRef(0),
+    // The code the label form was last opened for.
+    labelFor = useRef(""),
     // Idempotency keys: a retried quick add or new food never creates a second one.
     quickKey = useRef<string>(edit?.id || Crypto.randomUUID()),
     // The same for one-tap adds, by food and meal, until the server confirms each.
@@ -257,8 +270,15 @@ export function Logger({
       if (copy.exists) copy.delete();
     };
   }, [img]);
+  const stopLookup = () => {
+    lookups.current++;
+    setLooking(false);
+  };
   const go = (s: string) => {
     error("");
+    // Leaving the Barcode screen ends its lookup.
+    stopLookup();
+    if (s === "scan") setIssue(null);
     setStage(s);
   };
   const run = async (fn: () => Promise<void>) => {
@@ -284,6 +304,8 @@ export function Logger({
     setSource(via);
     setEntryId(edit?.id || Crypto.randomUUID());
     details(false);
+    // Found or labelled now, so an earlier "not listed" no longer holds.
+    setIssue(null);
     go("portion");
   };
   const publicItems = useCallback(
@@ -317,7 +339,7 @@ export function Logger({
       return;
     }
     found(allFoods);
-    setOffline(false);
+    setSearchFailed("");
     setSearching(false);
   }, [q, group, blank, stage, tab, allFoods]);
   useEffect(() => {
@@ -333,35 +355,37 @@ export function Logger({
         ),
       (list) => {
         found(list);
-        setOffline(false);
+        setSearchFailed("");
         setSearching(false);
       },
-      () => {
-        setOffline(true);
+      (e) => {
+        setSearchFailed(e instanceof ApiError ? searchIssue(e.status, e.timedOut) : searchIssue(500));
         found(matching(sb ? offlineFoods.current : (publicItems() as unknown as Food[]), q, group));
         setSearching(false);
       },
       q.trim() ? PAUSE_MS : 0,
     );
-  }, [q, group, blank, stage, tab, publicItems]);
+  }, [q, group, blank, stage, tab, publicItems, attempt]);
   useEffect(() => {
     if (stage !== "search" || tab !== "My meals" || savedMeals || !loadSavedMeals) return;
     let active = true;
-    loadSavedMeals().catch((e) => active && error(e.message));
+    setListFailed(false);
+    loadSavedMeals().catch((e) => { if (active) { setListFailed(true); error(e.message); } });
     return () => {
       active = false;
     };
-  }, [stage, tab, savedMeals, loadSavedMeals]);
+  }, [stage, tab, savedMeals, loadSavedMeals, attempt]);
   useEffect(() => {
     if (stage !== "search" || tab !== "My foods" || mine) return;
     let active = true;
+    setListFailed(false);
     api<Food[]>("/foods/mine")
       .then((v) => active && setMine(v))
-      .catch((e) => active && error(e.message));
+      .catch((e) => { if (active) { setListFailed(true); error(e.message); } });
     return () => {
       active = false;
     };
-  }, [stage, tab, mine]);
+  }, [stage, tab, mine, attempt]);
   const startWater = (name: string, back: string) => {
     waterKey.current = Crypto.randomUUID();
     setWaterName(name);
@@ -375,7 +399,7 @@ export function Logger({
       try {
         return await suggestFromDevice(photoVision, asset.uri);
       } catch (e) {
-        if (e instanceof ApiError && e.status === 0) throw Error(OFFLINE);
+        if (e instanceof ApiError && e.status === 0) throw Error(e.timedOut ? SLOW_PHOTO : OFFLINE);
         throw e;
       }
     }
@@ -388,7 +412,7 @@ export function Logger({
       }
       return await api("/recognize", "POST", form);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 0) throw Error(OFFLINE);
+      if (e instanceof ApiError && e.status === 0) throw Error(e.timedOut ? SLOW_PHOTO : OFFLINE);
       throw e;
     }
   };
@@ -418,7 +442,7 @@ export function Logger({
       return;
     }
     if (s.route === "barcodes" && s.codes.length === 1) {
-      await lookup(s.codes[0].data, s.codes[0].type);
+      void lookup(s.codes[0].data, s.codes[0].type);
       return;
     }
     if (s.route === "group") {
@@ -638,32 +662,43 @@ export function Logger({
     setMine(null);
     choose(food, "search");
   };
+  /* Look a code up from the Barcode screen, which says what is happening and why it failed. Not under
+     run(): the person can cancel, and an answer that arrives after that is ignored. */
   const lookup = async (raw: string, type = "") => {
     const value = retailDigits(raw);
+    go("digits");
     setCode(value);
     setSymbology(type);
     if (!isRetail(value)) {
-      go("digits");
-      error("Enter all 8, 12, 13 or 14 digits, including any leading zeros.");
+      setIssue(lookupIssue(422, "A product has an 8, 12, 13 or 14 digit barcode. Include any leading zeros."));
       return;
     }
+    const mine = ++lookups.current;
+    setIssue(null);
+    setLooking(true);
     try {
       const item = await api("/foods/barcode/" + value + "?hydration=true&symbology=" + encodeURIComponent(type));
+      if (mine !== lookups.current || !mounted.current) return;
       if (item.kind === "water") startWater(item.name, "digits");
       else choose(item, "barcode");
     } catch (e) {
-      if (!(e instanceof ApiError)) throw e;
-      if (e.status === 404 || e.status === 422) {
-        setFrom("digits");
-        setName("");
-        setServ("100");
-        setLabel({});
-        go("label");
-      } else {
-        go("digits");
-      }
-      error(e.status === 0 ? "Couldn’t reach your diary API. Reconnect and retry this code." : e.message);
+      if (mine !== lookups.current || !mounted.current) return;
+      setLooking(false);
+      const { status, message, timedOut } = e instanceof ApiError ? e : { status: 500, message: "", timedOut: false };
+      setIssue(lookupIssue(status, message, timedOut, value));
     }
+  };
+  /* Keep what was typed when coming back to the same package, and start empty for another one. */
+  const openLabel = () => {
+    const value = retailDigits(code);
+    if (labelFor.current !== value) {
+      labelFor.current = value;
+      setName("");
+      setServ("100");
+      setLabel({});
+    }
+    setCode(value);
+    go("label");
   };
   const groups = [
     ...new Set((allFoods.length ? allFoods : publicItems()).map((v) => v.group)),
@@ -679,6 +714,10 @@ export function Logger({
     retake();
     go("scan");
   };
+  const tryAgain = () => {
+    error("");
+    setAttempt((n) => n + 1);
+  };
   const errorBanner = !!err && (
     <Banner
       error
@@ -690,13 +729,13 @@ export function Logger({
   const toSearch = { label: "Add food", onPress: () => go("search") };
   const hide = profile.hide_numbers;
   const onDay = date === day() ? "" : " · " + longDate(date);
-  const foodRow = (v: Food) => {
+  const foodRow = (v: Food, showSource = false) => {
     const kcal = hide || v.serving_kcal == null ? "" : fmt(v.serving_kcal) + " kcal";
     return (
       <Row
         key={v.id}
         title={v.name}
-        subtitle={servingText(v) + (kcal ? " · " + kcal : "")}
+        subtitle={(showSource ? v.source + " · " : "") + servingText(v) + (kcal ? " · " + kcal : "")}
         chevron={false}
         label={[v.name, servingText(v), kcal].filter(Boolean).join(", ")}
         onPress={() => choose(v, scan?.id ? "scan" : "search")}
@@ -718,6 +757,7 @@ export function Logger({
     const browsing = !q.trim() && !group;
     const visible = browsing ? foods.filter((v) => v.recent || v.favorite) : foods;
     const shown = visible.slice(0, 60);
+    const sections = splitPackaged(shown);
     return (
       <Screen
         title={group || "Add food"}
@@ -747,13 +787,14 @@ export function Logger({
           }}
           actions={[{ icon: "barcode", label: "Scan a barcode", onPress: () => openScanner("barcode") }]}
         />
-        <Tiles
+        {/* Other ways to log, out of the way of the results once typing starts. */}
+        {!q.trim() && <Tiles
           items={[
             { icon: "scan", label: "Scan meal", onPress: () => openScanner("food") },
             { icon: "barcode", label: "Barcode", onPress: () => openScanner("barcode") },
             { icon: "bolt", label: "Quick add", onPress: () => go("quick") },
           ]}
-        />
+        />}
         {!!note && <Banner text={note} onClose={() => setNote("")} />}
         {errorBanner}
         <Segmented
@@ -764,7 +805,7 @@ export function Logger({
         />
         {tab === "My meals" ? (
           !savedMeals ? (
-            <Working text="Loading your meals…" />
+            listFailed ? <Button label="Try again" onPress={tryAgain} /> : <Working text="Loading your meals…" />
           ) : savedMeals.length ? (
             <Section footer="Save a meal from the Diary: tap More next to Breakfast, Lunch, Dinner or Snacks.">
               {savedMeals.map((m) => (
@@ -803,9 +844,9 @@ export function Logger({
               />
             </Section>
             {!mine ? (
-              <Working text="Loading your foods…" />
+              listFailed ? <Button label="Try again" onPress={tryAgain} /> : <Working text="Loading your foods…" />
             ) : mine.length ? (
-              <Section footer="Foods you created and package labels you entered.">{mine.map(foodRow)}</Section>
+              <Section footer="Foods you created and package labels you entered.">{mine.map((v) => foodRow(v))}</Section>
             ) : (
               <Empty
                 title="No foods of your own yet"
@@ -816,24 +857,44 @@ export function Logger({
         ) : (
           <>
             <ChipRow label="Food groups" options={groups} value={group} onChange={setGroup} />
-            {offline && (
-              <Banner text="Showing food names saved on this phone. Reconnect to see calories and log." />
+            {!!searchFailed && !searching && (
+              <Banner text={searchFailed} action={{ label: "Try again", onPress: tryAgain }} />
             )}
-            {searching && !foods.length ? (
-              <Working text="Searching…" />
-            ) : !shown.length ? (
+            {searching && (!browsing || !foods.length) && (
+              <Working text={shown.length ? "Searching for more…" : "Searching…"} />
+            )}
+            {!shown.length ? searching ? null : searchFailed ? (
+              // Not "No matches": the full list wasn't searched.
+              <Txt tone="ink2" center>
+                {q.trim() ? "Nothing saved on this phone matches “" + q.trim() + "”." : "No foods are saved on this phone yet."}
+              </Txt>
+            ) : (
               browsing ? (
                 <Empty
                   title="Search for a food"
                   text="Search by food name or browse the food groups. Foods you log show up here next time."
                 />
               ) : (
+                <>
                 <Empty
                   title="No matches"
-                  text={(q.trim() ? "Nothing in the list for “" + q.trim() + "”. " : "") + "Try another name or spelling. Not in the list? Use Quick add, or create it in My foods."}
+                  text={(q.trim() ? "Nothing in the list for “" + q.trim() + "”. " : "") + "Try another name or spelling, or log it another way."}
                 />
+                <Section>
+                  {!!q.trim() && (
+                    <Row
+                      title={"Create “" + q.trim() + "”"}
+                      onPress={() => { setMade((m) => ({ ...m, name: q.trim() })); go("create"); }}
+                    />
+                  )}
+                  <Row title="Scan its barcode" onPress={() => openScanner("barcode")} />
+                  <Row title="Quick add calories" onPress={() => go("quick")} />
+                </Section>
+                </>
               )
             ) : (
+              <>
+              {!!sections.local.length && (
               <Section
                 header={browsing ? "History" : undefined}
                 footer={
@@ -842,8 +903,13 @@ export function Logger({
                     : undefined
                 }
               >
-                {shown.map(foodRow)}
+                {sections.local.map((v) => foodRow(v))}
               </Section>
+              )}
+              {!!sections.packaged.length && <Section header="More foods from the bundled catalog" footer="Check the product and serving before logging. Open Food Facts records are from its contributors (ODbL).">
+                {sections.packaged.map((v) => foodRow(v, true))}
+              </Section>}
+              </>
             )}
           </>
         )}
@@ -870,7 +936,9 @@ export function Logger({
     const status = phase === "analyzing"
       ? (mode === "barcode" ? ["Reading the bars…", "Checking the code…", "Reading the picture…"] : ["Checking the photo…", "Looking for food or a label…", "Finding suggestions…"])[step]
       : phase === "result"
-        ? mode === "barcode" ? (codes.length ? "Choose the package code" : "No readable retail barcode")
+        // Without an answer the photo was not checked, which isn't the same as finding nothing.
+        ? !scan ? "Couldn’t check this photo"
+          : mode === "barcode" ? (codes.length ? "Choose the package code" : "No barcode found. Try closer, or type it")
           : scan?.water_candidate ? "Is this drinking water?"
           : matches.length ? "Which food is this?"
           : scan?.search_term ? "Possible match: " + scan.search_term
@@ -904,8 +972,9 @@ export function Logger({
               mode === "barcode"
                 ? (r) => {
                     if (!isRetail(retailDigits(r.data)) || reading.current || working.current) return;
+                    // Stays set until the scanner opens again.
                     reading.current = true;
-                    run(() => lookup(r.data, r.type)).finally(() => { reading.current = false; });
+                    void lookup(r.data, r.type);
                   }
                 : undefined
             }
@@ -973,7 +1042,7 @@ export function Logger({
           )}
           {cameraIssue && <Button label="Retry camera" onPress={retake} />}
           {phase === "result" && codes.map((item) => (
-            <Button key={item.data} label={"Look up " + item.data} disabled={busy} onPress={() => run(() => lookup(item.data, item.type))} />
+            <Button key={item.data} label={"Look up " + item.data} disabled={busy} onPress={() => void lookup(item.data, item.type)} />
           ))}
           {phase === "result" && mode === "food" && scan?.water_candidate && (
             <Button label="Yes, this is drinking water" disabled={busy}
@@ -1052,9 +1121,9 @@ export function Logger({
                 disabled={busy || phase === "analyzing"}
                 onPress={() => run(() => loadSample())}
               />
-            ) : (
+            ) : mode === "food" ? (
               <View style={{ width: 48 }} />
-            )}
+            ) : null}
           </View>
           {phase === "result" && pickMatch && (
             <Button small label="Search for another food" onPress={() => browse()} />
@@ -1126,6 +1195,16 @@ export function Logger({
           <Txt v="footnote" tone="ink2">
             {cap(f.review)} · {f.source}
           </Txt>
+          {!edit && source === "barcode" && !!code && (
+            <Txt v="footnote" tone="ink2">
+              {f.id.startsWith("label-") ? "Your saved label for barcode " : "Found for barcode "}{code}
+            </Txt>
+          )}
+          {f.stale && (
+            <Txt v="footnote" tone="ink2">
+              Saved copy from an earlier lookup. Compare it with the package.
+            </Txt>
+          )}
         </View>
         {sizeList.length > 1 && (
           <ChoiceList
@@ -1137,7 +1216,7 @@ export function Logger({
               const next = sizeList.find((s) => s.key === v);
               if (!next) return;
               // Keep the same amount when the size changes.
-              if (grams) setServings(String(+(grams / next.g).toFixed(next.g === 1 ? 0 : 2)));
+              if (grams) setServings(String(+(grams / next.g).toFixed(next.g === 1 ? 1 : 2)));
               setSize(v);
             }}
           />
@@ -1145,7 +1224,7 @@ export function Logger({
         <Section
           header={size === "grams" ? "Amount" : "Number of servings"}
           footer={
-            grams && size !== "grams" ? `${amount(count)} × ${sz?.label} = ${num(grams)} g` : undefined
+            grams && size !== "grams" ? `${amount(count)} × ${sz?.label} = ${grams} g` : undefined
           }
         >
           <Field
@@ -1225,7 +1304,7 @@ export function Logger({
             {preview ? (
               <>
                 <Txt v="subhead" tone="ink2">
-                  {preview.basis} · {num(grams)} g
+                  {preview.basis} · {grams} g
                 </Txt>
                 {!hide && (
                   <>
@@ -1295,6 +1374,7 @@ export function Logger({
             </View>
           )}
         </Section>
+        {!hide && <PortionMicros request={badAmount ? "" : data} grams={String(grams)} />}
         <Section>
           <Row
             title={f.favorite ? "Remove from favorites" : "Add to favorites"}
@@ -1420,34 +1500,35 @@ export function Logger({
       </Screen>
     );
 
-  /* ---------- Barcode digits typed by hand ---------- */
-  if (stage === "digits")
+  /* ---------- Barcode: typed digits, the lookup, and what to do when it fails ---------- */
+  if (stage === "digits") {
+    const ready = isRetail(retailDigits(code));
     return (
-      <Screen
-        title="Barcode"
-        back={{ label: "Scanner", onPress: () => go("scan") }}
-        footer={
-          <Button
-            kind="filled"
-            label="Look up barcode"
-            busy={busy}
-            disabled={!code.trim()}
-            onPress={() => {
-              setFrom("digits");
-              run(() => lookup(code, symbology));
-            }}
-          />
-        }
-      >
-        <Txt tone="ink2">Type all 8, 12, 13 or 14 digits under the bars, including leading zeros.</Txt>
+      <Screen title="Barcode" back={{ label: "Scanner", onPress: () => go("scan") }}>
+        <View style={{ gap: space.lg }}>
         <Section footer="Packaged food data by Open Food Facts · ODbL.">
-          <Field label="Barcode digits" numeric value={code} set={(v) => { setCode(v); setSymbology(""); }} placeholder="Barcode number" />
+          <Field label="Barcode digits" numeric value={code} placeholder="Digits under the bars"
+            set={(v) => { stopLookup(); setIssue(null); setCode(v); setSymbology(""); }} />
         </Section>
-        <Button label="Log drinking water" onPress={() => startWater("Drinking water", "digits")} />
-        {isRetail(retailDigits(code)) && <Button label="Enter package label" onPress={() => { setCode(retailDigits(code)); go("label"); }} />}
+        {looking || issue ? (
+          <BarcodeStatus code={code} issue={looking ? null : issue} onCancel={stopLookup}
+            onRetry={() => void lookup(code, symbology)} onLabel={openLabel} />
+        ) : (
+          <Button kind="filled" label="Look up barcode" disabled={!code.trim()} onPress={() => void lookup(code, symbology)} />
+        )}
+        {!looking && (
+          <Section header="Other ways to log it">
+            {ready && !issue && <Row title="Enter package label" onPress={openLabel} />}
+            <Row title="Scan again" onPress={() => openScanner("barcode")} />
+            <Row title="Search by food name" onPress={() => browse()} />
+            <Row title="Log drinking water" onPress={() => startWater("Drinking water", "digits")} />
+          </Section>
+        )}
         {errorBanner}
+        </View>
       </Screen>
     );
+  }
 
   /* ---------- A label typed from the package ---------- */
   if (stage === "label")
@@ -1478,12 +1559,9 @@ export function Logger({
         }
       >
         <Txt tone="ink2">
-          Saved only in your diary. Copy the values from the label and leave blank anything it
-          doesn’t show.
+          For barcode {code}. Saved only in your diary. Leave blank anything the label doesn’t show.
         </Txt>
         {errorBanner}
-        <Button label="This is drinking water" onPress={() => startWater("Drinking water", "label")} />
-        <Button label="Search by food name" onPress={() => browse()} />
         <Section>
           <Field label="Product name" value={name} set={setName} stacked />
           <Field label="Grams per serving" numeric unit="g" value={serv} set={setServ} />
@@ -1499,6 +1577,10 @@ export function Logger({
               set={(v) => setLabel({ ...label, [k]: v })}
             />
           ))}
+        </Section>
+        <Section>
+          <Row title="Search by food name" onPress={() => browse()} />
+          <Row title="This is drinking water" onPress={() => startWater("Drinking water", "label")} />
         </Section>
       </Screen>
     );
